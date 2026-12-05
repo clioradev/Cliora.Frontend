@@ -271,13 +271,16 @@
                             <span class="libro-abierto__badge-libro">Libro</span>
                           }
                         </h4>
-                        <p class="libro-abierto__resumen">{{ resumenAventura(campana, aventura) }}</p>
-                        @if (aventura.esLibro) {
-                          <p class="libro-abierto__resumen">
-                            Independiente de las aventuras: no hace falta para seguirlas, pero encaja mejor leído en
-                            este punto.
-                          </p>
-                        }
+                        <p
+                          class="libro-abierto__resumen"
+                          [title]="
+                            aventura.esLibro
+                              ? 'Independiente de las aventuras: no hace falta para seguirlas, pero encaja mejor leído en este punto.'
+                              : ''
+                          "
+                        >
+                          {{ resumenAventura(campana, aventura) }}
+                        </p>
 
                         @if (aventura.descripcion) {
                           <p class="libro-abierto__descripcion">{{ aventura.descripcion }}</p>
@@ -344,7 +347,7 @@
                                   class="btn--primary btn--pequeno"
                                   (click)="anadirAventuraAlCarrito(campana, aventura)"
                                 >
-                                  Añadir al carrito
+                                  Al carrito
                                 </button>
                               }
                             </div>

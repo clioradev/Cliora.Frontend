@@ -244,7 +244,8 @@ export class UniversoListComponent {
   protected resumenAventura(campana: Campana, aventura: Aventura): string {
     const partes = [`${this.numeroEnCampana(campana, aventura)} de ${campana.aventuras.length}`];
     if (aventura.esLibro) {
-      partes.push('Libro');
+      // Independiente de las aventuras de la campaña: no hace falta para seguirlas.
+      partes.push('Libro independiente');
     }
     if (aventura.comprada) {
       partes.push('Comprada');

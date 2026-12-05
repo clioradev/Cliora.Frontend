@@ -39,19 +39,30 @@
         </p>
       </li>
       <li>
-        <span class="portal__paso-etiqueta">Decides</span>
-        <p>
-          Puede guardarse los nombres de los muertos, escribir el de su hermano en la pared, tirarle una piedra al
-          soldado… o quedarse quieto y mirar hasta el final.
-        </p>
+        <span class="portal__paso-etiqueta">Decides tú: ¿qué hace Batsha?</span>
+        <div class="portal__opciones">
+          @for (opcion of opciones; track $index) {
+            <button
+              type="button"
+              class="portal__opcion"
+              [class.portal__opcion--elegida]="elegida() === $index"
+              [attr.aria-pressed]="elegida() === $index"
+              (click)="elegida.set($index)"
+            >
+              {{ opcion.texto }}
+            </button>
+          }
+        </div>
       </li>
-      <li>
-        <span class="portal__paso-etiqueta">La historia lo recuerda</span>
-        <p>
-          Si tira la piedra, treinta y cinco años después Batsha sigue teniendo una pequeña cicatriz en la ceja. Y
-          cada vez que oye una injusticia, se le tensa el brazo.
-        </p>
-      </li>
+      @let indice = elegida();
+      @if (indice !== null) {
+        <li class="portal__consecuencia" aria-live="polite">
+          <span class="portal__paso-etiqueta">La historia lo recuerda: treinta y cinco años después</span>
+          <p>{{ opciones[indice].consecuencia }}</p>
+          <a routerLink="registro" class="btn--primary">Seguir leyendo gratis</a>
+          <p class="portal__ejemplo-fuente">O prueba otra opción: cada una da otro Batsha.</p>
+        </li>
+      }
     </ol>
     <p class="portal__ejemplo-fuente">De «El convoy de acero», en el universo «Las lágrimas de los Aroth».</p>
   </section>

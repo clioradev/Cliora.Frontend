@@ -1,4 +1,16 @@
-import { Component, DestroyRef, computed, effect, inject, signal, untracked } from '@angular/core';
+import {
+  Component,
+  DestroyRef,
+  ElementRef,
+  Injector,
+  afterNextRender,
+  computed,
+  effect,
+  inject,
+  signal,
+  untracked,
+  viewChild,
+} from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../../core/auth/auth.service';
@@ -24,7 +36,17 @@ import { Aventura, Campana } from '../../models/universo.model';
 interface Continuacion {
   campana: Campana;
   aventura: Aventura;
-  siguiente: Aventura | null;
+  /**
+   * Lo que se ofrece para seguir, en orden de lectura: el libro que viene a continuación, si lo hay
+   * (opcional, independiente de las aventuras), y la siguiente aventura. Así un libro de pago nunca
+   * parece una barrera para seguir decidiendo.
+   */
+  entregas: Entrega[];
+}
+
+interface Entrega {
+  aventura: Aventura;
+  etiqueta: string;
 }
 
 // Pausa entre el final de la voz y la apertura del micro (en Android el micro sigue ocupado un momento).
@@ -99,13 +121,50 @@ export class FinalComponent {
       for (const campana of universo.campanas) {
         const indice = campana.aventuras.findIndex((a) => a.idAventura === idAventura);
         if (indice >= 0) {
-          return { campana, aventura: campana.aventuras[indice], siguiente: campana.aventuras[indice + 1] ?? null };
+          const despues = campana.aventuras.slice(indice + 1);
+          const siguiente = despues.find((a) => !a.esLibro);
+          const libro = despues.find((a) => a.esLibro);
+          const entregas: Entrega[] = [];
+          // Solo el libro que cae antes de la siguiente aventura: los de más adelante, en su momento.
+          if (libro && (!siguiente || despues.indexOf(libro) < despues.indexOf(siguiente))) {
+            entregas.push({
+              aventura: libro,
+              etiqueta: siguiente ? 'Libro opcional · encaja justo aquí' : 'La historia sigue en el libro',
+            });
+          }
+          if (siguiente) {
+            entregas.push({ aventura: siguiente, etiqueta: 'Siguiente aventura' });
+          }
+          return { campana, aventura: campana.aventuras[indice], entregas };
         }
       }
     }
     return null;
   });
   protected readonly cargandoContinuacion = this.universosResource.isLoading;
+
+  /** Sinopsis desplegadas con «Ver más» (por id de aventura). */
+  protected readonly sinopsisAbiertas = signal<ReadonlySet<number>>(new Set());
+  private readonly injector = inject(Injector);
+  private readonly cierre = viewChild<ElementRef<HTMLElement>>('cierre');
+
+  protected alternarSinopsis(idAventura: number): void {
+    this.sinopsisAbiertas.update((abiertas) => {
+      const nuevas = new Set(abiertas);
+      if (!nuevas.delete(idAventura)) {
+        nuevas.add(idAventura);
+      }
+      return nuevas;
+    });
+  }
+
+  /** Hay algo de pago entre lo que se ofrece y el pack lo cubre: se ofrece debajo, una sola vez. */
+  protected ofrecerPack(c: Continuacion): boolean {
+    return (
+      c.campana.precioCampana !== null &&
+      c.entregas.some((e) => e.aventura.bloqueada && e.aventura.precio !== null && !this.campanaMasBarata(c.campana, e.aventura))
+    );
+  }
 
   // Igual que en la partida: con lectura automática o manos libres se lee el final a los 2 s y, en
   // manos libres, se escucha «Finalizar».
@@ -193,6 +252,11 @@ export class FinalComponent {
         return;
       } else {
         this.idAventuraFinalizada.set(respuesta.idAventura);
+        // El cierre aparece debajo del texto del final: se lleva la vista a «Fin de…» para que lo
+        // que sigue (portada, precio y botón) se vea sin buscarlo.
+        afterNextRender(() => this.cierre()?.nativeElement.scrollIntoView({ behavior: 'smooth', block: 'start' }), {
+          injector: this.injector,
+        });
       }
       this.pararLectura();
       if (this.manosLibres()) {

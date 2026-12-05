@@ -117,7 +117,7 @@
   </div>
 
   @if (idAventuraFinalizada(); as idAventura) {
-    <section class="cierre" aria-labelledby="cierre-titulo">
+    <section #cierre class="cierre" aria-labelledby="cierre-titulo">
       <h2 id="cierre-titulo" class="cierre__titulo">
         Fin de «{{ continuacion()?.aventura?.titulo ?? 'la aventura' }}»
       </h2>
@@ -125,16 +125,26 @@
       @if (cargandoContinuacion() && !continuacion()) {
         <p class="status">Buscando cómo sigue la historia…</p>
       } @else if (continuacion(); as c) {
-        @if (c.siguiente; as s) {
+        @if (c.entregas.length) {
+          <div class="cierre__entregas" [class.cierre__entregas--dos]="c.entregas.length > 1">
+          @for (e of c.entregas; track e.aventura.idAventura) {
+          @let s = e.aventura;
           <article class="cierre__siguiente">
             @if (s.caratulaUrl) {
               <img class="cierre__caratula" [src]="s.caratulaUrl" alt="" />
             }
             <div class="cierre__siguiente-texto">
-              <p class="cierre__etiqueta">{{ s.esLibro ? 'La historia sigue en el libro' : 'Sigue la historia' }}</p>
+              <p class="cierre__etiqueta">{{ e.etiqueta }}</p>
               <h3>{{ s.titulo }}</h3>
               @if (s.descripcion) {
-                <p class="cierre__descripcion">{{ s.descripcion }}</p>
+                <p class="cierre__descripcion" [class.cierre__descripcion--abierta]="sinopsisAbiertas().has(s.idAventura)">
+                  {{ s.descripcion }}
+                </p>
+                @if (s.descripcion.length > 220) {
+                  <button type="button" class="cierre__enlace" (click)="alternarSinopsis(s.idAventura)">
+                    {{ sinopsisAbiertas().has(s.idAventura) ? 'Ver menos' : 'Ver más' }}
+                  </button>
+                }
               }
 
               @if (s.estadoPartida === 'En curso' && s.idNodoActual) {
@@ -161,26 +171,29 @@
                   </button>
                 } @else {
                   <button type="button" class="btn--primary" (click)="comprarSiguiente(c.campana, s)">
-                    Seguir por {{ s.precio | precio }}
+                    {{ s.esLibro ? 'Leer el libro' : 'Seguir' }} por {{ s.precio | precio }}
                   </button>
-                  @if (c.campana.precioCampana !== null) {
-                    <p class="cierre__nota">
-                      O llévate todo lo que te falta de «{{ c.campana.titulo }}» por
-                      <button type="button" class="cierre__enlace" (click)="comprarCampana(c.campana)">
-                        {{ c.campana.precioCampana | precio }}
-                      </button>.
-                    </p>
-                  }
                 }
               } @else {
                 <a class="btn--primary" [routerLink]="['/aventura', s.idAventura, 'portada']">Ver «{{ s.titulo }}»</a>
               }
 
-              @if (errorSiguiente()) {
-                <p class="status status--error">{{ errorSiguiente() }}</p>
-              }
             </div>
           </article>
+          }
+          </div>
+
+          @if (errorSiguiente()) {
+            <p class="status status--error">{{ errorSiguiente() }}</p>
+          }
+          @if (ofrecerPack(c)) {
+            <p class="cierre__nota">
+              O llévate todo lo que te falta de «{{ c.campana.titulo }}» por
+              <button type="button" class="cierre__enlace" (click)="comprarCampana(c.campana)">
+                {{ c.campana.precioCampana | precio }}
+              </button>.
+            </p>
+          }
         } @else {
           <p class="cierre__fin-campana">
             Has llegado al final de «{{ c.campana.titulo }}». Hay más historias esperándote en otros universos.

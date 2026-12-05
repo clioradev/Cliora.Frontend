@@ -1,4 +1,4 @@
-import { Component, DestroyRef, computed, effect, inject, signal, untracked } from '@angular/core';
+import { Component, DestroyRef, Injector, afterNextRender, computed, effect, inject, signal, untracked } from '@angular/core';
 import { rxResource, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AuthService } from '../../../../core/auth/auth.service';
@@ -10,10 +10,12 @@ import { PreferenciasAplicadasService } from '../../../configuracion/data-access
 import { IconoComponent } from '../../../../shared/components/icono/icono.component';
 import { AdminService } from '../../../admin/data-access/admin.service';
 import { AutorService } from '../../../autor/data-access/autor.service';
+import { AjustesLecturaModalComponent } from '../../components/ajustes-lectura-modal/ajustes-lectura-modal.component';
 import { FichaPersonajeModalComponent } from '../../components/ficha-personaje-modal/ficha-personaje-modal.component';
 import { InformarErrorModalComponent } from '../../components/informar-error-modal/informar-error-modal.component';
-import { ResultadoTiradaModalComponent } from '../../components/resultado-tirada-modal/resultado-tirada-modal.component';
+import { ResultadoTiradaComponent } from '../../components/resultado-tirada/resultado-tirada.component';
 import { PartidaService } from '../../data-access/partida.service';
+import { PuntoLecturaService } from '../../data-access/punto-lectura.service';
 import { NivelDificultad, Opcion, TiradaResultado } from '../../models/partida.model';
 
 // Pausa entre el final de la voz y la apertura del micro (en Android el micro sigue ocupado un momento).
@@ -27,7 +29,7 @@ const DIFICULTAD_HABLADA: Record<NivelDificultad, string> = {
 
 @Component({
   selector: 'app-partida',
-  imports: [ResultadoTiradaModalComponent, FichaPersonajeModalComponent, InformarErrorModalComponent, IconoComponent],
+  imports: [ResultadoTiradaComponent, AjustesLecturaModalComponent, FichaPersonajeModalComponent, InformarErrorModalComponent, IconoComponent],
   templateUrl: './partida.component.html',
   styleUrl: './partida.component.scss',
 })
@@ -38,6 +40,8 @@ export class PartidaComponent {
   private readonly autorService = inject(AutorService);
   private readonly adminService = inject(AdminService);
   private readonly authService = inject(AuthService);
+  private readonly puntoLectura = inject(PuntoLecturaService);
+  private readonly injector = inject(Injector);
 
   private readonly paramMap = toSignal(this.route.paramMap, { requireSync: true });
   private readonly queryParamMap = toSignal(this.route.queryParamMap, { requireSync: true });
@@ -64,10 +68,11 @@ export class PartidaComponent {
   protected readonly loading = this.nodoResource.isLoading;
   protected readonly error = computed(() => this.nodoResource.error() !== undefined);
 
+  /** Tirada que ha traído hasta este nodo: encabeza el texto en verde (éxito) o rojo (fracaso). */
   protected readonly resultadoTirada = signal<TiradaResultado | null>(null);
-  private destinoPendiente: { idNodo: number | null; idFinal: number | null } | null = null;
 
   protected readonly personajeAbierto = signal(false);
+  protected readonly ajustesAbiertos = signal(false);
 
   // «Informar de error», solo para revisores: el botón abre un modal con comentario opcional y el
   // servidor guarda el nodo, el anterior y una captura de características y eventos. Volver a
@@ -106,10 +111,27 @@ export class PartidaComponent {
 
   constructor() {
     effect(() => {
-      this.nodo();
+      const nodo = this.nodo();
       this.imagenesFlotantes.set(new Set());
       this.alertasEnNodo.set(null);
+      // Solo con el nodo ya cargado: mientras carga no hay dónde enseñarla.
+      if (nodo) {
+        this.resultadoTirada.set(this.partidaService.recogerTirada());
+        // Al volver a una escena a medias (p. ej. «Continuar» desde Universos) se baja al párrafo
+        // donde se dejó; al llegar eligiendo una opción, se empieza arriba.
+        const idNodo = nodo.idNodo;
+        afterNextRender(() => this.puntoLectura.restaurar(idNodo), { injector: this.injector });
+      }
     });
+
+    const guardarPunto = () => {
+      const nodo = this.nodo();
+      if (nodo) {
+        this.puntoLectura.guardar(nodo.idNodo);
+      }
+    };
+    window.addEventListener('scroll', guardarPunto, { passive: true });
+    inject(DestroyRef).onDestroy(() => window.removeEventListener('scroll', guardarPunto));
 
     effect(() => {
       const nodo = this.nodo();
@@ -162,7 +184,12 @@ export class PartidaComponent {
       return;
     }
 
-    const parrafos = [nodo.escenaDescripcion, ...nodo.contenidos.map((c) => c.texto)].filter((t): t is string => !!t);
+    const tirada = this.resultadoTirada();
+    const parrafos = [
+      tirada ? (tirada.exito ? 'Éxito.' : 'Fracaso.') : null,
+      nodo.escenaDescripcion,
+      ...nodo.contenidos.map((c) => c.texto),
+    ].filter((t): t is string => !!t);
     if (this.manosLibres() && !nodo.esLibro) {
       // En un solo párrafo: se lee en menos locuciones (menos pausas y menos cortes en Chrome).
       parrafos.push(['Opciones.', ...nodo.opciones.map((opcion, i) => this.textoOpcion(opcion, i))].join(' '));
@@ -195,17 +222,6 @@ export class PartidaComponent {
       return;
     }
 
-    // Con el resultado de una tirada en pantalla solo vale seguir (o que lo repita).
-    const tirada = this.resultadoTirada();
-    if (tirada) {
-      if (orden.tipo === 'continuar') {
-        this.continuarTrasTirada();
-      } else if (orden.tipo === 'repetir') {
-        this.decirYEscuchar(this.textoTirada(tirada));
-      }
-      return;
-    }
-
     switch (orden.tipo) {
       case 'opcion': {
         const opcion = nodo.esLibro ? undefined : nodo.opciones[orden.numero - 1];
@@ -232,10 +248,6 @@ export class PartidaComponent {
     }
   }
 
-  private textoTirada(tirada: TiradaResultado): string {
-    return `${tirada.exito ? '¡Éxito!' : '¡Fracaso!'} Di continuar para seguir.`;
-  }
-
   protected onImagenCargada(event: Event, idContenidoNodo: number): void {
     const img = event.target as HTMLImageElement;
     const anchoContenedor = img.closest('.nodo__contenidos')?.clientWidth ?? img.parentElement?.clientWidth ?? 0;
@@ -249,14 +261,8 @@ export class PartidaComponent {
     (opcion: Opcion) => this.partidaService.elegirOpcion(opcion.idOpcion),
     {
       onSuccess: (respuesta) => {
-        if (respuesta.tirada) {
-          this.destinoPendiente = { idNodo: respuesta.idNodo, idFinal: respuesta.idFinal };
-          this.resultadoTirada.set(respuesta.tirada);
-          if (this.manosLibres()) {
-            this.decirYEscuchar(this.textoTirada(respuesta.tirada));
-          }
-          return;
-        }
+        // Sin ventana intermedia: se pasa directamente a lo que ha ocurrido y allí se ve si salió bien.
+        this.partidaService.dejarTirada(respuesta.tirada ?? null);
         this.navegarA(respuesta.idNodo, respuesta.idFinal);
       },
       onError: () => {
@@ -295,17 +301,6 @@ export class PartidaComponent {
     this.personajeAbierto.set(true);
   }
 
-  protected continuarTrasTirada(): void {
-    this.pararLectura();
-    this.resultadoTirada.set(null);
-
-    const destino = this.destinoPendiente;
-    this.destinoPendiente = null;
-    if (destino) {
-      this.navegarA(destino.idNodo, destino.idFinal);
-    }
-  }
-
   protected volverAlEditor(): void {
     if (this.esAdmin()) {
       const idVersionAventura = this.idVersionAventura();
@@ -326,6 +321,10 @@ export class PartidaComponent {
   }
 
   private navegarA(idNodo: number | null, idFinal: number | null): void {
+    // La escena nueva se lee desde arriba.
+    this.puntoLectura.olvidar();
+    window.scrollTo({ top: 0 });
+
     const esAdmin = this.esAdmin();
     const idVersionAventura = this.idVersionAventura();
     const idAventura = this.idAventura();

@@ -222,35 +222,39 @@ export class UniversoListComponent {
     return this.indiceInicial(campana);
   }
 
-  // Una aventura continúa la anterior: si la anterior (que no sea un libro) también está bloqueada
-  // y no va en el carrito, se añade con ella. Los libros se compran sueltos.
   protected anadirAventuraAlCarrito(campana: Campana, aventura: Aventura): void {
-    let anadidas = 0;
-    if (!aventura.esLibro) {
-      const indice = campana.aventuras.findIndex((a) => a.idAventura === aventura.idAventura);
-      for (const anterior of campana.aventuras.slice(0, indice)) {
-        if (anterior.bloqueada && !anterior.esLibro && !this.carrito.contieneAventura(anterior.idAventura)) {
-          this.carrito.anadirAventura(anterior.idAventura);
-          anadidas++;
-        }
-      }
-    }
-    this.carrito.anadirAventura(aventura.idAventura);
-    this.carrito.avisar(anadidas > 0 ? '¡Aventuras añadidas!' : '¡Aventura añadida!');
+    this.carrito.anadirAventuraConAnteriores(campana, aventura);
   }
 
   protected anadirCampanaAlCarrito(campana: Campana): void {
-    // La campaña ya incluye sus aventuras sueltas: se quitan para no mostrarlas dos veces.
-    for (const aventura of campana.aventuras) {
-      this.carrito.quitarAventura(aventura.idAventura);
-    }
-    this.carrito.anadirCampana(campana.idCampana);
-    this.carrito.avisar('¡Campaña añadida!');
+    this.carrito.anadirCampanaEntera(campana);
   }
 
   // Una aventura también está "en el carrito" si va dentro de su campaña entera.
   protected enCarrito(campana: Campana, aventura: Aventura): boolean {
     return this.carrito.contieneCampana(campana.idCampana) || this.carrito.contieneAventura(aventura.idAventura);
+  }
+
+  /** Posición en la campaña, para numerar los lomos: «2». */
+  protected numeroEnCampana(campana: Campana, aventura: Aventura): number {
+    return campana.aventuras.findIndex((a) => a.idAventura === aventura.idAventura) + 1;
+  }
+
+  /** «1 de 5 · Gratis · 1 h 58 min»: qué lugar ocupa, si hay que pagarla y cuánto dura. */
+  protected resumenAventura(campana: Campana, aventura: Aventura): string {
+    const partes = [`${this.numeroEnCampana(campana, aventura)} de ${campana.aventuras.length}`];
+    if (aventura.esLibro) {
+      partes.push('Libro');
+    }
+    if (aventura.comprada) {
+      partes.push('Comprada');
+    } else if (aventura.precio === null && !aventura.requiereSuscripcion) {
+      partes.push('Gratis');
+    }
+    if (aventura.duracion !== null) {
+      partes.push(duracionTexto(aventura.duracion));
+    }
+    return partes.join(' · ');
   }
 
   protected hueCaratula(aventura: Aventura): number {
@@ -504,6 +508,21 @@ export class UniversoListComponent {
       return jugable;
     }
 
+    // Lo siguiente que le falta por leer (p. ej. la 2, de pago, tras terminar la 1 gratis), no la última.
+    const pendiente = campana.aventuras.findIndex((a) => a.estadoPartida !== 'Finalizada');
+    if (pendiente !== -1) {
+      return pendiente;
+    }
+
     return Math.max(campana.aventuras.length - 1, 0);
   }
+}
+
+function duracionTexto(minutos: number): string {
+  const horas = Math.floor(minutos / 60);
+  const resto = minutos % 60;
+  if (horas === 0) {
+    return `${resto} min`;
+  }
+  return resto === 0 ? `${horas} h` : `${horas} h ${resto} min`;
 }

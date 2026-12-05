@@ -1,6 +1,15 @@
 <form class="login-form" [formGroup]="form" (ngSubmit)="onSubmit()">
   <h1>Iniciar sesión</h1>
 
+  @if (avisoPago) {
+    <p class="login-form__aviso" role="status">
+      Has vuelto de la página de pago. Entra con tu cuenta y te diremos al momento cómo ha ido la compra.
+      <strong>No vuelvas a pagar.</strong>
+    </p>
+  } @else if (volver) {
+    <p class="login-form__aviso" role="status">Tu sesión se ha cerrado. Entra de nuevo y seguirás donde estabas.</p>
+  }
+
   <label>
     Email
     <input type="email" formControlName="email" autocomplete="username" />

@@ -19,91 +19,44 @@ export interface PasoTutorial {
 
 const tutorial = (nombre: string) => `[data-tutorial="${nombre}"]`;
 
-// Textos cortos: una idea por burbuja. Los pasos del menú son los de un usuario normal.
+// Textos cortos: una idea por burbuja, y pocos pasos: lo importante es llegar cuanto antes a la
+// primera historia. Favoritos, buscador y Preferencias se explican solos o desde «Más».
 export const PASOS_TUTORIAL: PasoTutorial[] = [
   {
     titulo: '¡Te damos la bienvenida a Cliora!',
-    texto: 'Aquí tú decides cómo sigue cada historia. Te enseñamos lo básico en un minuto.',
+    texto: 'Aquí tú decides cómo sigue cada historia. Te enseñamos lo básico en medio minuto.',
   },
   {
     objetivos: [tutorial('universo')],
     titulo: 'Universos',
-    texto: 'Un universo es un mundo con sus propias historias. Sus aventuras se agrupan en campañas, que se juegan en orden.',
-  },
-  {
-    objetivos: [tutorial('favorito')],
-    titulo: 'Favoritos',
-    texto: 'Dale al pulgar para marcar un universo como favorito: tus favoritos salen siempre primero.',
+    texto: 'Un universo es un mundo con sus propias historias. Sus aventuras se agrupan en campañas, que se leen en orden.',
   },
   {
     objetivos: [tutorial('estanteria'), tutorial('aventura')],
     alinear: 'end',
-    titulo: 'Los colores de las aventuras',
+    titulo: 'La estantería',
     texto:
-      'Verde: puedes leerla. Azul: ya la terminaste. Rojo: aún no está disponible (es de pago o te falta terminar la anterior). Las doradas son libros: se leen pasando página.',
+      'Cada lomo es una entrega, numerada en orden. Verde: puedes leerla. Azul: ya la terminaste. Rojo: aún no está disponible. Las doradas son libros: se leen pasando página.',
   },
   {
     objetivos: [tutorial('precio'), tutorial('campana-precio'), tutorial('aventura')],
-    titulo: 'Comprar aventuras',
+    titulo: 'Gratis y de pago',
     texto:
-      'La primera aventura de cada campaña es gratis. Las demás llevan candado: añádelas al carrito con su botón, o la campaña entera, más barata, desde su título. Y valorando aventuras consigues aventuras gratis.',
-  },
-  {
-    objetivos: [tutorial('buscador')],
-    titulo: 'Buscar',
-    texto: 'Busca por título. El botón de al lado filtra por favoritos, tipo de universo o cantidad de decisiones.',
+      'La primera aventura de cada campaña es gratis: pulsa «Leer gratis». Las demás se añaden al carrito, sueltas o con la campaña entera, más barata. Y valorando aventuras consigues aventuras gratis.',
   },
   {
     objetivos: [tutorial('nav-continuar')],
-    titulo: 'Continuar',
+    titulo: 'Seguir leyendo',
     texto: 'Te devuelve a la última aventura que estabas leyendo, justo donde la dejaste.',
   },
   {
-    objetivos: [tutorial('nav-universos')],
-    titulo: 'Universos',
-    texto: 'Te trae a esta lista. Cuando añadas algo al carrito, aparecerá aquí al lado.',
-  },
-  {
     objetivos: [tutorial('nav-mas')],
-    texto: 'Pulsa «Más» para ver el resto de opciones.',
-    pulsar: true,
-  },
-  {
-    objetivos: [tutorial('menu-mas')],
+    titulo: 'Más',
     texto:
-      'Aquí tienes qué es Cliora, cómo publicar tus propias historias, tu cuenta, tus preferencias, la contraseña y cerrar sesión.',
-  },
-  {
-    objetivos: ['.mas-menu a[href="/configuracion/preferencias"]'],
-    texto: 'Por último, pulsa «Preferencias» para dejarlo todo a tu gusto.',
-    pulsar: true,
-    ruta: '/configuracion/preferencias',
-  },
-  {
-    objetivos: [tutorial('pref-apariencia')],
-    alinear: 'start',
-    titulo: 'Apariencia',
-    texto: 'Tema, letra, espaciado, ancho y fondo: así se verán las historias. Los cambios se ven al momento.',
-  },
-  {
-    objetivos: [tutorial('pref-voz')],
-    alinear: 'start',
-    titulo: 'Voz y velocidad',
-    texto: 'Las aventuras también se escuchan. Elige la voz y la velocidad, y pulsa «Probar» para oírla.',
-  },
-  {
-    objetivos: [tutorial('pref-lectura')],
-    alinear: 'start',
-    titulo: 'Escuchar las aventuras',
-    texto:
-      'Lectura automática: cada página se lee sola al entrar. Manos libres: además lee las opciones y eliges en voz alta, diciendo «Elijo la primera».',
-  },
-  {
-    objetivos: [tutorial('pref-guardar')],
-    texto: 'Cuando cambies algo, pulsa «Guardar».',
+      'Tu cuenta, tus compras y Preferencias: tema, letra, voz y el modo manos libres, para elegir en voz alta. Mientras lees, el botón «Aa» cambia la letra al momento.',
   },
   {
     titulo: '¡Listo!',
-    texto: 'Ya puedes empezar tu primera aventura. Si quieres repasar esto, tienes el tutorial al final de Preferencias.',
+    texto: 'Empieza por cualquier aventura con «Leer gratis». Si quieres repasar esto, tienes el tutorial al final de Preferencias.',
   },
 ];

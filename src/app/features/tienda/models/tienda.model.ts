@@ -22,6 +22,8 @@ export interface ElementoRechazado {
   idAventura: number | null;
   idCampana: number | null;
   motivo: string;
+  /** Ya se puede leer (comprada o gratuita): se saca del carrito sin preguntar. */
+  yaEsTuyo: boolean;
 }
 
 export interface Presupuesto {
@@ -52,6 +54,14 @@ export interface CompraRealizada {
 export interface EstadoPago {
   estado: 'Pendiente' | 'Pagada' | 'Fallida' | 'Cancelada';
   total: number;
+  aventuras: AventuraComprada[];
+}
+
+/** Lo que trae una compra, para ofrecer «Empezar a leer» nada más terminarla. */
+export interface AventuraComprada {
+  idAventura: number;
+  titulo: string;
+  esLibro: boolean;
 }
 
 /** Una aventura comprada en «Mis compras». */

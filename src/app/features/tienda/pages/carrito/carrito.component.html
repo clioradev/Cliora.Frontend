@@ -4,28 +4,60 @@
   <div class="compra-ok" role="status">
     <h2>¡Compra completada!</h2>
     @if (compra.total === 0) {
-      <p>No has pagado nada: te las has llevado con tus aventuras gratis. Ya puedes leerlas.</p>
+      <p>No has pagado nada: te {{ compra.aventuras.length === 1 ? 'la' : 'las' }} has llevado con tus aventuras gratis.</p>
     } @else {
-      <p>Has pagado {{ compra.total | precio }}. Ya puedes vivir tus aventuras.</p>
+      <p>Has pagado {{ compra.total | precio }}. Ya es tuyo:</p>
     }
-    <a class="btn--primary" routerLink="/">Ir a los universos</a>
+    @if (compra.aventuras.length > 0) {
+      <ul class="compra-ok__lista">
+        @for (aventura of compra.aventuras; track aventura.idAventura; let primera = $first) {
+          <li class="compra-ok__aventura">
+            <span class="compra-ok__titulo">{{ aventura.titulo }}</span>
+            <a
+              [class]="primera ? 'btn--primary' : 'compra-ok__leer'"
+              [routerLink]="['/aventura', aventura.idAventura, 'portada']"
+            >
+              Empezar a leer
+            </a>
+          </li>
+        }
+      </ul>
+    }
+    <p class="compra-ok__pie">
+      La tienes también en <a routerLink="/compras">Mis compras</a>. <a routerLink="/">Ir a los universos</a>
+    </p>
   </div>
 } @else if (vuelta() === 'confirmando') {
-  <p class="status" role="status">Confirmando el pago…</p>
+  <div class="compra-ok" role="status" aria-live="polite">
+    <h2>Comprobando tu pago…</h2>
+    <p>Stripe nos está confirmando la compra. Suele tardar unos segundos: no cierres esta página ni vuelvas a pagar.</p>
+  </div>
 } @else if (vuelta() === 'esperando') {
   <div class="compra-ok" role="status">
     <h2>Pago en camino</h2>
     <p>
       Stripe todavía no nos ha confirmado el pago. Si se ha cobrado, la compra aparecerá en «Mis compras» en unos
-      minutos: no vuelvas a pagar.
+      minutos y se quitará sola del carrito. <strong>No vuelvas a pagar.</strong>
     </p>
     <a class="btn--primary" routerLink="/compras">Ir a Mis compras</a>
   </div>
 } @else if (vuelta() === 'fallida') {
   <p class="status status--error" role="alert">
-    El pago no se ha completado. Si se llegó a cobrar algo, se devuelve automáticamente.
+    El pago no se ha completado y no se te ha cobrado nada. Si quieres, puedes intentarlo otra vez desde el carrito.
   </p>
 } @else if (carritoService.cantidad() === 0) {
+  @if (retirados().length > 0) {
+    <ul class="retirados" role="status">
+      @for (retirado of retirados(); track $index) {
+        <li>
+          {{ retirado.motivo }} La hemos quitado del carrito.
+          @if (retirado.idAventura !== null) {
+            <a [routerLink]="['/aventura', retirado.idAventura, 'portada']">Leer</a>
+          }
+        </li>
+      }
+    </ul>
+  }
   <p class="status">Tu carrito está vacío. Pulsa el candado de una aventura o de una campaña para añadirla.</p>
   <a routerLink="/">Ir a los universos</a>
 } @else if (cargando() && !presupuesto()) {
@@ -35,6 +67,19 @@
 } @else if (presupuesto(); as p) {
   @if (vuelta() === 'cancelado') {
     <p class="status" role="status">Has cancelado el pago: no se ha cobrado nada y tu carrito sigue aquí.</p>
+  }
+
+  @if (retirados().length > 0) {
+    <ul class="retirados" role="status">
+      @for (retirado of retirados(); track $index) {
+        <li>
+          {{ retirado.motivo }} La hemos quitado del carrito.
+          @if (retirado.idAventura !== null) {
+            <a [routerLink]="['/aventura', retirado.idAventura, 'portada']">Leer</a>
+          }
+        </li>
+      }
+    </ul>
   }
 
   @if (p.rechazados.length > 0) {

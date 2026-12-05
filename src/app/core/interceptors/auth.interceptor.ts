@@ -3,6 +3,7 @@ import { inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { catchError, switchMap, throwError } from 'rxjs';
 import { AuthService } from '../auth/auth.service';
+import { destinoSeguro } from '../utils/volver';
 
 const AUTH_ENDPOINTS = ['/Permiso/Login', '/Permiso/Refresh', '/Permiso/Registrar'];
 
@@ -33,7 +34,8 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
         }),
         catchError((refreshError: unknown) => {
           authService.clearSession();
-          void router.navigate(['/bienvenida/login']);
+          const volver = destinoSeguro(router.url);
+          void router.navigate(['/bienvenida/login'], { queryParams: volver && volver !== '/' ? { volver } : {} });
           return throwError(() => refreshError);
         }),
       );

@@ -1,10 +1,11 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { catchError, of, switchMap, tap } from 'rxjs';
 import { AuthService } from '../../../../core/auth/auth.service';
 import { asyncAction } from '../../../../core/utils/async-action';
+import { destinoSeguro, vieneDelPago } from '../../../../core/utils/volver';
 import { PreferenciasAplicadasService } from '../../../configuracion/data-access/preferencias-aplicadas.service';
 import { PreferenciasService } from '../../../configuracion/data-access/preferencias.service';
 
@@ -38,10 +39,15 @@ export class LoginComponent {
         switchMap(() => this.authService.destinoTrasEntrar()),
       ),
     {
-      onSuccess: (destino) => void this.router.navigateByUrl(destino),
+      // Si venía de otra página (la vuelta del pago, un enlace), vuelve ahí en vez de a la portada.
+      onSuccess: (destino) => void this.router.navigateByUrl(this.volver ?? destino),
       resolveErrorMessage: mensajeErrorLogin,
     },
   );
+
+  /** Página desde la que se pidió entrar. */
+  protected readonly volver = destinoSeguro(inject(ActivatedRoute).snapshot.queryParamMap.get('volver'));
+  protected readonly avisoPago = vieneDelPago(this.volver);
   protected readonly submitting = this.loginAction.loading;
   protected readonly error = this.loginAction.error;
 

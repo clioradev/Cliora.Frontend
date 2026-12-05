@@ -1,0 +1,31 @@
+:host {
+  display: block;
+}
+
+.tirada {
+  margin: 0 0 var(--space-4);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
+
+  &--exito .tirada__resultado {
+    color: var(--color-success);
+  }
+
+  &--fracaso .tirada__resultado {
+    color: var(--color-danger);
+  }
+}
+
+.tirada__resultado {
+  font-weight: 800;
+  font-size: var(--text-sm);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.tirada__desglose {
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+}

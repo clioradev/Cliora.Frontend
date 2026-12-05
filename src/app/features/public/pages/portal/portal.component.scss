@@ -71,32 +71,72 @@
 
 .portal__cta {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: var(--space-3);
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
   margin-top: var(--space-2);
+
+  .btn--primary {
+    font-size: var(--text-md);
+    padding: var(--space-3) var(--space-6);
+  }
 }
 
-.portal__cta-secundario {
-  display: inline-block;
-  font: inherit;
-  padding: var(--space-2) var(--space-4);
-  border: 1px solid var(--color-primary);
-  border-radius: var(--radius-sm);
-  background: transparent;
+.portal__cta-nota,
+.portal__cta-entrar {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+}
+
+// --- Ejemplo: una decisión real y su consecuencia ------------------------
+
+.portal__ejemplo {
+  max-width: var(--content-width-md);
+  margin: 0 auto;
+  padding: var(--space-16) 0 0;
+
+  h2 {
+    text-align: center;
+    margin: 0 0 var(--space-8);
+  }
+}
+
+.portal__pasos {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+
+  li {
+    border-left: 3px solid var(--color-primary);
+    padding-left: var(--space-4);
+  }
+
+  p {
+    margin: var(--space-1) 0 0;
+    font-family: var(--font-reading);
+    line-height: 1.6;
+  }
+}
+
+.portal__paso-etiqueta {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
   color: var(--color-primary);
-  text-decoration: none;
-
-  &:hover {
-    color: var(--color-primary-hover);
-    border-color: var(--color-primary-hover);
-  }
-
-  &:focus-visible {
-    outline: none;
-    box-shadow: 0 0 0 3px var(--color-focus-ring);
-  }
 }
+
+.portal__ejemplo-fuente {
+  margin: var(--space-6) 0 0;
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+  text-align: center;
+}
+
 
 // --- Pilares --------------------------------------------------------------
 

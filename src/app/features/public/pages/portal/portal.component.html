@@ -14,23 +14,52 @@
       <h1 class="portal__titulo">Donde tus decisiones se convierten en historia.</h1>
 
       <p class="portal__subtitulo">
-        Cliora es un motor de narrativa interactiva: tú decides, los dados responden, y el mundo recuerda cada
-        elección. Sin hojas de personaje que memorizar, sin reglas que aprender — solo la historia.
+        Historias que lees como una novela, pero en las que tú decides qué hace el protagonista. Y lo que decides
+        se queda: vuelve páginas después, y a veces en otra aventura. Sin reglas que aprender: solo la historia.
       </p>
 
       <div class="portal__cta">
-        <a routerLink="login" class="btn--primary">Entrar</a>
-        <a routerLink="registro" class="portal__cta-secundario">Crear cuenta</a>
+        <a routerLink="registro" class="btn--primary">Probar una aventura gratis</a>
+        <p class="portal__cta-nota">La primera aventura de cada campaña es gratis. Solo necesitas una cuenta.</p>
+        <p class="portal__cta-entrar">¿Ya tienes cuenta? <a routerLink="login">Inicia sesión</a></p>
       </div>
     </div>
   </section>
 
+  <section class="portal__ejemplo" aria-labelledby="portal-ejemplo-titulo">
+    <h2 id="portal-ejemplo-titulo">Así se lee en Cliora</h2>
+    <ol class="portal__pasos">
+      <li>
+        <span class="portal__paso-etiqueta">Lees</span>
+        <p>
+          Phergar, una plaza llena de gente. Batsha tiene diez años y acaban de ahorcar a su hermano. Junto al cadalso,
+          un soldado se ríe.
+        </p>
+      </li>
+      <li>
+        <span class="portal__paso-etiqueta">Decides</span>
+        <p>
+          Puede guardarse los nombres de los muertos, escribir el de su hermano en la pared, tirarle una piedra al
+          soldado… o quedarse quieto y mirar hasta el final.
+        </p>
+      </li>
+      <li>
+        <span class="portal__paso-etiqueta">La historia lo recuerda</span>
+        <p>
+          Si tira la piedra, treinta y cinco años después Batsha sigue teniendo una pequeña cicatriz en la ceja. Y
+          cada vez que oye una injusticia, se le tensa el brazo.
+        </p>
+      </li>
+    </ol>
+    <p class="portal__ejemplo-fuente">De «El convoy de acero», en el universo «Las lágrimas de los Aroth».</p>
+  </section>
+
   <section class="portal__pilares">
     <article class="portal__pilar">
-      <h2>El motor es invisible</h2>
+      <h2>Sin reglas a la vista</h2>
       <p>
-        Nunca verás una tirada rota ni una opción que no existía para ti. Vives la aventura como quien lee una
-        novela: el personaje tampoco sabría lo que no eligió.
+        No hay fichas ni manuales. A veces el azar decide si algo sale bien o mal, pero lo vives dentro del relato,
+        como lo viviría el personaje.
       </p>
     </article>
 
@@ -52,10 +81,10 @@
 
   <section class="portal__cierre">
     <blockquote class="portal__cita">
-      «Aqui empieza tu aventura...»
+      «Aquí empieza tu aventura…»
     </blockquote>
 
-    <a routerLink="registro" class="btn--primary">Empieza tu historia</a>
+    <a routerLink="registro" class="btn--primary">Probar una aventura gratis</a>
   </section>
 
   <p class="portal__legal"><a routerLink="/legal">Aviso legal, privacidad y condiciones</a></p>

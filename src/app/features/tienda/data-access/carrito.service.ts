@@ -1,9 +1,10 @@
 import { HttpClient } from '@angular/common/http';
-import { computed, effect, inject, Injectable, signal } from '@angular/core';
+import { computed, effect, inject, Injectable, signal, untracked } from '@angular/core';
 import { Observable } from 'rxjs';
 import { API_BASE_URL } from '../../../core/api/api-base-url.token';
 import { AuthService } from '../../../core/auth/auth.service';
-import { Carrito, CompraRealizada, EstadoPago, Presupuesto } from '../models/tienda.model';
+import { Aventura, Campana } from '../../home/models/universo.model';
+import { Carrito, CompraRealizada, ElementoRechazado, EstadoPago, Presupuesto } from '../models/tienda.model';
 
 const CLAVE_ALMACENAMIENTO = 'cliora.carrito';
 
@@ -33,8 +34,35 @@ export class CarritoService {
   });
 
   constructor() {
-    // Al cambiar de usuario (login, logout) se carga su carrito.
-    effect(() => this._carrito.set(this.leer(this.clave())));
+    // Al cambiar de usuario (login, logout) se carga su carrito y se le quita lo que ya es suyo: una
+    // compra confirmada por Stripe mientras no estaba en la web, o una aventura que ya pasó a gratis.
+    effect(() => {
+      const carrito = this.leer(this.clave());
+      this._carrito.set(carrito);
+      if (carrito.idsAventura.length + carrito.idsCampana.length > 0) {
+        untracked(() =>
+          this.obtenerPresupuesto(carrito).subscribe({
+            next: (presupuesto) => this.quitarLoQueYaEsTuyo(presupuesto.rechazados),
+            error: () => undefined,
+          }),
+        );
+      }
+    });
+  }
+
+  /** Saca del carrito lo que ya se puede leer y devuelve lo que ha quitado, para avisar. */
+  quitarLoQueYaEsTuyo(rechazados: ElementoRechazado[]): ElementoRechazado[] {
+    const tuyos = rechazados.filter((r) => r.yaEsTuyo);
+    if (tuyos.length === 0) {
+      return [];
+    }
+    const idsAventura = new Set(tuyos.map((r) => r.idAventura));
+    const idsCampana = new Set(tuyos.map((r) => r.idCampana));
+    this.guardar({
+      idsAventura: this._carrito().idsAventura.filter((id) => !idsAventura.has(id)),
+      idsCampana: this._carrito().idsCampana.filter((id) => !idsCampana.has(id)),
+    });
+    return tuyos;
   }
 
   contieneAventura(idAventura: number): boolean {
@@ -55,6 +83,34 @@ export class CarritoService {
     if (!this.contieneCampana(idCampana)) {
       this.guardar({ ...this._carrito(), idsCampana: [...this._carrito().idsCampana, idCampana] });
     }
+  }
+
+  /**
+   * Una aventura continúa la anterior: si la anterior (que no sea un libro) también está bloqueada
+   * y no va en el carrito, se añade con ella. Los libros se compran sueltos.
+   */
+  anadirAventuraConAnteriores(campana: Campana, aventura: Aventura): void {
+    let anadidas = 0;
+    if (!aventura.esLibro) {
+      const indice = campana.aventuras.findIndex((a) => a.idAventura === aventura.idAventura);
+      for (const anterior of campana.aventuras.slice(0, indice)) {
+        if (anterior.bloqueada && !anterior.esLibro && !this.contieneAventura(anterior.idAventura)) {
+          this.anadirAventura(anterior.idAventura);
+          anadidas++;
+        }
+      }
+    }
+    this.anadirAventura(aventura.idAventura);
+    this.avisar(anadidas > 0 ? '¡Aventuras añadidas!' : '¡Aventura añadida!');
+  }
+
+  /** La campaña ya incluye sus aventuras sueltas: se quitan para no cobrarlas dos veces. */
+  anadirCampanaEntera(campana: Campana): void {
+    for (const aventura of campana.aventuras) {
+      this.quitarAventura(aventura.idAventura);
+    }
+    this.anadirCampana(campana.idCampana);
+    this.avisar('¡Campaña añadida!');
   }
 
   avisar(texto: string): void {

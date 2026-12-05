@@ -1,17 +1,18 @@
-import { Component, input, output } from '@angular/core';
-import { ModalComponent } from '../../../../shared/components/modal/modal.component';
+import { Component, input } from '@angular/core';
 import { TiradaResultado } from '../../models/partida.model';
 import { TIPO_TIRADA_D20, TIPO_TIRADA_PORCENTAJE } from '../../models/universo.model';
 
+/**
+ * Resultado de la tirada que ha llevado hasta aquí: encabeza el texto del nodo (o del final) en
+ * verde o en rojo, sin ventana que obligue a pulsar «Aceptar» antes de leer lo que ha pasado.
+ */
 @Component({
-  selector: 'app-resultado-tirada-modal',
-  imports: [ModalComponent],
-  templateUrl: './resultado-tirada-modal.component.html',
-  styleUrl: './resultado-tirada-modal.component.scss',
+  selector: 'app-resultado-tirada',
+  templateUrl: './resultado-tirada.component.html',
+  styleUrl: './resultado-tirada.component.scss',
 })
-export class ResultadoTiradaModalComponent {
+export class ResultadoTiradaComponent {
   readonly resultado = input.required<TiradaResultado>();
-  readonly aceptar = output<void>();
 
   protected readonly TIPO_TIRADA_D20 = TIPO_TIRADA_D20;
   protected readonly TIPO_TIRADA_PORCENTAJE = TIPO_TIRADA_PORCENTAJE;

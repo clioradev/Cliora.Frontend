@@ -1,0 +1,37 @@
+<app-modal (cerrar)="cerrado.emit()">
+  <h3 class="ajustes__titulo">Ajustes de lectura</h3>
+
+  @if (preferencias(); as p) {
+    @for (grupo of grupos; track grupo.campo) {
+      <fieldset class="ajustes__grupo">
+        <legend>{{ grupo.titulo }}</legend>
+        <div class="ajustes__opciones">
+          @for (opcion of grupo.opciones; track opcion.valor) {
+            <button
+              type="button"
+              class="ajustes__opcion"
+              [class.ajustes__opcion--activa]="p[grupo.campo] === opcion.valor"
+              [attr.aria-pressed]="p[grupo.campo] === opcion.valor"
+              (click)="elegir(grupo.campo, opcion.valor)"
+            >
+              {{ opcion.etiqueta }}
+            </button>
+          }
+        </div>
+      </fieldset>
+    }
+  } @else if (!error()) {
+    <p class="ajustes__estado">Cargando…</p>
+  }
+
+  @if (error()) {
+    <p class="ajustes__estado ajustes__estado--error">No se han podido cargar o guardar tus ajustes.</p>
+  }
+
+  <p class="ajustes__pie">
+    Se guardan solos. Más opciones (ancho, contraste, voz) en
+    <a routerLink="/configuracion/preferencias" (click)="cerrado.emit()">Preferencias</a>.
+  </p>
+
+  <button type="button" class="btn--primary" (click)="cerrado.emit()">Listo</button>
+</app-modal>

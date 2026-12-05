@@ -14,3 +14,10 @@
     margin: 0;
   }
 }
+
+.login-form__aviso {
+  margin: 0;
+  padding: var(--space-3);
+  border-radius: var(--radius-md, 8px);
+  background: var(--color-surface-alt, rgba(127, 127, 127, 0.12));
+}

@@ -29,6 +29,13 @@
 
       <p class="detalle__subtitulo">{{ campana().titulo }} · {{ universo().titulo }}</p>
 
+      @if (a.esLibro) {
+        <p class="detalle__subtitulo">
+          Libro independiente de las aventuras: no hace falta para seguirlas, pero encaja mejor leído en este punto de
+          la campaña.
+        </p>
+      }
+
       @if (a.autor) {
         <p class="detalle__autor">por {{ a.autor }}</p>
       }
@@ -75,6 +82,8 @@
           </button>
         } @else if (a.requiereSuscripcion) {
           <button type="button" class="btn--primary" (click)="desbloqueando.set(true)">Desbloquear</button>
+        } @else if (a.bloqueada && a.precio !== null) {
+          <button type="button" class="btn--primary" (click)="comprar()">Comprar por {{ a.precio | precio }}</button>
         } @else if (!a.estadoPartida) {
           <span class="detalle__bloqueada">Completa la aventura anterior para desbloquearla</span>
         }

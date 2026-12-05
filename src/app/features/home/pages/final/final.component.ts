@@ -1,25 +1,46 @@
 import { Component, DestroyRef, computed, effect, inject, signal, untracked } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../../core/auth/auth.service';
 import { asyncAction } from '../../../../core/utils/async-action';
 import { LectorVozService } from '../../../../core/voz/lector-voz.service';
 import { interpretarOrden } from '../../../../core/voz/ordenes-voz';
 import { ReconocimientoVozService } from '../../../../core/voz/reconocimiento-voz.service';
 import { IconoComponent } from '../../../../shared/components/icono/icono.component';
+import { PrecioPipe } from '../../../../shared/pipes/precio.pipe';
+import { CarritoService } from '../../../tienda/data-access/carrito.service';
 import { PreferenciasAplicadasService } from '../../../configuracion/data-access/preferencias-aplicadas.service';
 import { AdminService } from '../../../admin/data-access/admin.service';
 import { AutorService } from '../../../autor/data-access/autor.service';
 import { InformarErrorModalComponent } from '../../components/informar-error-modal/informar-error-modal.component';
+import { ResultadoTiradaComponent } from '../../components/resultado-tirada/resultado-tirada.component';
+import { ReiniciarAventuraModalComponent } from '../../components/reiniciar-aventura-modal/reiniciar-aventura-modal.component';
 import { ValoracionModalComponent } from '../../components/valoracion-modal/valoracion-modal.component';
 import { PartidaService } from '../../data-access/partida.service';
+import { UniversoService } from '../../data-access/universo.service';
+import { Aventura, Campana } from '../../models/universo.model';
+
+/** Dónde encaja la aventura terminada: su campaña y lo que viene después. */
+interface Continuacion {
+  campana: Campana;
+  aventura: Aventura;
+  siguiente: Aventura | null;
+}
 
 // Pausa entre el final de la voz y la apertura del micro (en Android el micro sigue ocupado un momento).
 const RETRASO_MICRO_MS = 400;
 
 @Component({
   selector: 'app-final',
-  imports: [ValoracionModalComponent, InformarErrorModalComponent, IconoComponent],
+  imports: [
+    RouterLink,
+    PrecioPipe,
+    ValoracionModalComponent,
+    InformarErrorModalComponent,
+    ReiniciarAventuraModalComponent,
+    ResultadoTiradaComponent,
+    IconoComponent,
+  ],
   templateUrl: './final.component.html',
   styleUrl: './final.component.scss',
 })
@@ -30,6 +51,8 @@ export class FinalComponent {
   private readonly autorService = inject(AutorService);
   private readonly adminService = inject(AdminService);
   private readonly authService = inject(AuthService);
+  private readonly universoService = inject(UniversoService);
+  private readonly carritoService = inject(CarritoService);
 
   private readonly idFinal = Number(this.route.snapshot.paramMap.get('idFinal'));
 
@@ -41,6 +64,8 @@ export class FinalComponent {
   private readonly finalResource = rxResource({
     stream: () => this.partidaService.getFinal(this.idFinal),
   });
+  /** Tirada que ha llevado a este final, si la hubo. */
+  protected readonly resultadoTirada = signal(this.partidaService.recogerTirada());
   protected readonly final = this.finalResource.value;
   protected readonly loading = this.finalResource.isLoading;
   protected readonly error = computed(() => this.finalResource.error() !== undefined);
@@ -58,6 +83,29 @@ export class FinalComponent {
 
   protected readonly idAventuraFinalizada = signal<number | null>(null);
   protected readonly previsualizacionTerminada = signal(false);
+
+  // Cierre estable al terminar: seguir con la siguiente, volver a leerla o valorarla, en ese orden.
+  // Nada de esto desaparece al cerrar la valoración.
+  protected readonly valorando = signal(false);
+  protected readonly reiniciando = signal(false);
+
+  private readonly universosResource = rxResource({
+    params: () => this.idAventuraFinalizada() ?? undefined,
+    stream: () => this.universoService.getUniversos(),
+  });
+  protected readonly continuacion = computed<Continuacion | null>(() => {
+    const idAventura = this.idAventuraFinalizada();
+    for (const universo of this.universosResource.value() ?? []) {
+      for (const campana of universo.campanas) {
+        const indice = campana.aventuras.findIndex((a) => a.idAventura === idAventura);
+        if (indice >= 0) {
+          return { campana, aventura: campana.aventuras[indice], siguiente: campana.aventuras[indice + 1] ?? null };
+        }
+      }
+    }
+    return null;
+  });
+  protected readonly cargandoContinuacion = this.universosResource.isLoading;
 
   // Igual que en la partida: con lectura automática o manos libres se lee el final a los 2 s y, en
   // manos libres, se escucha «Finalizar».
@@ -109,7 +157,8 @@ export class FinalComponent {
     }
 
     const manosLibres = this.manosLibres();
-    const parrafos = [final.texto];
+    const tirada = this.resultadoTirada();
+    const parrafos = [...(tirada ? [tirada.exito ? 'Éxito.' : 'Fracaso.'] : []), final.texto];
     if (manosLibres) {
       parrafos.push('Di finalizar para terminar la aventura.');
     }
@@ -147,7 +196,11 @@ export class FinalComponent {
       }
       this.pararLectura();
       if (this.manosLibres()) {
-        this.lector.leer([this.preview ? 'Previsualización terminada.' : 'Aventura terminada. Puedes valorarla en la pantalla.']);
+        this.lector.leer([
+          this.preview
+            ? 'Previsualización terminada.'
+            : 'Aventura terminada. En la pantalla puedes seguir con la siguiente, volver a leerla o valorarla.',
+        ]);
       }
     },
     defaultErrorMessage: 'No se ha podido finalizar la aventura.',
@@ -160,7 +213,58 @@ export class FinalComponent {
   }
 
   protected onValoracionCerrada(): void {
-    void this.router.navigate(['/']);
+    this.valorando.set(false);
+  }
+
+  private readonly empezarSiguienteAction = asyncAction(
+    (siguiente: Aventura) => this.partidaService.empezar(siguiente.idVersionAventura!),
+    {
+      onSuccess: (respuesta, siguiente) =>
+        void this.router.navigate(['/partida', respuesta.idNodoActual], {
+          queryParams: { idAventura: siguiente.idAventura },
+        }),
+      defaultErrorMessage: 'No se ha podido empezar la siguiente aventura.',
+    },
+  );
+  protected readonly empezandoSiguiente = this.empezarSiguienteAction.loading;
+  protected readonly errorSiguiente = this.empezarSiguienteAction.error;
+
+  protected empezarSiguiente(siguiente: Aventura): void {
+    if (siguiente.idVersionAventura) {
+      this.empezarSiguienteAction.run(siguiente);
+    }
+  }
+
+  /**
+   * La campaña entera sale igual o más barata que la siguiente suelta (p. ej. cuando solo falta esa,
+   * con el descuento de campaña): entonces se ofrece la campaña, que nunca conviene pagar de más.
+   */
+  protected campanaMasBarata(campana: Campana, siguiente: Aventura): boolean {
+    return (
+      !siguiente.esLibro &&
+      campana.precioCampana !== null &&
+      siguiente.precio !== null &&
+      campana.precioCampana <= siguiente.precio
+    );
+  }
+
+  protected comprarSiguiente(campana: Campana, siguiente: Aventura): void {
+    if (this.campanaMasBarata(campana, siguiente)) {
+      this.carritoService.anadirCampanaEntera(campana);
+    } else {
+      this.carritoService.anadirAventuraConAnteriores(campana, siguiente);
+    }
+    void this.router.navigate(['/carrito']);
+  }
+
+  protected comprarCampana(campana: Campana): void {
+    this.carritoService.anadirCampanaEntera(campana);
+    void this.router.navigate(['/carrito']);
+  }
+
+  protected onReiniciada(idAventura: number): void {
+    this.reiniciando.set(false);
+    void this.router.navigate(['/aventura', idAventura, 'portada']);
   }
 
   protected volverAlEditor(): void {

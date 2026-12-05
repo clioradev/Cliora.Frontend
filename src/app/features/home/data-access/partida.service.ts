@@ -11,6 +11,7 @@ import {
   FinalizarAventuraResponse,
   Nodo,
   Personaje,
+  TiradaResultado,
   VolverAtrasResponse,
 } from '../models/partida.model';
 
@@ -18,6 +19,20 @@ import {
 export class PartidaService {
   private readonly http = inject(HttpClient);
   private readonly baseUrl = inject(API_BASE_URL);
+
+  /** Tirada que acaba de resolverse: la página siguiente (nodo o final) la recoge para encabezar su texto. */
+  private tiradaPendiente: TiradaResultado | null = null;
+
+  dejarTirada(tirada: TiradaResultado | null): void {
+    this.tiradaPendiente = tirada;
+  }
+
+  /** Devuelve la tirada pendiente y la olvida: solo se enseña una vez. */
+  recogerTirada(): TiradaResultado | null {
+    const tirada = this.tiradaPendiente;
+    this.tiradaPendiente = null;
+    return tirada;
+  }
 
   empezar(idVersionAventura: number): Observable<EmpezarPartidaResponse> {
     return this.http.post<EmpezarPartidaResponse>(`${this.baseUrl}/Partida/Empezar`, { idVersionAventura });

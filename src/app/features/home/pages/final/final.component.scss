@@ -1,8 +1,17 @@
 @use 'breakpoints' as *;
 
+// La columna de lectura sigue la preferencia «Ancho de lectura» (Estrecho/Normal/Ancho), igual en
+// los nodos y en el final. Los infantiles con imagen al lado usan todo el ancho.
 :host {
   display: block;
+  box-sizing: content-box;
+  max-width: var(--content-width-reading);
+  margin-inline: auto;
   padding: var(--space-8);
+}
+
+:host:has(.final__lectura--imagen-fija) {
+  max-width: none;
 }
 
 @media (max-width: $bp-tablet) {
@@ -127,4 +136,99 @@
       }
     }
   }
+}
+
+// --- Cierre: seguir con la siguiente, volver a leer, valorar ----------------
+
+.cierre {
+  max-width: var(--content-width-md);
+  margin: var(--space-8) auto 0;
+  padding-top: var(--space-6);
+  border-top: 1px solid var(--color-border);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.cierre__titulo {
+  margin: 0;
+  text-align: center;
+  font-family: var(--font-reading);
+}
+
+.cierre__siguiente {
+  display: flex;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+
+  @media (max-width: $bp-tablet) {
+    flex-direction: column;
+  }
+
+  h3 {
+    margin: 0 0 var(--space-2);
+  }
+}
+
+.cierre__caratula {
+  width: 9rem;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  border-radius: var(--radius-md);
+  flex-shrink: 0;
+
+  @media (max-width: $bp-tablet) {
+    width: 100%;
+    aspect-ratio: 3 / 2;
+  }
+}
+
+.cierre__siguiente-texto {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.cierre__etiqueta {
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-primary);
+}
+
+.cierre__descripcion {
+  margin: 0 0 var(--space-2);
+  line-height: 1.6;
+  color: var(--color-text-secondary);
+}
+
+.cierre__nota,
+.cierre__fin-campana {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+}
+
+.cierre__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.cierre__enlace {
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  color: var(--color-primary);
+  text-decoration: underline;
+  cursor: pointer;
 }

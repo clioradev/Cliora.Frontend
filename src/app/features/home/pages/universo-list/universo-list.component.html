@@ -219,7 +219,7 @@
                         [class.libro-lomo--bloqueada]="estadoAventura(a) === 'bloqueada'"
                         [class.libro-lomo--finalizada]="estadoAventura(a) === 'finalizada'"
                         (click)="irAAventura(campana, a)"
-                        [attr.aria-label]="'Ir a ' + a.titulo"
+                        [attr.aria-label]="'Ir a ' + numeroEnCampana(campana, a) + '. ' + a.titulo"
                       >
                         @if (a.esLibro) {
                           <span class="libro-lomo__cintilla"><span class="lomo-texto">Libro</span></span>
@@ -230,6 +230,7 @@
                         @if (a.bloqueada) {
                           <img class="libro-lomo__candado" src="/media/tienda/candado.svg" alt="De pago" />
                         }
+                        <span class="libro-lomo__numero" aria-hidden="true">{{ numeroEnCampana(campana, a) }}</span>
                         <span class="libro-lomo__titulo"><span class="lomo-texto">{{ a.titulo }}</span></span>
                       </button>
                     }
@@ -270,6 +271,13 @@
                             <span class="libro-abierto__badge-libro">Libro</span>
                           }
                         </h4>
+                        <p class="libro-abierto__resumen">{{ resumenAventura(campana, aventura) }}</p>
+                        @if (aventura.esLibro) {
+                          <p class="libro-abierto__resumen">
+                            Independiente de las aventuras: no hace falta para seguirlas, pero encaja mejor leído en
+                            este punto.
+                          </p>
+                        }
 
                         @if (aventura.descripcion) {
                           <p class="libro-abierto__descripcion">{{ aventura.descripcion }}</p>
@@ -281,6 +289,7 @@
                               type="button"
                               class="libro-abierto__valoracion"
                               (click)="verOpiniones('Aventura', aventura.idAventura, aventura.titulo)"
+                              [title]="aventura.totalValoraciones + (aventura.totalValoraciones === 1 ? ' valoración' : ' valoraciones')"
                             >
                               <svg class="libro-abierto__valoracion-icono" viewBox="0 0 24 24" aria-hidden="true">
                                 <path
@@ -289,6 +298,7 @@
                                 />
                               </svg>
                               {{ aventura.puntuacionMedia.toFixed(1) }}
+                              <span class="libro-abierto__valoraciones">({{ aventura.totalValoraciones }})</span>
                             </button>
                           }
 
@@ -309,15 +319,8 @@
                                 </svg>
                               </button>
 
-                              <a
-                                class="libro-abierto__accion"
-                                [routerLink]="['/aventura', aventura.idAventura, 'portada']"
-                                aria-label="Continuar"
-                                title="Continuar"
-                              >
-                                <svg viewBox="0 0 24 24" aria-hidden="true">
-                                  <path d="M8 5v14l11-7z" fill="currentColor" />
-                                </svg>
+                              <a class="btn--primary btn--pequeno" [routerLink]="['/aventura', aventura.idAventura, 'portada']">
+                                Continuar
                               </a>
                             </div>
                           } @else if (aventura.requiereSuscripcion) {
@@ -338,31 +341,17 @@
                               } @else {
                                 <button
                                   type="button"
-                                  class="libro-abierto__accion"
+                                  class="btn--primary btn--pequeno"
                                   (click)="anadirAventuraAlCarrito(campana, aventura)"
-                                  aria-label="Añadir al carrito"
-                                  title="Añadir al carrito"
                                 >
-                                  <svg viewBox="0 0 24 24" aria-hidden="true">
-                                    <path
-                                      d="M7 4h-2l-1 2v1h2l3.6 7.59-1.35 2.44c-.16.28-.25.61-.25.97 0 1.1.9 2 2 2h12v-2h-11.42c-.14 0-.25-.11-.25-.25l.03-.12.9-1.63h7.45c.75 0 1.41-.41 1.75-1.03l3.86-7c.09-.16.14-.35.14-.54 0-.55-.45-1-1-1h-14.42l-.94-2z"
-                                      fill="currentColor"
-                                    />
-                                  </svg>
+                                  Añadir al carrito
                                 </button>
                               }
                             </div>
                           } @else if (aventura.puedeEmpezarPartida) {
                             <div class="libro-abierto__acciones">
-                              <a
-                                class="libro-abierto__accion"
-                                [routerLink]="['/aventura', aventura.idAventura, 'portada']"
-                                aria-label="Empezar"
-                                title="Empezar"
-                              >
-                                <svg viewBox="0 0 24 24" aria-hidden="true">
-                                  <path d="M8 5v14l11-7z" fill="currentColor" />
-                                </svg>
+                              <a class="btn--primary btn--pequeno" [routerLink]="['/aventura', aventura.idAventura, 'portada']">
+                                {{ aventura.precio === null && !aventura.comprada ? 'Leer gratis' : 'Empezar' }}
                               </a>
                             </div>
                           } @else if (aventura.estadoPartida === 'Finalizada') {
@@ -448,7 +437,7 @@
                         [class.libro-lomo--bloqueada]="estadoAventura(a) === 'bloqueada'"
                         [class.libro-lomo--finalizada]="estadoAventura(a) === 'finalizada'"
                         (click)="irAAventura(campana, a)"
-                        [attr.aria-label]="'Ir a ' + a.titulo"
+                        [attr.aria-label]="'Ir a ' + numeroEnCampana(campana, a) + '. ' + a.titulo"
                       >
                         @if (a.esLibro) {
                           <span class="libro-lomo__cintilla"><span class="lomo-texto">Libro</span></span>
@@ -459,6 +448,7 @@
                         @if (a.bloqueada) {
                           <img class="libro-lomo__candado" src="/media/tienda/candado.svg" alt="De pago" />
                         }
+                        <span class="libro-lomo__numero" aria-hidden="true">{{ numeroEnCampana(campana, a) }}</span>
                         <span class="libro-lomo__titulo"><span class="lomo-texto">{{ a.titulo }}</span></span>
                       </button>
                     }

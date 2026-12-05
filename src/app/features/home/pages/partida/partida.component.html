@@ -61,6 +61,15 @@
       }
     </div>
     <div class="nodo__cabecera-derecha">
+      <button
+        type="button"
+        class="nodo__boton-ajustes"
+        (click)="ajustesAbiertos.set(true)"
+        aria-label="Ajustes de lectura"
+        title="Ajustes de lectura"
+      >
+        Aa
+      </button>
       @if (!n.esLibro && n.esRpg) {
         <button type="button" class="nodo__boton-personaje" (click)="abrirPersonaje()">Personaje</button>
       }
@@ -89,6 +98,10 @@
       (informado)="onErrorInformado($event)"
       (cerrado)="informarErrorAbierto.set(false)"
     />
+  }
+
+  @if (resultadoTirada(); as t) {
+    <app-resultado-tirada [resultado]="t" />
   }
 
   @if (n.escenaDescripcion) {
@@ -192,8 +205,8 @@
     <p class="status status--error">{{ volverAtrasError() }}</p>
   }
 
-  @if (resultadoTirada(); as t) {
-    <app-resultado-tirada-modal [resultado]="t" (aceptar)="continuarTrasTirada()" />
+  @if (ajustesAbiertos()) {
+    <app-ajustes-lectura-modal (cerrado)="ajustesAbiertos.set(false)" />
   }
 
   @if (personajeAbierto()) {

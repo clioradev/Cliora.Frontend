@@ -1,11 +1,17 @@
-import { Component, computed, DestroyRef, inject, signal } from '@angular/core';
+import { Component, computed, DestroyRef, effect, inject, signal, untracked } from '@angular/core';
 import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { timer } from 'rxjs';
 import { asyncAction } from '../../../../core/utils/async-action';
 import { PrecioPipe } from '../../../../shared/pipes/precio.pipe';
 import { CarritoService } from '../../data-access/carrito.service';
-import { CompraRealizada, ElementoRechazado, LineaPresupuesto } from '../../models/tienda.model';
+import { AventuraComprada, ElementoRechazado, EstadoPago, LineaPresupuesto } from '../../models/tienda.model';
+
+/** Compra terminada: lo que se ha pagado y qué se puede empezar a leer. */
+interface CompraTerminada {
+  total: number;
+  aventuras: AventuraComprada[];
+}
 
 interface GrupoCampana {
   idCampana: number;
@@ -38,7 +44,9 @@ export class CarritoComponent {
   private readonly destroyRef = inject(DestroyRef);
 
   protected readonly aceptaCondiciones = signal(false);
-  protected readonly compraRealizada = signal<CompraRealizada | null>(null);
+  protected readonly compraRealizada = signal<CompraTerminada | null>(null);
+  /** Lo que se ha sacado del carrito porque ya era del usuario, para decírselo. */
+  protected readonly retirados = signal<ElementoRechazado[]>([]);
   /** Saliendo hacia la página de pago de Stripe. */
   protected readonly redirigiendo = signal(false);
   /** Qué pasa al volver de la página de pago (?pago=ok|cancelado&compra=N). */
@@ -54,7 +62,15 @@ export class CarritoComponent {
           window.location.assign(compra.urlPago);
           return;
         }
-        this.completar(compra);
+        // Sale gratis o el pago es simulado: ya está hecha y lo comprado es lo que había en el carrito.
+        this.completar({
+          total: compra.total,
+          aventuras: (this.presupuesto()?.lineas ?? []).map((l) => ({
+            idAventura: l.idAventura,
+            titulo: l.tituloAventura,
+            esLibro: false,
+          })),
+        });
       },
       defaultErrorMessage: 'No se ha podido completar la compra.',
     },
@@ -63,6 +79,18 @@ export class CarritoComponent {
   protected readonly errorComprar = this.comprarAction.error;
 
   constructor() {
+    // Lo que ya se puede leer (p. ej. una compra que Stripe confirmó mientras el lector no estaba en
+    // la web) sale del carrito solo, con un aviso: no hay nada que decidir.
+    effect(() => {
+      const rechazados = this.presupuesto()?.rechazados ?? [];
+      untracked(() => {
+        const quitados = this.carritoService.quitarLoQueYaEsTuyo(rechazados);
+        if (quitados.length > 0) {
+          this.retirados.update((anteriores) => [...anteriores, ...quitados]);
+        }
+      });
+    });
+
     const parametros = this.route.snapshot.queryParamMap;
     const idCompra = Number(parametros.get('compra'));
     const pago = parametros.get('pago');
@@ -83,7 +111,7 @@ export class CarritoComponent {
           next: (estado) => {
             // Pudo pagar justo antes de volver: entonces la compra ya está hecha.
             if (estado.estado === 'Pagada') {
-              this.completar({ idCompra, total: estado.total, urlPago: null });
+              this.completar(estado);
             }
           },
           error: () => undefined,
@@ -103,7 +131,7 @@ export class CarritoComponent {
       .subscribe({
         next: (estado) => {
           if (estado.estado === 'Pagada') {
-            this.completar({ idCompra, total: estado.total, urlPago: null });
+            this.completar(estado);
           } else if (estado.estado === 'Pendiente' && intento < 10) {
             timer(2000)
               .pipe(takeUntilDestroyed(this.destroyRef))
@@ -116,9 +144,11 @@ export class CarritoComponent {
       });
   }
 
-  private completar(compra: CompraRealizada): void {
+  private completar(compra: CompraTerminada | EstadoPago): void {
     this.vuelta.set(null);
-    this.compraRealizada.set(compra);
+    this.retirados.set([]);
+    // `?? []`: una API anterior no las devuelve.
+    this.compraRealizada.set({ total: compra.total, aventuras: compra.aventuras ?? [] });
     this.aceptaCondiciones.set(false);
     this.carritoService.vaciar();
   }

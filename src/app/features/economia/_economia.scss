@@ -145,7 +145,7 @@ tbody tr:last-child td {
   padding: 0 var(--space-2);
   border-radius: var(--radius-sm, 4px);
   background: var(--color-primary);
-  color: var(--color-on-primary, #fff);
+  color: var(--color-on-primary);
   font-size: var(--text-xs, 0.75rem);
 
   &--suave {

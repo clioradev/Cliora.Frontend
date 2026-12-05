@@ -158,12 +158,24 @@ export class FinalComponent {
     });
   }
 
-  /** Hay algo de pago entre lo que se ofrece y el pack lo cubre: se ofrece debajo, una sola vez. */
-  protected ofrecerPack(c: Continuacion): boolean {
-    return (
-      c.campana.precioCampana !== null &&
-      c.entregas.some((e) => e.aventura.bloqueada && e.aventura.precio !== null && !this.campanaMasBarata(c.campana, e.aventura))
+  /**
+   * Hay algo de pago entre lo que se ofrece y el pack lo cubre: se ofrece debajo, una sola vez, como
+   * tarjeta entera pulsable que dice qué incluye y cuánto se ahorra.
+   */
+  protected pack(c: Continuacion): { precio: number; incluye: string; porSeparado: number; ahorro: number } | null {
+    const precio = c.campana.precioCampana;
+    const ofrecer = c.entregas.some(
+      (e) => e.aventura.bloqueada && e.aventura.precio !== null && !this.campanaMasBarata(c.campana, e.aventura),
     );
+    if (precio === null || !ofrecer) {
+      return null;
+    }
+    const titulos = c.campana.aventuras
+      .filter((a) => a.bloqueada)
+      .map((a) => (a.esLibro ? `el libro «${a.titulo}»` : `«${a.titulo}»`));
+    const incluye = titulos.length > 1 ? `${titulos.slice(0, -1).join(', ')} y ${titulos.at(-1)}` : (titulos[0] ?? '');
+    const porSeparado = c.campana.precioCampanaSinDescuento ?? precio;
+    return { precio, incluye, porSeparado, ahorro: Math.round((porSeparado - precio) * 100) / 100 };
   }
 
   // Igual que en la partida: con lectura automática o manos libres se lee el final a los 2 s y, en

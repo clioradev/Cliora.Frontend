@@ -186,13 +186,14 @@
           @if (errorSiguiente()) {
             <p class="status status--error">{{ errorSiguiente() }}</p>
           }
-          @if (ofrecerPack(c)) {
-            <p class="cierre__nota">
-              O llévate todo lo que te falta de «{{ c.campana.titulo }}» por
-              <button type="button" class="cierre__enlace" (click)="comprarCampana(c.campana)">
-                {{ c.campana.precioCampana | precio }}
-              </button>.
-            </p>
+          @if (pack(c); as p) {
+            <button type="button" class="cierre__pack" (click)="comprarCampana(c.campana)">
+              <span class="cierre__pack-titulo">Completar «{{ c.campana.titulo }}» · {{ p.precio | precio }}</span>
+              <span>Incluye {{ p.incluye }}.</span>
+              @if (p.ahorro > 0) {
+                <span>Por separado, {{ p.porSeparado | precio }}. Ahorras {{ p.ahorro | precio }}.</span>
+              }
+            </button>
           }
         } @else {
           <p class="cierre__fin-campana">

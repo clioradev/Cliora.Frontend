@@ -157,7 +157,7 @@
     border: none;
     border-radius: 50%;
     background: var(--color-primary);
-    color: #fff;
+    color: var(--color-on-primary);
 
     svg {
       width: 1rem;
@@ -554,7 +554,7 @@ $sombra-lomo-lateral:
     border: none;
     border-radius: 50%;
     background: var(--color-primary);
-    color: #fff;
+    color: var(--color-on-primary);
     cursor: pointer;
 
     svg {

@@ -59,6 +59,8 @@
 
   --color-primary: #6fae7c;
   --color-primary-hover: #8ec498;
+  // Texto sobre fondo verde (botones): el blanco no llega a 3:1 con este verde.
+  --color-on-primary: #171813;
   --color-secondary: #c08a54;
   --color-secondary-hover: #d6a06c;
   --color-gray: #9c968c;
@@ -87,6 +89,7 @@
 
   --color-primary: #3f6b4a;
   --color-primary-hover: #2f5238;
+  --color-on-primary: #fff;
   --color-secondary: #8a5a34;
   --color-secondary-hover: #6e4527;
   --color-gray: #75726c;

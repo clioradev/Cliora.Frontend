@@ -230,6 +230,12 @@ export class UniversoListComponent {
     this.carrito.anadirCampanaEntera(campana);
   }
 
+  /** «las 4 aventuras que te faltan»: lo que cubre el precio de la campaña (solo lo que aún no tienes). */
+  protected pendientesCampana(campana: Campana): string {
+    const n = campana.aventuras.filter((a) => a.bloqueada).length;
+    return n === 1 ? 'la aventura que te falta' : `las ${n} aventuras que te faltan`;
+  }
+
   // Una aventura también está "en el carrito" si va dentro de su campaña entera.
   protected enCarrito(campana: Campana, aventura: Aventura): boolean {
     return this.carrito.contieneCampana(campana.idCampana) || this.carrito.contieneAventura(aventura.idAventura);

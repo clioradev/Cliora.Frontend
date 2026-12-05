@@ -255,3 +255,9 @@ input[type='range'] {
   scroll-margin-top: var(--space-4);
   scroll-margin-bottom: 5.5rem;
 }
+
+// Precios tachados: raya fina y tenue. Con la gruesa, un 8 tachado parecía un 0.
+s {
+  text-decoration-thickness: 1px;
+  text-decoration-color: color-mix(in srgb, currentColor 65%, transparent);
+}

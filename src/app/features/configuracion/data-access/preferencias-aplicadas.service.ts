@@ -71,6 +71,9 @@ export class PreferenciasAplicadasService {
       '--content-width-reading',
       ANCHO_LECTURA_VALORES[preferencias.anchoLectura] ?? ANCHO_LECTURA_VALORES[2],
     );
+    // Solo en el lector (nodos y final): «Ancho» ocupa lo mismo que la lista de universos. El resto
+    // de páginas que usan el ancho de lectura (carrito, cuenta…) se quedan en 56rem.
+    raiz.style.setProperty('--content-width-lector', preferencias.anchoLectura === 3 ? 'none' : 'var(--content-width-reading)');
 
     const esOscuro = this.resolverEsOscuro(preferencias.tema);
     const [inicio, fin] = esOscuro ? FONDO_OSCURO : FONDO_CLARO;
@@ -94,6 +97,7 @@ export class PreferenciasAplicadasService {
       '--text-reading',
       '--line-height-reading',
       '--content-width-reading',
+      '--content-width-lector',
       '--color-bg',
     ]) {
       raiz.style.removeProperty(propiedad);

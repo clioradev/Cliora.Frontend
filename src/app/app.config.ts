@@ -1,18 +1,19 @@
 import { ApplicationConfig, inject, provideAppInitializer, provideBrowserGlobalErrorListeners } from '@angular/core';
 import { provideHttpClient, withFetch, withInterceptors } from '@angular/common/http';
-import { provideRouter } from '@angular/router';
+import { provideRouter, withNavigationErrorHandler } from '@angular/router';
 import { catchError, of, switchMap } from 'rxjs';
 
 import { routes } from './app.routes';
 import { AuthService } from './core/auth/auth.service';
 import { authInterceptor } from './core/interceptors/auth.interceptor';
+import { recargarSiHayVersionNueva } from './core/utils/version-nueva';
 import { PreferenciasAplicadasService } from './features/configuracion/data-access/preferencias-aplicadas.service';
 import { PreferenciasService } from './features/configuracion/data-access/preferencias.service';
 
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
-    provideRouter(routes),
+    provideRouter(routes, withNavigationErrorHandler(recargarSiHayVersionNueva)),
     provideHttpClient(withFetch(), withInterceptors([authInterceptor])),
     provideAppInitializer(() => {
       const auth = inject(AuthService);

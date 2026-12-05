@@ -6,6 +6,7 @@ import { ModalComponent } from '../../../../shared/components/modal/modal.compon
 import { PreferenciasAplicadasService } from '../../../configuracion/data-access/preferencias-aplicadas.service';
 import { PreferenciasService } from '../../../configuracion/data-access/preferencias.service';
 import {
+  ANCHO_LECTURA_OPCIONES,
   ESPACIADO_LINEAS_OPCIONES,
   OpcionEnum,
   Preferencias,
@@ -14,7 +15,7 @@ import {
   TIPOGRAFIA_OPCIONES,
 } from '../../../configuracion/models/preferencias.model';
 
-type AjusteLectura = 'tamanoFuente' | 'espaciadoLineas' | 'tipografia' | 'tema';
+type AjusteLectura = 'tamanoFuente' | 'espaciadoLineas' | 'anchoLectura' | 'tipografia' | 'tema';
 
 /**
  * «Aa» dentro del lector: lo que más se toca al leer (tamaño, interlineado, letra y tema) sin salir
@@ -38,6 +39,7 @@ export class AjustesLecturaModalComponent {
   protected readonly grupos: { campo: AjusteLectura; titulo: string; opciones: OpcionEnum[] }[] = [
     { campo: 'tamanoFuente', titulo: 'Tamaño de letra', opciones: TAMANO_FUENTE_OPCIONES },
     { campo: 'espaciadoLineas', titulo: 'Interlineado', opciones: ESPACIADO_LINEAS_OPCIONES },
+    { campo: 'anchoLectura', titulo: 'Ancho del texto', opciones: ANCHO_LECTURA_OPCIONES },
     { campo: 'tipografia', titulo: 'Tipo de letra', opciones: TIPOGRAFIA_OPCIONES },
     { campo: 'tema', titulo: 'Tema', opciones: TEMA_OPCIONES },
   ];

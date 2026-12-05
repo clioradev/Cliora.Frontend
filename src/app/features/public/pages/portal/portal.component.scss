@@ -73,17 +73,42 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--space-2);
+  gap: var(--space-3);
   margin-top: var(--space-2);
+}
 
-  .btn--primary {
+// Los dos del mismo tamaño: el principal para quien llega, el de borde para quien vuelve.
+.portal__cta-botones {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-3);
+
+  a {
     font-size: var(--text-md);
     padding: var(--space-3) var(--space-6);
   }
 }
 
-.portal__cta-nota,
-.portal__cta-entrar {
+.portal__cta-secundario {
+  display: inline-block;
+  border: 1px solid var(--color-primary);
+  border-radius: var(--radius-sm);
+  color: var(--color-primary);
+  text-decoration: none;
+
+  &:hover {
+    color: var(--color-primary-hover);
+    border-color: var(--color-primary-hover);
+  }
+
+  &:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px var(--color-focus-ring);
+  }
+}
+
+.portal__cta-nota {
   margin: 0;
   font-size: var(--text-sm);
   color: var(--color-text-secondary);

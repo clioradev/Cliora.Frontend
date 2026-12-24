@@ -1,7 +1,8 @@
 import { Component, computed, inject, input, output, signal } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { concatMap } from 'rxjs';
 import { asyncAction } from '../../../../core/utils/async-action';
+import { IconoComponent } from '../../../../shared/components/icono/icono.component';
 import { ModalComponent } from '../../../../shared/components/modal/modal.component';
 import { PartidaService } from '../../data-access/partida.service';
 import { Aventura, Universo } from '../../models/universo.model';
@@ -24,7 +25,7 @@ type EstadoInfantil = 'jugable' | 'terminada' | 'candado' | 'espera';
  */
 @Component({
   selector: 'app-listado-infantil',
-  imports: [AlertaSpoilerComponent, DesbloquearModalComponent, ModalComponent],
+  imports: [RouterLink, IconoComponent, AlertaSpoilerComponent, DesbloquearModalComponent, ModalComponent],
   templateUrl: './listado-infantil.component.html',
   styleUrl: './listado-infantil.component.scss',
 })
@@ -32,6 +33,10 @@ export class ListadoInfantilComponent {
   private readonly router = inject(Router);
   private readonly partidaService = inject(PartidaService);
 
+  readonly nombreGrupo = input<string>();
+  readonly favoritos = input.required<ReadonlySet<number>>();
+  readonly guardando = input.required<ReadonlySet<number>>();
+  readonly favorito = output<Universo>();
   readonly universos = input.required<Universo[]>();
   /** Se ha desbloqueado algo: hay que recargar el listado. */
   readonly cambiado = output<void>();

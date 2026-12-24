@@ -12,6 +12,7 @@ export function agrupar(
   autenticado: boolean,
   favorito: (u: Universo) => boolean,
   idAventura?: number,
+  infantil = false,
 ): Agrupacion[] {
   const grupos: Agrupacion[] = [];
   const publicados = catalogo.filter((u) => u.fechaPublicacion);
@@ -50,23 +51,37 @@ export function agrupar(
 
   // El catálogo contiene una entrada por universo, con la última publicación accesible ya calculada.
   const disponibles = publicados.filter((u) => u.ultimaAventuraDisponible);
-  const novedades = [...disponibles]
-    .sort(
-      (a, b) =>
-        b.ultimaAventuraDisponible!.localeCompare(a.ultimaAventuraDisponible!) ||
-        b.idUniverso - a.idUniverso,
-    )
-    .slice(0, 4);
-  grupos.push({
-    clave: 'novedades',
-    nombre: 'Novedades',
-    imagen: novedades[0]?.imagenUrl ?? null,
-    universos: novedades,
-  });
-
+  if (!infantil) {
+    const novedades = [...disponibles]
+      .sort(
+        (a, b) =>
+          b.ultimaAventuraDisponible!.localeCompare(a.ultimaAventuraDisponible!) ||
+          b.idUniverso - a.idUniverso,
+      )
+      .slice(0, 4);
+    grupos.push({
+      clave: 'novedades',
+      nombre: 'Novedades',
+      imagen: novedades[0]?.imagenUrl ?? null,
+      universos: novedades,
+    });
+  }
   const categorias = new Map<number, { nombre: string; orden: number; universos: Universo[] }>();
-  for (const u of disponibles) {
-    for (const categoria of u.categorias ?? []) {
+  // En Kids se conservan también las portadas visibles con candado o alerta de spoiler.
+  for (const u of infantil ? catalogo : disponibles) {
+    const edad = u.franjaEdad;
+    const opciones = infantil
+      ? edad
+        ? [
+            {
+              id: edad.idCatUniversoEdad,
+              nombre: edad.edadMinima + '–' + edad.edadMaxima + ' años',
+              orden: edad.edadMinima,
+            },
+          ]
+        : []
+      : (u.categorias ?? []);
+    for (const categoria of opciones) {
       const grupo = categorias.get(categoria.id) ?? { ...categoria, universos: [] as Universo[] };
       grupo.universos.push(u);
       categorias.set(categoria.id, grupo);
@@ -76,17 +91,18 @@ export function agrupar(
     ([, a], [, b]) => a.orden - b.orden || a.nombre.localeCompare(b.nombre, 'es'),
   )) {
     grupos.push({
-      clave: 'categoria-' + id,
+      clave: (infantil ? 'edad-' : 'categoria-') + id,
       nombre: grupo.nombre,
       imagen: imagen(grupo.universos),
       universos: grupo.universos,
     });
   }
-  grupos.push({
-    clave: 'todos',
-    nombre: 'Todos los universos',
-    imagen: imagen(publicados),
-    universos: catalogo,
-  });
+  if (!infantil)
+    grupos.push({
+      clave: 'todos',
+      nombre: 'Todos los universos',
+      imagen: imagen(publicados),
+      universos: catalogo,
+    });
   return grupos;
 }

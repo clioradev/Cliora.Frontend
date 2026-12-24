@@ -6,6 +6,7 @@ import { of } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AuthService } from '../../../../core/auth/auth.service';
 import { CarritoService } from '../../../tienda/data-access/carrito.service';
+import { PartidaService } from '../../data-access/partida.service';
 import { ContinuarService } from '../../data-access/continuar.service';
 import { UniversoService } from '../../data-access/universo.service';
 import { agrupar } from '../../models/agrupaciones';
@@ -48,6 +49,63 @@ function universo(id: number): Universo {
 
 describe('Explorar universos', () => {
   afterEach(() => vi.unstubAllGlobals());
+
+  it('en Kids agrupa por edad, conserva las portadas y permite quitar el último favorito', async () => {
+    const lista = [universo(1), universo(2), universo(3)];
+    lista[0].franjaEdad = { idCatUniversoEdad: 2, edadMinima: 6, edadMaxima: 7 };
+    lista[1].franjaEdad = lista[2].franjaEdad = {
+      idCatUniversoEdad: 1,
+      edadMinima: 1,
+      edadMaxima: 5,
+    };
+    const marcarFavorito = vi.fn(() => of(null));
+    const continuar = vi.fn();
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([{ path: '', component: UniversoListComponent }]),
+        {
+          provide: AuthService,
+          useValue: {
+            isAuthenticated: signal(true),
+            currentUser: signal({ esHijo: true, tipoUsuario: 'Infantil' }),
+          },
+        },
+        { provide: CarritoService, useValue: {} },
+        { provide: PartidaService, useValue: {} },
+        { provide: ContinuarService, useValue: { destino: signal({ idAventura: 2 }), continuar } },
+        { provide: UniversoService, useValue: { getUniversos: () => of(lista), marcarFavorito } },
+      ],
+    });
+    const harness = await RouterTestingHarness.create('/');
+    const root = () => harness.routeNativeElement!;
+    async function pulsar(selector: string) {
+      root().querySelector<HTMLElement>(selector)!.click();
+      await harness.fixture.whenStable();
+      harness.detectChanges();
+    }
+    await harness.fixture.whenStable();
+    harness.detectChanges();
+    expect(
+      Array.from(root().querySelectorAll('button.grupo'), (b) => b.textContent.trim()),
+    ).toEqual(['Favoritos', 'Continuar', '1–5 años', '6–7 años']);
+    expect(root().querySelector('[data-tutorial="edad-1"] img')?.getAttribute('src')).toBe('/3');
+    await pulsar('[data-tutorial="continuar"]');
+    expect(continuar).toHaveBeenCalledOnce();
+    await pulsar('[data-tutorial="edad-1"]');
+    expect(root().querySelectorAll('.portada')).toHaveLength(2);
+    await pulsar('.portada');
+    expect(root().querySelector('.aventura')).toBeTruthy();
+    await pulsar('button.volver');
+    await pulsar('a.volver');
+    await pulsar('[data-tutorial="favoritos"]');
+    expect(root().querySelectorAll('.portada')).toHaveLength(1);
+    await pulsar('.favorito');
+    expect(marcarFavorito).toHaveBeenCalledWith(1, false);
+    expect(root().querySelector('[data-tutorial="favoritos"]')).toBeNull();
+    await pulsar('[data-tutorial="edad-2"]');
+    await pulsar('.favorito');
+    expect(marcarFavorito).toHaveBeenCalledWith(1, true);
+  });
 
   it('distingue primera publicación de novedad y respeta visibilidad, orden y sesión', () => {
     const lista = [5, 3, 1, 2, 4, 6].map(universo);

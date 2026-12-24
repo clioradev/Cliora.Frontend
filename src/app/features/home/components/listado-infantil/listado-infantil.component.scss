@@ -252,3 +252,36 @@
 .status--error {
   color: var(--color-danger);
 }
+
+.grupo {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  margin-bottom: var(--space-4);
+
+  h1, .volver { margin: 0; }
+  .volver { font-size: 2rem; text-decoration: none; }
+}
+
+.portadas > li { position: relative; }
+
+.favorito {
+  position: absolute;
+  top: var(--space-3);
+  right: var(--space-3);
+  display: grid;
+  place-items: center;
+  width: 3.25rem;
+  height: 3.25rem;
+  padding: 0;
+  border-radius: 50%;
+  font-size: 1.5rem;
+  color: var(--color-text);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-md);
+
+  &.activo {
+    color: #2b2313;
+    background: var(--color-accent);
+  }
+}

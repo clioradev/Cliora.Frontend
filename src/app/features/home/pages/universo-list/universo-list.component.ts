@@ -79,7 +79,13 @@ export class UniversoListComponent {
   protected readonly idAventuraAValorar = signal<number | null>(null);
 
   protected readonly grupos = computed(() =>
-    agrupar(this.universos(), this.autenticado(), u => this.esFavorito(u), this.continuar.destino()?.idAventura),
+    agrupar(
+      this.universos(),
+      this.autenticado(),
+      u => this.esFavorito(u),
+      this.continuar.destino()?.idAventura,
+      this.esInfantil(),
+    ),
   );
   protected readonly grupo = computed(() => {
     const clave = this.parametros()?.get('grupo');
@@ -102,6 +108,10 @@ export class UniversoListComponent {
     computation: ({ universos }) =>
       untracked(() => new Set(universos.filter((u) => this.esFavorito(u)).map((u) => u.idUniverso))),
   });
+
+  protected readonly favoritosInfantiles = computed(() =>
+    new Set(this.universos().filter(u => this.esFavorito(u)).map(u => u.idUniverso)),
+  );
 
   protected esFavorito(universo: Universo): boolean {
     return this.favoritosPulsados().get(universo.idUniverso) ?? universo.esFavorito;

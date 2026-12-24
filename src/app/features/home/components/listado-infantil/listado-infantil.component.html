@@ -1,5 +1,5 @@
 @if (universoAbierto(); as universo) {
-  <button type="button" class="volver" (click)="volver()" aria-label="Volver a todos los mundos">
+  <button type="button" class="volver" (click)="volver()" aria-label="Volver a los mundos del grupo">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 4 7.5 12l8 8" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" /></svg>
   </button>
 
@@ -49,6 +49,12 @@
     </section>
   }
 } @else {
+  @if (nombreGrupo()) {
+    <header class="grupo">
+      <a routerLink="./" class="volver" aria-label="Volver a las agrupaciones">←</a>
+      <h1>{{ nombreGrupo() }}</h1>
+    </header>
+  }
   <ul class="portadas">
     @for (universo of universos(); track universo.idUniverso) {
       <li>
@@ -68,6 +74,13 @@
             }
           </span>
           <span class="portada__titulo">{{ universo.titulo }}</span>
+        </button>
+        @let activo = favoritos().has(universo.idUniverso);
+        <button type="button" class="favorito" [class.activo]="activo"
+          [disabled]="guardando().has(universo.idUniverso)" [attr.aria-pressed]="activo"
+          [attr.aria-label]="(activo ? 'Quitar de favoritos ' : 'Añadir a favoritos ') + universo.titulo"
+          (click)="favorito.emit(universo)">
+          <app-icono [nombre]="activo ? 'pulgar-relleno' : 'pulgar'" />
         </button>
       </li>
     }

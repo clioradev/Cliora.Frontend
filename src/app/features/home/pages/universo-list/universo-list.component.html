@@ -1,17 +1,18 @@
-@if (esInfantil()) {
-  @if (loading() && universos().length === 0) {
-    <p class="status">Cargando…</p>
-  } @else if (error()) {
-    <p class="status status--error">No se ha podido contactar con el servidor.</p>
-  } @else if (universos().length === 0) {
-    <p class="status">Todavía no hay aventuras para ti.</p>
-  } @else {
-    <app-listado-infantil [universos]="universos()" (cambiado)="recargarUniversos()" />
-  }
-} @else if (loading()) {
+@if (loading() && (!esInfantil() || !universos().length)) {
   <p class="status">Cargando universos…</p>
 } @else if (error()) {
   <p class="status status--error">No se ha podido contactar con el servidor.</p>
+} @else if (esInfantil() && !universos().length) {
+  <p class="status">Todavía no hay aventuras para ti.</p>
+} @else if (esInfantil() && (grupo() || !universos()[0].franjaEdad)) {
+  <app-listado-infantil
+    [universos]="grupo()?.universos ?? universos()"
+    [nombreGrupo]="grupo()?.nombre"
+    [favoritos]="favoritosInfantiles()"
+    [guardando]="guardandoFavoritos()"
+    (favorito)="alternarFavorito($event)"
+    (cambiado)="recargarUniversos()"
+  />
 } @else if (!grupo()) {
   <app-agrupaciones [grupos]="grupos()" />
 } @else {

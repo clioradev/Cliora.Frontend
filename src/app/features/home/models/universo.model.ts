@@ -104,4 +104,5 @@ export interface Universo {
   esFavorito: boolean;
   /** Hijos: 0 los de su edad, luego los de edades inferiores y después los de superiores. Adultos: 0. */
   ordenEdad: number;
+  franjaEdad?: { idCatUniversoEdad: number; edadMinima: number; edadMaxima: number } | null;
 }

@@ -8,109 +8,31 @@
   } @else {
     <app-listado-infantil [universos]="universos()" (cambiado)="recargarUniversos()" />
   }
+} @else if (loading()) {
+  <p class="status">Cargando universos…</p>
+} @else if (error()) {
+  <p class="status status--error">No se ha podido contactar con el servidor.</p>
+} @else if (!grupo()) {
+  <app-agrupaciones [grupos]="grupos()" />
 } @else {
-@if (aventuraEnCurso(); as c) {
-  <section class="aventura-en-curso">
-    <h2 class="aventura-en-curso__titulo">Continúa tu aventura</h2>
-    <app-aventura-detalle
-      [aventura]="c.aventura"
-      [campana]="c.campana"
-      [universo]="c.universo"
-      (cambiado)="recargarUniversos()"
-    />
-  </section>
-}
-
-@if (!loading() && !error() && universos().length > 0) {
+  <header class="grupo-titulo">
+    <a routerLink="./" aria-label="Volver a las agrupaciones">← Volver</a>
+    <h1>{{ grupo()?.nombre }}</h1>
+  </header>
   <div class="buscador" data-tutorial="buscador">
     <div class="buscador__fila">
       <input
         type="search"
         class="buscador__texto"
+        aria-label="Buscar por título"
         placeholder="Buscar por título…"
         [value]="searchTerm()"
         (input)="onSearchInput($event)"
       />
-
-      <button
-        type="button"
-        class="buscador__filtros"
-        [class.buscador__filtros--activos]="filtrosActivos() > 0"
-        (click)="filtrosAbiertos.set(true)"
-        aria-label="Filtros y orden"
-        title="Filtros y orden"
-      >
-        <app-icono nombre="filtros" />
-        @if (filtrosActivos() > 0) {
-          <span class="buscador__contador">{{ filtrosActivos() }}</span>
-        }
-      </button>
     </div>
   </div>
-}
 
-@if (filtrosAbiertos()) {
-  <app-modal (cerrar)="filtrosAbiertos.set(false)">
-    <h3>Filtros y orden</h3>
-
-    <div class="filtros">
-      <label class="filtros__campo">
-        Favoritos
-        <select [value]="filtroFavoritos()" (change)="onFiltroFavoritosChange($event)">
-          @for (opcion of filtroFavoritosOpciones; track opcion.valor) {
-            <option [value]="opcion.valor">{{ opcion.etiqueta }}</option>
-          }
-        </select>
-      </label>
-
-      <label class="filtros__campo">
-        Cantidad de decisiones
-        <select [value]="selectedCantidadDecision() ?? ''" (change)="onCantidadDecisionChange($event)">
-          <option value="">Todas las cantidades</option>
-          @for (opcion of cantidadDecisionOpciones; track opcion.valor) {
-            <option [value]="opcion.valor">{{ opcion.etiqueta }}</option>
-          }
-        </select>
-      </label>
-
-      @if (availableTags().length > 0) {
-        <div class="filtros__campo">
-          Tipo de universo
-          <app-multi-select
-            [opciones]="availableTags()"
-            [seleccionadas]="selectedTags()"
-            placeholder="Todos los tipos"
-            ariaLabel="Filtrar por tipo de universo"
-            (alternado)="toggleTag($event)"
-            (limpiado)="clearTags()"
-          />
-        </div>
-      }
-
-      <label class="filtros__campo">
-        Ordenar por
-        <select [value]="orden()" (change)="onOrdenChange($event)">
-          @for (opcion of ordenOpciones; track opcion.valor) {
-            <option [value]="opcion.valor">{{ opcion.etiqueta }}</option>
-          }
-        </select>
-      </label>
-    </div>
-
-    <div class="filtros__acciones">
-      <button type="button" (click)="limpiarFiltros()" [disabled]="filtrosActivos() === 0">Quitar filtros</button>
-      <button type="button" class="btn--primary" (click)="filtrosAbiertos.set(false)">
-        Ver {{ filteredUniversos().length }} {{ filteredUniversos().length === 1 ? 'universo' : 'universos' }}
-      </button>
-    </div>
-  </app-modal>
-}
-
-@if (loading()) {
-  <p class="status">Cargando universos…</p>
-} @else if (error()) {
-  <p class="status status--error">No se ha podido contactar con el servidor.</p>
-} @else if (universos().length === 0) {
+@if (universos().length === 0) {
   <p class="status">Todavía no hay universos publicados.</p>
 } @else if (filteredUniversos().length === 0) {
   <p class="status">No se han encontrado resultados.</p>
@@ -124,10 +46,12 @@
 
         <header class="universo-card__header" data-tutorial="universo">
           <h2>{{ universo.titulo }}</h2>
+          @if (autenticado()) {
           <button
             type="button"
             class="universo-card__favorito"
             data-tutorial="favorito"
+            [disabled]="guardandoFavoritos().has(universo.idUniverso)"
             [class.universo-card__favorito--activo]="esFavorito(universo)"
             (click)="alternarFavorito(universo)"
             [attr.aria-pressed]="esFavorito(universo)"
@@ -136,6 +60,7 @@
           >
             <app-icono [nombre]="esFavorito(universo) ? 'pulgar-relleno' : 'pulgar'" />
           </button>
+          }
         </header>
 
         @if (universo.tipos.length > 0) {

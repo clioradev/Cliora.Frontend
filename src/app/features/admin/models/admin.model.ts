@@ -7,6 +7,8 @@ export interface Rol {
 }
 
 export interface CatTipoUniversoAdmin {
+  orden: number;
+  idsUniverso: number[];
   id: number;
   nombre: string;
   descripcion: string | null;
@@ -15,6 +17,8 @@ export interface CatTipoUniversoAdmin {
 }
 
 export interface GuardarCatTipoUniversoRequest {
+  orden: number;
+  idsUniverso: number[];
   nombre: string;
   descripcion: string | null;
 }

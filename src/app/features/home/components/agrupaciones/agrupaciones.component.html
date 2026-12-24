@@ -1,0 +1,24 @@
+<nav class="grupos" aria-label="Explorar universos">
+  @for (g of grupos(); track g.clave) {
+    <button
+      type="button"
+      class="grupo"
+      [attr.data-tutorial]="g.clave"
+      [routerLink]="g.clave === 'continuar' ? null : ['./']"
+      [queryParams]="{ grupo: g.clave }"
+      [disabled]="g.clave === 'continuar' && !continuar.destino()"
+      (click)="g.clave === 'continuar' && continuar.continuar()"
+    >
+      @if (g.imagen) {
+        <img
+          #fondo
+          [src]="g.imagen"
+          alt=""
+          (error)="fondo.hidden = true"
+          (load)="fondo.hidden = false"
+        />
+      }
+      <span>{{ g.nombre }}</span>
+    </button>
+  }
+</nav>

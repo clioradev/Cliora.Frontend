@@ -1,9 +1,7 @@
 import { Component, computed, inject, linkedSignal, signal, untracked } from '@angular/core';
-import { rxResource } from '@angular/core/rxjs-interop';
-import { RouterLink } from '@angular/router';
+import { rxResource, toSignal } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { IconoComponent } from '../../../../shared/components/icono/icono.component';
-import { ModalComponent } from '../../../../shared/components/modal/modal.component';
-import { MultiSelectComponent } from '../../../../shared/components/multi-select/multi-select.component';
 import { TextoRecortadoComponent } from '../../../../shared/components/texto-recortado/texto-recortado.component';
 import { AnchoObservadoDirective } from '../../../../shared/directives/ancho-observado.directive';
 import { PrecioPipe } from '../../../../shared/pipes/precio.pipe';
@@ -12,20 +10,16 @@ import { CarritoService } from '../../../tienda/data-access/carrito.service';
 import { DesbloquearModalComponent } from '../../components/desbloquear-modal/desbloquear-modal.component';
 import { ListadoInfantilComponent } from '../../components/listado-infantil/listado-infantil.component';
 import { AlertaSpoilerComponent } from '../../components/alerta-spoiler/alerta-spoiler.component';
-import { AventuraDetalleComponent } from '../../components/aventura-detalle/aventura-detalle.component';
 import { ReiniciarAventuraModalComponent } from '../../components/reiniciar-aventura-modal/reiniciar-aventura-modal.component';
 import { NivelValoracion, ResenasModalComponent } from '../../components/resenas-modal/resenas-modal.component';
 import { ValoracionModalComponent } from '../../components/valoracion-modal/valoracion-modal.component';
-import { PartidaService } from '../../data-access/partida.service';
+import { ContinuarService } from '../../data-access/continuar.service';
+import { AgrupacionesComponent } from '../../components/agrupaciones/agrupaciones.component';
+import { agrupar } from '../../models/agrupaciones';
 import { UniversoService } from '../../data-access/universo.service';
 import {
   Aventura,
-  CANTIDAD_DECISION_OPCIONES,
   Campana,
-  FILTRO_FAVORITOS_OPCIONES,
-  FiltroFavoritos,
-  ORDEN_UNIVERSOS_OPCIONES,
-  OrdenUniversos,
   Universo,
 } from '../../models/universo.model';
 
@@ -38,23 +32,15 @@ const SEPARACION_REM = 0.5;
 const LOMOS_MAXIMOS_MOVIL = 4;
 const ANCHO_TABLET_PX = 768;
 
-interface ContextoAventura {
-  universo: Universo;
-  campana: Campana;
-  aventura: Aventura;
-}
-
 @Component({
   selector: 'app-universo-list',
   imports: [
     RouterLink,
+    AgrupacionesComponent,
     ResenasModalComponent,
-    AventuraDetalleComponent,
     ReiniciarAventuraModalComponent,
     ValoracionModalComponent,
     IconoComponent,
-    ModalComponent,
-    MultiSelectComponent,
     TextoRecortadoComponent,
     AnchoObservadoDirective,
     PrecioPipe,
@@ -67,8 +53,12 @@ interface ContextoAventura {
 })
 export class UniversoListComponent {
   private readonly universoService = inject(UniversoService);
-  private readonly partidaService = inject(PartidaService);
+  protected readonly continuar = inject(ContinuarService);
+  private readonly router = inject(Router);
   private readonly authService = inject(AuthService);
+  protected readonly autenticado = this.authService.isAuthenticated;
+  protected readonly guardandoFavoritos = signal(new Set<number>());
+  private readonly parametros = toSignal(inject(ActivatedRoute).queryParamMap);
   protected readonly carrito = inject(CarritoService);
 
   // Los hijos no ven la tienda; el infantil tiene además su propio listado, solo con imágenes.
@@ -88,74 +78,27 @@ export class UniversoListComponent {
   protected readonly idAventuraAReiniciar = signal<number | null>(null);
   protected readonly idAventuraAValorar = signal<number | null>(null);
 
-  // Misma fuente que el "Continuar" del menú inferior (Partida/Continuar): la aventura con la
-  // decisión más reciente, no la primera "En curso" que aparezca en el listado.
-  private readonly continuarResource = rxResource({
-    stream: () => this.partidaService.obtenerContinuar(),
-  });
-
-  protected readonly aventuraEnCurso = computed<ContextoAventura | null>(() => {
-    const idAventura = this.continuarResource.value()?.idAventura;
-    if (idAventura === undefined) {
-      return null;
-    }
-    for (const universo of this.universos()) {
-      for (const campana of universo.campanas) {
-        const aventura = campana.aventuras.find((a) => a.idAventura === idAventura);
-        if (aventura) {
-          return { universo, campana, aventura };
-        }
-      }
-    }
-    return null;
-  });
-
-  protected readonly searchTerm = signal('');
-  protected readonly selectedTags = signal(new Set<string>());
-  protected readonly selectedCantidadDecision = signal<number | null>(null);
-  protected readonly cantidadDecisionOpciones = CANTIDAD_DECISION_OPCIONES;
-  protected readonly orden = signal<OrdenUniversos>('reciente');
-  protected readonly ordenOpciones = ORDEN_UNIVERSOS_OPCIONES;
-  protected readonly filtroFavoritos = signal<FiltroFavoritos>('todos');
-  protected readonly filtroFavoritosOpciones = FILTRO_FAVORITOS_OPCIONES;
-
-  // El texto queda siempre a la vista; el resto de filtros y el orden van en una modal.
-  protected readonly filtrosAbiertos = signal(false);
-  protected readonly filtrosActivos = computed(
-    () =>
-      Number(this.selectedCantidadDecision() !== null) +
-      Number(this.selectedTags().size > 0) +
-      Number(this.filtroFavoritos() !== 'todos') +
-      Number(this.orden() !== 'reciente'),
+  protected readonly grupos = computed(() =>
+    agrupar(this.universos(), this.autenticado(), u => this.esFavorito(u), this.continuar.destino()?.idAventura),
   );
+  protected readonly grupo = computed(() => {
+    const clave = this.parametros()?.get('grupo');
+    return clave && clave !== 'continuar' ? this.grupos().find(g => g.clave === clave) : undefined;
+  });
+  protected readonly searchTerm = linkedSignal({
+    source: () => this.parametros()?.get('grupo'),
+    computation: () => '',
+  });
 
   private readonly indicesAventura = signal(new Map<number, number>());
   private readonly anchosEstanteria = signal(new Map<number, number>());
 
-  protected readonly availableTags = computed(() => {
-    const tags = new Set<string>();
-    for (const universo of this.universos()) {
-      for (const tag of universo.tipos) {
-        tags.add(tag);
-      }
-    }
-    return Array.from(tags).sort();
-  });
-
   /** Pulgares tocados en esta visita; mandan sobre lo que vino del servidor. */
   private readonly favoritosPulsados = signal(new Map<number, boolean>());
 
-  // Los favoritos con los que se ordena y filtra: solo se recalculan al cambiar la búsqueda, un
-  // filtro, el orden o al recargar, para que el universo no salte de sitio nada más darle al pulgar.
+  // No mover el universo al cambiar el pulgar en el listado general.
   private readonly favoritosParaOrden = linkedSignal({
-    source: () => ({
-      universos: this.universos(),
-      termino: this.searchTerm(),
-      tags: this.selectedTags(),
-      cantidadDecision: this.selectedCantidadDecision(),
-      orden: this.orden(),
-      filtro: this.filtroFavoritos(),
-    }),
+    source: () => ({ universos: this.universos(), termino: this.searchTerm(), ruta: this.parametros() }),
     computation: ({ universos }) =>
       untracked(() => new Set(universos.filter((u) => this.esFavorito(u)).map((u) => u.idUniverso))),
   });
@@ -166,17 +109,14 @@ export class UniversoListComponent {
 
   protected readonly filteredUniversos = computed(() => {
     const termino = this.searchTerm().trim().toLocaleLowerCase();
-    const tags = this.selectedTags();
-    const cantidadDecision = this.selectedCantidadDecision();
-    const filtro = this.filtroFavoritos();
-    const favoritos = this.favoritosParaOrden();
-
-    // Se ordena antes de filtrar para que el orden dependa del universo completo y no de las
-    // aventuras que deje ver el filtro.
-    return this.ordenarUniversos(this.universos(), this.orden(), favoritos)
-      .filter((universo) => filtro === 'todos' || favoritos.has(universo.idUniverso) === (filtro === 'favoritos'))
-      .filter((universo) => tags.size === 0 || universo.tipos.some((tag) => tags.has(tag)))
-      .map((universo) => this.filtrarUniverso(universo, termino, cantidadDecision))
+    const grupo = this.grupo();
+    if (!grupo) return [];
+    const lista = grupo.clave === 'novedades'
+      ? grupo.universos
+      : this.ordenarUniversos(grupo.universos, this.favoritosParaOrden());
+    if (!termino) return lista;
+    return lista
+      .map((universo) => this.filtrarUniverso(universo, termino))
       .filter((universo): universo is Universo => universo !== null);
   });
 
@@ -281,51 +221,35 @@ export class UniversoListComponent {
     return 'bloqueada';
   }
 
-  protected toggleTag(tag: string): void {
-    const set = new Set(this.selectedTags());
-    if (set.has(tag)) {
-      set.delete(tag);
-    } else {
-      set.add(tag);
-    }
-    this.selectedTags.set(set);
-  }
-
-  protected clearTags(): void {
-    this.selectedTags.set(new Set<string>());
-  }
-
   protected onSearchInput(event: Event): void {
     this.searchTerm.set((event.target as HTMLInputElement).value);
   }
 
-  protected onCantidadDecisionChange(event: Event): void {
-    const valor = (event.target as HTMLSelectElement).value;
-    this.selectedCantidadDecision.set(valor === '' ? null : Number(valor));
-  }
-
-  protected onOrdenChange(event: Event): void {
-    this.orden.set((event.target as HTMLSelectElement).value as OrdenUniversos);
-  }
-
-  protected onFiltroFavoritosChange(event: Event): void {
-    this.filtroFavoritos.set((event.target as HTMLSelectElement).value as FiltroFavoritos);
-  }
-
-  protected limpiarFiltros(): void {
-    this.selectedCantidadDecision.set(null);
-    this.clearTags();
-    this.filtroFavoritos.set('todos');
-    this.orden.set('reciente');
-  }
-
-  // El pulgar cambia en pantalla al momento (y se deshace si el servidor falla), pero el universo
-  // no se mueve hasta el siguiente cambio de filtros o recarga: ver favoritosParaOrden.
   protected alternarFavorito(universo: Universo): void {
+    const id = universo.idUniverso;
+    if (this.guardandoFavoritos().has(id)) return;
+    this.guardandoFavoritos.update(ids => new Set(ids).add(id));
     const esFavorito = !this.esFavorito(universo);
     this.establecerFavorito(universo.idUniverso, esFavorito);
     this.universoService.marcarFavorito(universo.idUniverso, esFavorito).subscribe({
-      error: () => this.establecerFavorito(universo.idUniverso, !esFavorito),
+      next: () => {
+        this.finFavorito(id);
+        if (!esFavorito && this.parametros()?.get('grupo') === 'favoritos' && !this.grupo()) {
+          void this.router.navigate([], { queryParams: { grupo: null }, queryParamsHandling: 'merge', replaceUrl: true });
+        }
+      },
+      error: () => {
+        this.establecerFavorito(id, !esFavorito);
+        this.finFavorito(id);
+      },
+    });
+  }
+
+  private finFavorito(id: number): void {
+    this.guardandoFavoritos.update(ids => {
+      const pendientes = new Set(ids);
+      pendientes.delete(id);
+      return pendientes;
     });
   }
 
@@ -404,9 +328,8 @@ export class UniversoListComponent {
   // Tres bloques: favoritos, el resto y, al final, los que ya tienen todas las aventuras terminadas
   // (aunque tengan pulgar). Dentro de cada bloque, a un hijo le salen primero los de su edad, luego
   // los de edades inferiores y después los de superiores; después, los empezados con aventuras
-  // pendientes y por último el criterio elegido: más reciente (última aventura publicada) o mejor
-  // valoración media.
-  private ordenarUniversos(universos: Universo[], orden: OrdenUniversos, favoritos: Set<number>): Universo[] {
+  // pendientes y por último la última aventura publicada.
+  private ordenarUniversos(universos: Universo[], favoritos: Set<number>): Universo[] {
     return [...universos].sort((a, b) => {
       const bloque = this.bloqueOrden(a, favoritos) - this.bloqueOrden(b, favoritos);
       if (bloque !== 0) {
@@ -423,10 +346,7 @@ export class UniversoListComponent {
         return prioridad;
       }
 
-      const criterio =
-        orden === 'valoracion'
-          ? (b.puntuacionMedia ?? -1) - (a.puntuacionMedia ?? -1)
-          : this.marcaTiempo(b.fechaPublicacion) - this.marcaTiempo(a.fechaPublicacion);
+      const criterio = this.marcaTiempo(b.fechaPublicacion) - this.marcaTiempo(a.fechaPublicacion);
       return criterio !== 0 ? criterio : b.idUniverso - a.idUniverso;
     });
   }
@@ -454,25 +374,17 @@ export class UniversoListComponent {
     return fecha ? new Date(fecha).getTime() : 0;
   }
 
-  private filtrarUniverso(universo: Universo, termino: string, cantidadDecision: number | null): Universo | null {
+  private filtrarUniverso(universo: Universo, termino: string): Universo | null {
     const campanas: Campana[] = [];
     for (const campana of universo.campanas) {
-      // Con alerta de spoiler sin abrir no llegan sus aventuras: se ve si no se filtra por número
-      // de decisiones y el término (si lo hay) coincide con el título del universo o de la campaña.
-      if (campana.alertaSpoiler) {
-        const coincide =
-          !termino ||
-          universo.titulo.toLocaleLowerCase().includes(termino) ||
-          campana.titulo.toLocaleLowerCase().includes(termino);
-        if (cantidadDecision === null && coincide) {
-          campanas.push(campana);
-        }
+      const coincide = universo.titulo.toLocaleLowerCase().includes(termino)
+        || campana.titulo.toLocaleLowerCase().includes(termino);
+      if (coincide) {
+        campanas.push(campana);
         continue;
       }
-
-      const aventuras = campana.aventuras.filter((aventura) =>
-        this.aventuraVisible(universo, campana, aventura, termino, cantidadDecision),
-      );
+      if (campana.alertaSpoiler) continue;
+      const aventuras = campana.aventuras.filter(a => a.titulo.toLocaleLowerCase().includes(termino));
       if (aventuras.length === 0) {
         continue;
       }
@@ -480,28 +392,6 @@ export class UniversoListComponent {
     }
 
     return campanas.length > 0 ? { ...universo, campanas } : null;
-  }
-
-  private aventuraVisible(
-    universo: Universo,
-    campana: Campana,
-    aventura: Aventura,
-    termino: string,
-    cantidadDecision: number | null,
-  ): boolean {
-    if (cantidadDecision !== null && aventura.cantidadDecision !== cantidadDecision) {
-      return false;
-    }
-
-    if (!termino) {
-      return true;
-    }
-
-    return (
-      universo.titulo.toLocaleLowerCase().includes(termino) ||
-      campana.titulo.toLocaleLowerCase().includes(termino) ||
-      aventura.titulo.toLocaleLowerCase().includes(termino)
-    );
   }
 
   private indiceInicial(campana: Campana): number {

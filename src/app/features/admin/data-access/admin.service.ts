@@ -63,6 +63,10 @@ export class AdminService {
     return this.http.delete<Usuario>(`${this.baseUrl}/Admin/Usuario/${idUsuario}/Rol/${idRol}`);
   }
 
+  obtenerUniversosCategoria() {
+    return this.http.get<{ id: number; titulo: string }[]>(`${this.baseUrl}/Admin/CatTipoUniverso/Universos`);
+  }
+
   obtenerTiposUniverso(): Observable<CatTipoUniversoAdmin[]> {
     return this.http.get<CatTipoUniversoAdmin[]>(`${this.baseUrl}/Admin/CatTipoUniverso`);
   }

@@ -32,9 +32,16 @@ export class TiposUniversoComponent {
   protected readonly tipos = this.tiposResource.value;
   protected readonly cargando = this.tiposResource.isLoading;
 
+  protected readonly universos = rxResource({
+    stream: () => this.adminService.obtenerUniversosCategoria(),
+    defaultValue: [] as { id: number; titulo: string }[],
+  });
+
   protected readonly form = this.fb.nonNullable.group({
     nombre: ['', [Validators.required, Validators.maxLength(50)]],
     descripcion: [''],
+    orden: [100, [Validators.required, Validators.min(0), Validators.max(2147483647), Validators.pattern(/^\d+$/)]],
+    idsUniverso: this.fb.nonNullable.control<number[]>([]),
   });
 
   /** Tipo que se está editando en el formulario de arriba; null cuando el formulario crea uno nuevo. */
@@ -43,9 +50,10 @@ export class TiposUniversoComponent {
   private readonly guardarAction = asyncAction(
     (nombre: string, descripcion: string | null) => {
       const tipo = this.enEdicion();
+      const { orden, idsUniverso } = this.form.getRawValue();
       return tipo
-        ? this.adminService.actualizarTipoUniverso(tipo.id, { nombre, descripcion })
-        : this.adminService.crearTipoUniverso({ nombre, descripcion });
+        ? this.adminService.actualizarTipoUniverso(tipo.id, { nombre, descripcion, orden, idsUniverso })
+        : this.adminService.crearTipoUniverso({ nombre, descripcion, orden, idsUniverso });
     },
     {
       onSuccess: () => {
@@ -58,6 +66,12 @@ export class TiposUniversoComponent {
   protected readonly guardando = this.guardarAction.loading;
   protected readonly errorGuardar = this.guardarAction.error;
 
+  protected alternarUniverso(id: number): void {
+    const control = this.form.controls.idsUniverso;
+    const ids = control.value;
+    control.setValue(ids.includes(id) ? ids.filter(actual => actual !== id) : [...ids, id]);
+  }
+
   protected guardar(): void {
     if (this.form.invalid) {
       return;
@@ -69,7 +83,7 @@ export class TiposUniversoComponent {
 
   protected editar(tipo: CatTipoUniversoAdmin): void {
     this.enEdicion.set(tipo);
-    this.form.setValue({ nombre: tipo.nombre, descripcion: tipo.descripcion ?? '' });
+    this.form.setValue({ nombre: tipo.nombre, descripcion: tipo.descripcion ?? '', orden: tipo.orden, idsUniverso: tipo.idsUniverso });
   }
 
   protected cancelarEdicion(): void {

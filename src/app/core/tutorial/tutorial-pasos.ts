@@ -27,6 +27,13 @@ export const PASOS_TUTORIAL: PasoTutorial[] = [
     texto: 'Aquí tú decides cómo sigue cada historia. Te enseñamos lo básico en medio minuto.',
   },
   {
+    objetivos: [tutorial('todos')],
+    titulo: 'Explora el catálogo',
+    texto: 'Elige una categoría o abre Todos los universos para ver el catálogo y buscar por título.',
+    pulsar: true,
+    ruta: '/?grupo=todos',
+  },
+  {
     objetivos: [tutorial('universo')],
     titulo: 'Universos',
     texto: 'Un universo es un mundo con sus propias historias. Sus aventuras se agrupan en campañas, que se leen en orden.',

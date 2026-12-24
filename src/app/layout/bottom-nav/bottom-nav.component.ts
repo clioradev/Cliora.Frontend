@@ -1,10 +1,9 @@
 import { Component, computed, DestroyRef, effect, ElementRef, inject, signal } from '@angular/core';
-import { rxResource, toSignal } from '@angular/core/rxjs-interop';
-import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
-import { filter, map } from 'rxjs';
+import { rxResource } from '@angular/core/rxjs-interop';
+import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
 import { AlertaService } from '../../features/alertas/data-access/alerta.service';
-import { PartidaService } from '../../features/home/data-access/partida.service';
+import { ContinuarService } from '../../features/home/data-access/continuar.service';
 import { CarritoService } from '../../features/tienda/data-access/carrito.service';
 
 const DURACION_BURBUJA_MS = 2500;
@@ -46,7 +45,7 @@ const RUTAS_AUTOR_EN_MAS = OPCIONES_AUTOR.map((o) => o.ruta);
 const OPCIONES_ADMIN: OpcionMas[] = [
   { texto: 'Aventuras', ruta: '/admin/aventuras' },
   { texto: 'Usuarios', ruta: '/admin/usuarios' },
-  { texto: 'Tipos de universo', ruta: '/admin/tipos-universo' },
+  { texto: 'Categorías de universo', ruta: '/admin/tipos-universo' },
   { texto: 'Editar aventuras', ruta: '/admin/editar-aventuras' },
   { texto: 'Precios', ruta: '/admin/precios' },
   { texto: 'Parámetros', ruta: '/admin/parametros' },
@@ -66,24 +65,12 @@ const OPCIONES_ADMIN: OpcionMas[] = [
 })
 export class BottomNavComponent {
   private readonly authService = inject(AuthService);
-  private readonly partidaService = inject(PartidaService);
+  private readonly continuar = inject(ContinuarService);
   private readonly router = inject(Router);
   private readonly elementRef = inject(ElementRef<HTMLElement>);
 
-  private readonly navegacion = toSignal(
-    this.router.events.pipe(
-      filter((e): e is NavigationEnd => e instanceof NavigationEnd),
-      map(() => Date.now()),
-    ),
-    { initialValue: 0 },
-  );
-
-  private readonly continuarResource = rxResource({
-    params: () => (this.authService.isAuthenticated() ? { tick: this.navegacion() } : undefined),
-    stream: () => this.partidaService.obtenerContinuar(),
-  });
-
-  protected readonly continuarDestino = computed(() => this.continuarResource.value() ?? null);
+  private readonly navegacion = this.continuar.navegacion;
+  protected readonly continuarDestino = this.continuar.destino;
   protected readonly mostrarAutor = computed(() => this.authService.tieneRol('Autor'));
   private readonly carritoService = inject(CarritoService);
   protected readonly cantidadCarrito = this.carritoService.cantidad;
@@ -166,11 +153,7 @@ export class BottomNavComponent {
   }
 
   protected onContinuar(): void {
-    const destino = this.continuarDestino();
-    if (!destino) {
-      return;
-    }
-    void this.router.navigate(['/partida', destino.idNodo], { queryParams: { idAventura: destino.idAventura } });
+    this.continuar.continuar();
   }
 
   protected toggleMenu(): void {

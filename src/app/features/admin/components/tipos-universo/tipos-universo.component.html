@@ -1,4 +1,4 @@
-<h1>Admin: Tipos de universo</h1>
+<h1>Admin: Categorías de universo</h1>
 
 <form class="tipo-universo-form" [formGroup]="form" (ngSubmit)="guardar()">
   @if (enEdicion(); as tipo) {
@@ -15,6 +15,25 @@
     <app-area-texto formControlName="descripcion" [rows]="2" tituloEditor="Descripción del tipo de universo" />
   </label>
 
+  <label>
+    Orden de aparición
+    <input type="number" formControlName="orden" min="0" step="1" />
+  </label>
+  @if (universos.error()) {
+    <p class="status status--error">No se han podido cargar los universos.</p>
+  } @else {
+    <fieldset class="asignaciones">
+      <legend>Universos asignados</legend>
+      @for (u of universos.value(); track u.id) {
+        <label>
+          <input type="checkbox" [checked]="form.controls.idsUniverso.value.includes(u.id)"
+            (change)="alternarUniverso(u.id)" />
+          {{ u.titulo }} (#{{ u.id }})
+        </label>
+      }
+    </fieldset>
+  }
+
   @if (errorGuardar()) {
     <p class="status status--error">{{ errorGuardar() }}</p>
   }
@@ -28,7 +47,7 @@
     } @else {
       <button type="submit" class="btn--primary" [disabled]="form.invalid || guardando()">
         <app-icono nombre="añadir" />
-        {{ guardando() ? 'Creando…' : 'Añadir tipo de universo' }}
+        {{ guardando() ? 'Creando…' : 'Añadir categoría' }}
       </button>
     }
   </div>
@@ -43,7 +62,7 @@
     @for (tipo of tipos(); track tipo.id) {
       <li class="tipo-universo-list__item" [class.tipo-universo-list__item--editando]="enEdicion()?.id === tipo.id">
         <div class="tipo-universo-list__texto">
-          <span class="tipo-universo-list__nombre">{{ tipo.nombre }}</span>
+          <span class="tipo-universo-list__nombre">{{ tipo.orden }} · {{ tipo.nombre }}</span>
           <small class="tipo-universo-list__uso">
             {{ tipo.numeroUniversos === 1 ? '1 universo' : tipo.numeroUniversos + ' universos' }}
           </small>

@@ -92,6 +92,9 @@ export interface Universo {
   descripcion: string | null;
   campanas: Campana[];
   tipos: string[];
+  categorias: { id: number; nombre: string; orden: number }[];
+  primeraPublicacion: string | null;
+  ultimaAventuraDisponible: string | null;
   /** Imagen del universo: fondo de su tarjeta y carátula grande del listado infantil. */
   imagenUrl: string | null;
   fechaPublicacion: string | null;
@@ -102,18 +105,3 @@ export interface Universo {
   /** Hijos: 0 los de su edad, luego los de edades inferiores y después los de superiores. Adultos: 0. */
   ordenEdad: number;
 }
-
-export type FiltroFavoritos = 'todos' | 'favoritos' | 'no-favoritos';
-
-export const FILTRO_FAVORITOS_OPCIONES: { valor: FiltroFavoritos; etiqueta: string }[] = [
-  { valor: 'todos', etiqueta: 'Todos los universos' },
-  { valor: 'favoritos', etiqueta: 'Solo favoritos' },
-  { valor: 'no-favoritos', etiqueta: 'Sin favoritos' },
-];
-
-export type OrdenUniversos = 'reciente' | 'valoracion';
-
-export const ORDEN_UNIVERSOS_OPCIONES: { valor: OrdenUniversos; etiqueta: string }[] = [
-  { valor: 'reciente', etiqueta: 'Reciente' },
-  { valor: 'valoracion', etiqueta: 'Valoración' },
-];

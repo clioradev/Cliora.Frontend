@@ -10,9 +10,9 @@ import { UniversoFormModalComponent } from '../../components/universo-form-modal
 import { AlertaService } from '../../../alertas/data-access/alerta.service';
 import { AventuraConAlertas } from '../../../alertas/models/alerta.model';
 import { AutorService } from '../../data-access/autor.service';
-import { AventuraAutor, CampanaAutor, CatUniversoEdad, InformeImportacion, UniversoAutor } from '../../models/autor.model';
+import { AventuraAutor, CampanaAutor, InformeImportacion, UniversoAutor } from '../../models/autor.model';
 
-type TramoFiltro = 'todos' | 'adulto' | 'juvenil' | 'infantil';
+type TramoFiltro = 'todos' | 'adulto' | 'infantil';
 
 interface FiltroPanel {
   texto: string;
@@ -21,17 +21,13 @@ interface FiltroPanel {
 
 const FILTRO_VACIO: FiltroPanel = { texto: '', tramo: 'todos' };
 // En sessionStorage: se conserva al entrar en una aventura y volver, y se olvida al cerrar la pestaña.
-const CLAVE_FILTRO = 'panelAutor.filtro';
+const CLAVE_FILTRO = 'panelAutor.catalogo';
 
 /** Minúsculas y sin tildes, para que «azogue» encuentre «Azogue» y «lagrimas», «lágrimas». */
 function normalizar(texto: string): string {
   return texto.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim();
 }
 
-/** Mismo criterio que etiquetaEdadUniverso: el tramo sale de la edad máxima. */
-function tramoDeEdad(edad: CatUniversoEdad): Exclude<TramoFiltro, 'todos'> {
-  return edad.edadMaxima < 8 ? 'infantil' : edad.edadMaxima < 18 ? 'juvenil' : 'adulto';
-}
 
 function leerFiltro(): FiltroPanel {
   try {
@@ -88,10 +84,7 @@ export class PanelAutorComponent {
     () => new Map(this.incidenciasResource.value().map((a) => [a.idAventura, a.numeroAlertas])),
   );
 
-  private readonly edadesResource = rxResource({
-    stream: () => this.autorService.getCatalogoEdadesUniverso(),
-    defaultValue: [] as CatUniversoEdad[],
-  });
+
 
   protected readonly filtroTexto = signal(leerFiltro().texto);
   protected readonly filtroTramo = signal<TramoFiltro>(leerFiltro().tramo);
@@ -100,11 +93,10 @@ export class PanelAutorComponent {
   protected readonly universosFiltrados = computed(() => {
     const texto = normalizar(this.filtroTexto());
     const tramo = this.filtroTramo();
-    const tramoPorEdad = new Map(this.edadesResource.value().map((e) => [e.idCatUniversoEdad, tramoDeEdad(e)]));
     return this.universos().filter(
       (u) =>
         (texto === '' || normalizar(u.titulo).includes(texto)) &&
-        (tramo === 'todos' || tramoPorEdad.get(u.idCatUniversoEdad) === tramo),
+        (tramo === 'todos' || u.esInfantil === (tramo === 'infantil')),
     );
   });
 

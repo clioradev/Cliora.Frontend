@@ -49,12 +49,6 @@
     </section>
   }
 } @else {
-  @if (nombreGrupo()) {
-    <header class="grupo">
-      <a routerLink="./" class="volver" aria-label="Volver a las agrupaciones">←</a>
-      <h1>{{ nombreGrupo() }}</h1>
-    </header>
-  }
   <ul class="portadas">
     @for (universo of universos(); track universo.idUniverso) {
       <li>

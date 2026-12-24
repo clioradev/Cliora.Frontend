@@ -23,9 +23,9 @@ export class AuthService {
     return this.roles().includes(rol);
   }
 
-  login(email: string, password: string): Observable<LoginResponse> {
+  login(email: string, password: string, nombrePerfil?: string): Observable<LoginResponse> {
     return this.http
-      .post<LoginResponse>(`${this.baseUrl}/Permiso/Login`, { email, password }, { withCredentials: true })
+      .post<LoginResponse>(`${this.baseUrl}/Permiso/Login`, { email, password, nombrePerfil }, { withCredentials: true })
       .pipe(tap((response) => this.setSession(response)));
   }
 

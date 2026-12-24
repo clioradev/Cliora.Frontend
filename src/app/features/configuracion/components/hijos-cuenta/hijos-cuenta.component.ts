@@ -1,7 +1,6 @@
 import { Component, computed, inject, input, output, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { asyncAction } from '../../../../core/utils/async-action';
-import { NOMBRE_TRAMO } from '../../../../core/utils/tramo-edad';
 import { HijoCamposComponent } from '../../../../shared/components/hijo-campos/hijo-campos.component';
 import {
   crearHijoForm,
@@ -40,7 +39,6 @@ export class HijosCuentaComponent {
   protected readonly errorCarga = computed(() => this.hijosResource.error() !== undefined);
   protected readonly caben = computed(() => this.hijos().length < MAXIMO_HIJOS);
 
-  protected readonly nombreTramo = NOMBRE_TRAMO;
   protected readonly longitudMinima = HIJO_PASSWORD_LONGITUD_MINIMA;
   protected readonly maximoHijos = MAXIMO_HIJOS;
 
@@ -94,10 +92,9 @@ export class HijosCuentaComponent {
       {
         nombre: hijo.nombre,
         fechaNacimiento: hijo.fechaNacimiento ?? '',
-        tipoUsuario: hijo.tipoUsuario,
+        esInfantil: hijo.esInfantil,
         lecturaAutomatica: hijo.lecturaAutomatica,
       },
-      hijo.tipoUsuario,
     );
     this.abrir({ tipo: 'editar', hijo, form });
   }

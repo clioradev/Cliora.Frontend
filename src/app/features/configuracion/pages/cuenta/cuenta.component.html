@@ -38,7 +38,7 @@
         <span class="campo__etiqueta">Nombre</span>
         <span class="campo__valor">{{ p.nombre }}</span>
       </div>
-      <p class="status">Tu nombre y tu contraseña los cambia tu padre o tu madre desde su cuenta.</p>
+      <p class="status">La cuenta principal gestiona tu nombre, contraseña y catálogo.</p>
     </section>
   } @else {
   @if (p.aventurasGratis; as gratis) {
@@ -180,7 +180,7 @@
   </section>
 
   <section class="seccion">
-    <h2>Tus hijos</h2>
+    <h2>Usuarios vinculados</h2>
     <app-hijos-cuenta [puedeAnadir]="!!p.fechaNacimiento" (cambiado)="suscripciones.recargar()" />
   </section>
 

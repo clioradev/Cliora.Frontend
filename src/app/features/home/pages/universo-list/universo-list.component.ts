@@ -63,14 +63,17 @@ export class UniversoListComponent {
 
   // Los hijos no ven la tienda; el infantil tiene además su propio listado, solo con imágenes.
   protected readonly esHijo = computed(() => this.authService.currentUser()?.esHijo ?? false);
-  protected readonly esInfantil = computed(() => this.esHijo() && this.authService.currentUser()?.tipoUsuario === 'Infantil');
+  protected readonly esInfantil = computed(() => this.authService.currentUser()?.esInfantil ?? false);
   protected readonly desbloqueando = signal(false);
 
   private readonly universosResource = rxResource({
+    params: () => ({ id: this.authService.currentUser()?.idUsuario, infantil: this.esInfantil() }),
     stream: () => this.universoService.getUniversos(),
     defaultValue: [] as Universo[],
   });
-  protected readonly universos = this.universosResource.value;
+  protected readonly universos = computed(() =>
+    this.universosResource.value().filter(u => u.esInfantil === this.esInfantil()),
+  );
   protected readonly loading = this.universosResource.isLoading;
   protected readonly error = computed(() => this.universosResource.error() !== undefined);
 
@@ -84,7 +87,6 @@ export class UniversoListComponent {
       this.autenticado(),
       u => this.esFavorito(u),
       this.continuar.destino()?.idAventura,
-      this.esInfantil(),
     ),
   );
   protected readonly grupo = computed(() => {
@@ -100,7 +102,10 @@ export class UniversoListComponent {
   private readonly anchosEstanteria = signal(new Map<number, number>());
 
   /** Pulgares tocados en esta visita; mandan sobre lo que vino del servidor. */
-  private readonly favoritosPulsados = signal(new Map<number, boolean>());
+  private readonly favoritosPulsados = linkedSignal({
+    source: () => this.authService.currentUser()?.idUsuario,
+    computation: () => new Map<number, boolean>(),
+  });
 
   // No mover el universo al cambiar el pulgar en el listado general.
   private readonly favoritosParaOrden = linkedSignal({
@@ -125,6 +130,7 @@ export class UniversoListComponent {
       ? grupo.universos
       : this.ordenarUniversos(grupo.universos, this.favoritosParaOrden());
     if (!termino) return lista;
+    if (this.esInfantil()) return lista.filter(u => this.filtrarUniverso(u, termino) !== null);
     return lista
       .map((universo) => this.filtrarUniverso(universo, termino))
       .filter((universo): universo is Universo => universo !== null);
@@ -335,20 +341,12 @@ export class UniversoListComponent {
     this.indicesAventura.set(mapa);
   }
 
-  // Tres bloques: favoritos, el resto y, al final, los que ya tienen todas las aventuras terminadas
-  // (aunque tengan pulgar). Dentro de cada bloque, a un hijo le salen primero los de su edad, luego
-  // los de edades inferiores y después los de superiores; después, los empezados con aventuras
-  // pendientes y por último la última aventura publicada.
+  // Favoritos, pendientes y terminados. Novedades conserva el orden por publicación.
   private ordenarUniversos(universos: Universo[], favoritos: Set<number>): Universo[] {
     return [...universos].sort((a, b) => {
       const bloque = this.bloqueOrden(a, favoritos) - this.bloqueOrden(b, favoritos);
       if (bloque !== 0) {
         return bloque;
-      }
-
-      const edad = a.ordenEdad - b.ordenEdad;
-      if (edad !== 0) {
-        return edad;
       }
 
       const prioridad = Number(this.estaEmpezadoConPendientes(b)) - Number(this.estaEmpezadoConPendientes(a));

@@ -22,16 +22,9 @@
       <small class="universo-form-modal__ayuda">{{ ayudaTipoTirada() }}</small>
     </label>
 
-    <label>
-      Edad
-      <select formControlName="idCatUniversoEdad">
-        @for (edad of edadesCatalogo(); track edad.idCatUniversoEdad) {
-          <option [ngValue]="edad.idCatUniversoEdad">{{ etiquetaEdad(edad) }}</option>
-        }
-      </select>
-      <small class="universo-form-modal__ayuda">
-        Solo lo verán los lectores de ese tramo, y a los de esa edad les saldrá primero.
-      </small>
+    <label class="universo-form-modal__checkbox">
+      <input type="checkbox" formControlName="esInfantil" />
+      Universo infantil (Cliora Kids)
     </label>
 
     <div>

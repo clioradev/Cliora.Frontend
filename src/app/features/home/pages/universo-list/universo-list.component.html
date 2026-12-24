@@ -2,17 +2,6 @@
   <p class="status">Cargando universos…</p>
 } @else if (error()) {
   <p class="status status--error">No se ha podido contactar con el servidor.</p>
-} @else if (esInfantil() && !universos().length) {
-  <p class="status">Todavía no hay aventuras para ti.</p>
-} @else if (esInfantil() && (grupo() || !universos()[0].franjaEdad)) {
-  <app-listado-infantil
-    [universos]="grupo()?.universos ?? universos()"
-    [nombreGrupo]="grupo()?.nombre"
-    [favoritos]="favoritosInfantiles()"
-    [guardando]="guardandoFavoritos()"
-    (favorito)="alternarFavorito($event)"
-    (cambiado)="recargarUniversos()"
-  />
 } @else if (!grupo()) {
   <app-agrupaciones [grupos]="grupos()" />
 } @else {
@@ -33,7 +22,18 @@
     </div>
   </div>
 
-@if (universos().length === 0) {
+@if (esInfantil()) {
+  <app-listado-infantil
+    [universos]="filteredUniversos()"
+    [favoritos]="favoritosInfantiles()"
+    [guardando]="guardandoFavoritos()"
+    (favorito)="alternarFavorito($event)"
+    (cambiado)="recargarUniversos()"
+  />
+  @if (!filteredUniversos().length) {
+    <p class="status">No se han encontrado resultados.</p>
+  }
+} @else if (universos().length === 0) {
   <p class="status">Todavía no hay universos publicados.</p>
 } @else if (filteredUniversos().length === 0) {
   <p class="status">No se han encontrado resultados.</p>
@@ -266,6 +266,8 @@
                               <img src="/media/tienda/candado-infantil.svg" alt="" />
                               Desbloquear
                             </button>
+                          } @else if (aventura.bloqueada && esHijo()) {
+                            <span>No disponible para este perfil</span>
                           } @else if (aventura.bloqueada) {
                             <span class="libro-abierto__precio" data-tutorial="precio">
                               @if (aventura.precioSinDescuento !== null) {

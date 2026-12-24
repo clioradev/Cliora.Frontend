@@ -24,12 +24,13 @@ export class LoginComponent {
 
   protected readonly form = this.fb.nonNullable.group({
     email: ['', [Validators.required, Validators.email]],
+    nombrePerfil: [''],
     password: ['', [Validators.required]],
   });
 
   private readonly loginAction = asyncAction(
     (email: string, password: string) =>
-      this.authService.login(email, password).pipe(
+      this.authService.login(email, password, this.form.controls.nombrePerfil.value.trim() || undefined).pipe(
         switchMap(() =>
           this.preferenciasService.obtenerPreferencias().pipe(
             tap((preferencias) => this.preferenciasAplicadas.aplicar(preferencias)),

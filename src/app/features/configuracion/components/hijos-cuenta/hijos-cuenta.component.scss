@@ -97,3 +97,43 @@
     color: var(--color-danger);
   }
 }
+
+.principal {
+  display: grid;
+  gap: var(--space-1);
+  margin: var(--space-4) 0;
+}
+.hijos__tramo {
+  padding: 0.2rem 0.65rem;
+  border-radius: 2rem;
+  background: var(--color-surface);
+}
+.hijos__tramo.kids {
+  color: var(--color-primary);
+}
+
+.identidad {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+  overflow-wrap: anywhere;
+  small {
+    display: block;
+    color: var(--color-text-secondary);
+  }
+}
+.avatar {
+  display: grid;
+  place-items: center;
+  flex: 0 0 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  color: var(--color-accent);
+  background: var(--color-background);
+}
+.vincular {
+  width: 100%;
+  padding: var(--space-4);
+  border-style: dashed;
+}

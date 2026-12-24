@@ -253,16 +253,6 @@
   color: var(--color-danger);
 }
 
-.grupo {
-  display: flex;
-  align-items: center;
-  gap: var(--space-4);
-  margin-bottom: var(--space-4);
-
-  h1, .volver { margin: 0; }
-  .volver { font-size: 2rem; text-decoration: none; }
-}
-
 .portadas > li { position: relative; }
 
 .favorito {

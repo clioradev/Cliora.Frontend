@@ -8,9 +8,6 @@ import { ImagenListadoComponent } from '../imagen-listado/imagen-listado.compone
 import { AutorService } from '../../data-access/autor.service';
 import {
   CatTipoUniversoAutor,
-  CatUniversoEdad,
-  EDAD_UNIVERSO_ADULTOS,
-  etiquetaEdadUniverso,
   UniversoAutor,
 } from '../../models/autor.model';
 import { TIPO_TIRADA_ACIERTOS_4D6, TIPO_TIRADA_OPCIONES } from '../../../home/models/universo.model';
@@ -37,11 +34,10 @@ export class UniversoFormModalComponent {
     descripcion: [''],
     tipoTirada: [TIPO_TIRADA_ACIERTOS_4D6],
     esRpg: [true],
-    idCatUniversoEdad: [EDAD_UNIVERSO_ADULTOS],
+    esInfantil: [false],
   });
 
   protected readonly tipoTiradaOpciones = TIPO_TIRADA_OPCIONES;
-  protected readonly etiquetaEdad = etiquetaEdadUniverso;
   private readonly tipoTiradaElegido = signal(TIPO_TIRADA_ACIERTOS_4D6);
   protected readonly ayudaTipoTirada = computed(
     () => TIPO_TIRADA_OPCIONES.find((o) => o.valor === this.tipoTiradaElegido())?.ayuda ?? '',
@@ -56,11 +52,6 @@ export class UniversoFormModalComponent {
   });
   protected readonly tiposCatalogo = this.tiposCatalogoResource.value;
 
-  private readonly edadesCatalogoResource = rxResource({
-    stream: () => this.autorService.getCatalogoEdadesUniverso(),
-    defaultValue: [] as CatUniversoEdad[],
-  });
-  protected readonly edadesCatalogo = this.edadesCatalogoResource.value;
 
   constructor() {
     this.form.controls.tipoTirada.valueChanges.subscribe((valor) => this.tipoTiradaElegido.set(Number(valor)));
@@ -74,7 +65,7 @@ export class UniversoFormModalComponent {
           descripcion: universo.descripcion ?? '',
           tipoTirada: universo.tipoTirada ?? TIPO_TIRADA_ACIERTOS_4D6,
           esRpg: universo.esRpg ?? true,
-          idCatUniversoEdad: universo.idCatUniversoEdad ?? EDAD_UNIVERSO_ADULTOS,
+          esInfantil: universo.esInfantil ?? false,
         });
       }
     });
@@ -108,11 +99,11 @@ export class UniversoFormModalComponent {
   }
 
   private readonly guardarAction = asyncAction(
-    (titulo: string, descripcion: string | null, tipoTirada: number, esRpg: boolean, idCatUniversoEdad: number) => {
+    (titulo: string, descripcion: string | null, tipoTirada: number, esRpg: boolean, esInfantil: boolean) => {
       const actual = this.universo();
       return actual
-        ? this.autorService.actualizarUniverso(actual.idUniverso, { titulo, descripcion, tipoTirada, esRpg, idCatUniversoEdad })
-        : this.autorService.crearUniverso({ titulo, descripcion, tipoTirada, esRpg, idCatUniversoEdad });
+        ? this.autorService.actualizarUniverso(actual.idUniverso, { titulo, descripcion, tipoTirada, esRpg, esInfantil })
+        : this.autorService.crearUniverso({ titulo, descripcion, tipoTirada, esRpg, esInfantil });
     },
     {
       onSuccess: (universo) => this.guardado.emit(universo),
@@ -127,7 +118,7 @@ export class UniversoFormModalComponent {
       return;
     }
 
-    const { titulo, descripcion, tipoTirada, esRpg, idCatUniversoEdad } = this.form.getRawValue();
-    this.guardarAction.run(titulo, descripcion.trim() || null, Number(tipoTirada), esRpg, Number(idCatUniversoEdad));
+    const { titulo, descripcion, tipoTirada, esRpg, esInfantil } = this.form.getRawValue();
+    this.guardarAction.run(titulo, descripcion.trim() || null, Number(tipoTirada), esRpg, esInfantil);
   }
 }

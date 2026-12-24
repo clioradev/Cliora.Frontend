@@ -24,7 +24,7 @@ function universo(id: number): Universo {
     ultimaAventuraDisponible: '2026-02-0' + (7 - id),
     categorias: [{ id: 8, nombre: 'B', orden: 2 }],
     tipos: [],
-    ordenEdad: 0,
+    esInfantil: false,
     campanas: [
       {
         idCampana: id,
@@ -50,14 +50,11 @@ function universo(id: number): Universo {
 describe('Explorar universos', () => {
   afterEach(() => vi.unstubAllGlobals());
 
-  it('en Kids agrupa por edad, conserva las portadas y permite quitar el último favorito', async () => {
+  it('en Kids agrupa por tema, conserva las portadas y permite quitar el último favorito', async () => {
     const lista = [universo(1), universo(2), universo(3)];
-    lista[0].franjaEdad = { idCatUniversoEdad: 2, edadMinima: 6, edadMaxima: 7 };
-    lista[1].franjaEdad = lista[2].franjaEdad = {
-      idCatUniversoEdad: 1,
-      edadMinima: 1,
-      edadMaxima: 5,
-    };
+    for (const u of lista) u.esInfantil = true;
+    lista[0].categorias = [{ id: 2, nombre: 'Cuentos', orden: 3 }];
+    lista.push(universo(4)); // Un resultado ajeno al perfil queda fuera incluso en Todos.
     const marcarFavorito = vi.fn(() => of(null));
     const continuar = vi.fn();
     TestBed.configureTestingModule({
@@ -67,7 +64,7 @@ describe('Explorar universos', () => {
           provide: AuthService,
           useValue: {
             isAuthenticated: signal(true),
-            currentUser: signal({ esHijo: true, tipoUsuario: 'Infantil' }),
+            currentUser: signal({ esHijo: true, esInfantil: true }),
           },
         },
         { provide: CarritoService, useValue: {} },
@@ -87,22 +84,32 @@ describe('Explorar universos', () => {
     harness.detectChanges();
     expect(
       Array.from(root().querySelectorAll('button.grupo'), (b) => b.textContent.trim()),
-    ).toEqual(['Favoritos', 'Continuar', '1–5 años', '6–7 años']);
-    expect(root().querySelector('[data-tutorial="edad-1"] img')?.getAttribute('src')).toBe('/3');
+    ).toEqual(['Favoritos', 'Continuar', 'Novedades', 'B', 'Cuentos', 'Todos los universos']);
+    expect(root().querySelector('[data-tutorial="categoria-8"] img')?.getAttribute('src')).toBe(
+      '/3',
+    );
     await pulsar('[data-tutorial="continuar"]');
     expect(continuar).toHaveBeenCalledOnce();
-    await pulsar('[data-tutorial="edad-1"]');
+    await pulsar('[data-tutorial="todos"]');
+    expect(root().querySelectorAll('.portada')).toHaveLength(3);
+    const buscar = root().querySelector('input')!;
+    buscar.value = 'Historia 3';
+    buscar.dispatchEvent(new Event('input'));
+    harness.detectChanges();
+    expect(root().querySelectorAll('.portada')).toHaveLength(1);
+    await pulsar('.grupo-titulo a');
+    await pulsar('[data-tutorial="categoria-8"]');
     expect(root().querySelectorAll('.portada')).toHaveLength(2);
     await pulsar('.portada');
     expect(root().querySelector('.aventura')).toBeTruthy();
     await pulsar('button.volver');
-    await pulsar('a.volver');
+    await pulsar('.grupo-titulo a');
     await pulsar('[data-tutorial="favoritos"]');
     expect(root().querySelectorAll('.portada')).toHaveLength(1);
     await pulsar('.favorito');
     expect(marcarFavorito).toHaveBeenCalledWith(1, false);
     expect(root().querySelector('[data-tutorial="favoritos"]')).toBeNull();
-    await pulsar('[data-tutorial="edad-2"]');
+    await pulsar('[data-tutorial="categoria-2"]');
     await pulsar('.favorito');
     expect(marcarFavorito).toHaveBeenCalledWith(1, true);
   });

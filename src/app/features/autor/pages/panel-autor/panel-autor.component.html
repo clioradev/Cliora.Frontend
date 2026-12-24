@@ -22,11 +22,10 @@
         [value]="filtroTexto()"
         (input)="onFiltroTexto($event)"
       />
-      <select aria-label="Filtrar por edad" [value]="filtroTramo()" (change)="onFiltroTramo($event)">
+      <select aria-label="Filtrar por catálogo" [value]="filtroTramo()" (change)="onFiltroTramo($event)">
         <option value="todos">Todos</option>
-        <option value="adulto">Adultos</option>
-        <option value="juvenil">Juvenil</option>
-        <option value="infantil">Infantil</option>
+        <option value="adulto">Cliora</option>
+        <option value="infantil">Cliora Kids</option>
       </select>
       <button type="button" class="panel-autor__filtro-reset" (click)="restablecerFiltro()" [disabled]="!hayFiltro()">
         Restablecer

@@ -1,3 +1,4 @@
+import { admitePerfil, modoCatalogo } from '../../../../core/guards/catalogo.guard';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
@@ -21,6 +22,8 @@ import { PreferenciasService } from '../../../configuracion/data-access/preferen
   styleUrl: './perfiles.component.scss',
 })
 export class PerfilesComponent {
+  protected readonly modo = modoCatalogo();
+  protected readonly compatible = admitePerfil;
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
   private readonly preferenciasService = inject(PreferenciasService);

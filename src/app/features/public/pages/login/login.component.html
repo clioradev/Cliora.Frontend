@@ -20,6 +20,15 @@
     <input type="password" formControlName="password" autocomplete="current-password" />
   </label>
 
+  <details>
+    <summary>Entrar con un usuario vinculado</summary>
+    <label>
+      Nombre de usuario (opcional)
+      <input type="text" maxlength="100" formControlName="nombrePerfil" autocomplete="off" />
+    </label>
+    <small>Usa el correo de la cuenta principal y la contraseña de tu perfil.</small>
+  </details>
+
   @if (error()) {
     <p class="login-form__error">{{ error() }}</p>
   }

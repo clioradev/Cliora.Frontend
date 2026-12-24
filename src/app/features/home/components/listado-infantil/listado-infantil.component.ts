@@ -1,5 +1,5 @@
 import { Component, computed, inject, input, output, signal } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 import { concatMap } from 'rxjs';
 import { asyncAction } from '../../../../core/utils/async-action';
 import { IconoComponent } from '../../../../shared/components/icono/icono.component';
@@ -19,13 +19,13 @@ interface VolverALeer {
 type EstadoInfantil = 'jugable' | 'terminada' | 'candado' | 'espera';
 
 /**
- * Listado de los perfiles infantiles: sin buscador ni textos largos, solo carátulas grandes. Al tocar
+ * Listado de los perfiles infantiles: sin textos largos, solo carátulas grandes. Al tocar
  * un universo se ven sus campañas y aventuras con imagen; las que se pueden jugar, iluminadas, y las
  * que esperan a la suscripción, con un candado infantil.
  */
 @Component({
   selector: 'app-listado-infantil',
-  imports: [RouterLink, IconoComponent, AlertaSpoilerComponent, DesbloquearModalComponent, ModalComponent],
+  imports: [IconoComponent, AlertaSpoilerComponent, DesbloquearModalComponent, ModalComponent],
   templateUrl: './listado-infantil.component.html',
   styleUrl: './listado-infantil.component.scss',
 })
@@ -33,7 +33,6 @@ export class ListadoInfantilComponent {
   private readonly router = inject(Router);
   private readonly partidaService = inject(PartidaService);
 
-  readonly nombreGrupo = input<string>();
   readonly favoritos = input.required<ReadonlySet<number>>();
   readonly guardando = input.required<ReadonlySet<number>>();
   readonly favorito = output<Universo>();

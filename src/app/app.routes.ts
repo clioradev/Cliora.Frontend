@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { ShellComponent } from './layout/shell/shell.component';
+import { catalogoGuard } from './core/guards/catalogo.guard';
 import { authGuard } from './core/guards/auth.guard';
 import { guestGuard } from './core/guards/guest.guard';
 import { rolGuard } from './core/guards/rol.guard';
@@ -131,6 +132,7 @@ export const routes: Routes = [
       {
         path: '',
         canActivate: [authGuard],
+        canActivateChild: [catalogoGuard],
         loadChildren: () => import('./features/home/home.routes').then((m) => m.HOME_ROUTES),
       },
     ],

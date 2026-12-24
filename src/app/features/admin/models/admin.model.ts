@@ -263,7 +263,7 @@ export interface EstadisticaAventuraAdmin {
 
 export interface EstadisticasAdmin {
   usuariosAdultos: number;
-  usuariosJuveniles: number;
+  vinculadosGenerales: number;
   usuariosInfantiles: number;
   /** Adultos con al menos un hijo activo. */
   familias: number;

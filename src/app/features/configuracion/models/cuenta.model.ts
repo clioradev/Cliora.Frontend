@@ -1,4 +1,3 @@
-import { TipoUsuario } from '../../../core/auth/usuario.model';
 import { ProgresoAventuraGratis } from '../../../shared/components/progreso-aventura-gratis/progreso-aventura-gratis.model';
 
 export interface Perfil {
@@ -29,9 +28,7 @@ export interface Hijo {
   idUsuario: number;
   nombre: string;
   fechaNacimiento: string | null;
-  tipoUsuario: TipoUsuario;
-  /** Tramo que le toca hoy por edad; si difiere del actual, se avisa (el cambio no es automático). */
-  tipoPropuesto: TipoUsuario | null;
+  esInfantil: boolean;
   tieneAccesoPropio: boolean;
   lecturaAutomatica: boolean;
 }

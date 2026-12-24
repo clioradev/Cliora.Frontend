@@ -89,21 +89,13 @@ export interface CatTipoUniversoAutor {
   nombre: string;
 }
 
-/** Edades a las que puede ir dirigido un universo. Ningún rango cruza los tramos de lector. */
-export interface CatUniversoEdad {
-  idCatUniversoEdad: number;
-  edadMinima: number;
-  edadMaxima: number;
-}
-
 export interface UniversoAutor {
   idUniverso: number;
   titulo: string;
   descripcion: string | null;
   tipoTirada: number;
   esRpg: boolean;
-  /** Edades a las que va dirigido (CatUniversoEdad). */
-  idCatUniversoEdad: number;
+  esInfantil: boolean;
   /** Carátula grande del listado infantil. */
   imagenUrl: string | null;
   campanas: CampanaAutor[];
@@ -115,8 +107,7 @@ export interface GuardarUniversoRequest {
   descripcion: string | null;
   tipoTirada: number;
   esRpg: boolean;
-  /** Edades a las que va dirigido (CatUniversoEdad). */
-  idCatUniversoEdad: number;
+  esInfantil: boolean;
 }
 
 export interface GuardarCampanaRequest {
@@ -392,14 +383,4 @@ export interface InformeImportacion {
   errores: ErrorImportacion[];
   advertencias: ErrorImportacion[];
   conteo: ConteoImportacion;
-}
-
-/** Id de CatUniversoEdad 18-200: el de los universos adultos y el que se pone por defecto. */
-export const EDAD_UNIVERSO_ADULTOS = 6;
-
-/** «De 8 a 11 años (juvenil)», «Desde 18 años (adulto)»: el tramo sale de la edad máxima. */
-export function etiquetaEdadUniverso(edad: CatUniversoEdad): string {
-  const tramo = edad.edadMaxima < 8 ? 'infantil' : edad.edadMaxima < 18 ? 'juvenil' : 'adulto';
-  const rango = edad.edadMaxima >= 200 ? `Desde ${edad.edadMinima} años` : `De ${edad.edadMinima} a ${edad.edadMaxima} años`;
-  return `${rango} (${tramo})`;
 }

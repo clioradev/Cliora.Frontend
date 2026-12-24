@@ -1,4 +1,4 @@
-/** Tramo de lector: decide qué universos ve el usuario. */
+/** Tipos heredados de los planes de suscripción. El catálogo depende de esInfantil. */
 export type TipoUsuario = 'Infantil' | 'Juvenil' | 'Adulto';
 
 export interface Usuario {
@@ -6,8 +6,8 @@ export interface Usuario {
   nombre: string;
   /** Null en las cuentas de hijos, que entran con el email del padre. */
   email: string | null;
-  tipoUsuario: TipoUsuario;
-  /** Cuenta de hijo: no compra ni ve la tienda. */
+  esInfantil: boolean;
+  /** Cuenta vinculada: no compra ni ve la tienda. */
   esHijo: boolean;
   /** Hijo con contraseña propia: puede cerrar sesión. El resto se queda fijo en su perfil. */
   accesoPropio: boolean;
@@ -21,7 +21,7 @@ export interface Usuario {
 export interface PerfilFamilia {
   idUsuario: number;
   nombre: string;
-  tipoUsuario: TipoUsuario;
+  esInfantil: boolean;
   esHijo: boolean;
 }
 
@@ -29,8 +29,8 @@ export interface PerfilFamilia {
 export interface DatosHijo {
   nombre: string;
   fechaNacimiento: string;
-  tipoUsuario: TipoUsuario;
-  /** Acceso propio (solo juveniles); vacía o null, sin acceso propio. */
+  esInfantil: boolean;
+  /** Acceso propio; vacía o null, sin acceso propio. */
   password: string | null;
   lecturaAutomatica: boolean;
 }

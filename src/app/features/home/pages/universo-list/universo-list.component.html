@@ -230,7 +230,7 @@
                           } @else if (aventura.puedeEmpezarPartida) {
                             <div class="libro-abierto__acciones">
                               <a class="btn--primary btn--pequeno" [routerLink]="['/aventura', aventura.idAventura, 'portada']">
-                                {{ aventura.esGratis ? 'Leer gratis' : 'Empezar' }}
+                                Empezar
                               </a>
                             </div>
                           } @else if (aventura.estadoPartida === 'Finalizada') {

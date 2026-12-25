@@ -81,7 +81,8 @@
             ¿{{ actual() ? 'Cambiar a' : 'Contratar' }} {{ nombrePlan[p.plan] }} por {{ precio(p) | precio }} al
             {{ anual() ? 'año' : 'mes' }}? Se renueva sola y puedes cancelarla cuando quieras.
             @if (actual()) {
-              El cambio es inmediato y se cobra o se abona la diferencia en tu método de pago guardado.
+              El cambio es inmediato. Si el plan nuevo cuesta más, se cobra la diferencia en tu tarjeta guardada; si cuesta
+              menos, queda como saldo para tus próximos pagos.
             }
             Como puedes empezar a leer enseguida, renuncias al derecho de desistimiento de 14 días (<a
               href="/legal/condiciones"

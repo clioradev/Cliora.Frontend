@@ -64,6 +64,6 @@ export const PASOS_TUTORIAL: PasoTutorial[] = [
   },
   {
     titulo: '¡Listo!',
-    texto: 'Empieza por cualquier aventura con «Leer gratis». Si quieres repasar esto, tienes el tutorial al final de Preferencias.',
+    texto: 'Empieza por cualquier aventura con «Empezar». Si quieres repasar esto, tienes el tutorial al final de Preferencias.',
   },
 ];

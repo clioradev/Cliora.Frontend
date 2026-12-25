@@ -63,16 +63,17 @@ export function agrupar(
     imagen: novedades[0]?.imagenUrl ?? null,
     universos: novedades,
   });
-  const categorias = new Map<number, { nombre: string; orden: number; universos: Universo[] }>();
+  const categorias = new Map<number, { nombre: string; universos: Universo[] }>();
   for (const u of disponibles) {
     for (const categoria of (u.categorias ?? []).filter((c) => c.principal)) {
-      const grupo = categorias.get(categoria.id) ?? { ...categoria, universos: [] as Universo[] };
+      const grupo = categorias.get(categoria.id) ?? { nombre: categoria.nombre, universos: [] as Universo[] };
       grupo.universos.push(u);
       categorias.set(categoria.id, grupo);
     }
   }
-  for (const [id, grupo] of [...categorias].sort(
-    ([, a], [, b]) => a.orden - b.orden || a.nombre.localeCompare(b.nombre, 'es'),
+  // Con «numeric», las franjas de edad van por su número: «5-7» antes que «12-14».
+  for (const [id, grupo] of [...categorias].sort(([, a], [, b]) =>
+    a.nombre.localeCompare(b.nombre, 'es', { numeric: true }),
   )) {
     grupos.push({
       clave: 'categoria-' + id,

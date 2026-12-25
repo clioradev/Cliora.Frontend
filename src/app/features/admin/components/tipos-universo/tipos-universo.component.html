@@ -15,11 +15,6 @@
     <app-area-texto formControlName="descripcion" [rows]="2" tituloEditor="Descripción del tipo de universo" />
   </label>
 
-  <label>
-    Orden de aparición
-    <input type="number" formControlName="orden" min="0" step="1" />
-  </label>
-
   <fieldset class="asignaciones">
     <legend>Con grupo propio en la portada</legend>
     <label>
@@ -74,7 +69,7 @@
     @for (tipo of tipos(); track tipo.id) {
       <li class="tipo-universo-list__item" [class.tipo-universo-list__item--editando]="enEdicion()?.id === tipo.id">
         <div class="tipo-universo-list__texto">
-          <span class="tipo-universo-list__nombre">{{ tipo.orden }} · {{ tipo.nombre }}</span>
+          <span class="tipo-universo-list__nombre">{{ tipo.nombre }}</span>
           <small class="tipo-universo-list__uso">
             {{ tipo.numeroUniversos === 1 ? '1 universo' : tipo.numeroUniversos + ' universos' }}{{ tipo.principal ? ' · Principal en adultos' : ''
             }}{{ tipo.principalInfantil ? ' · Principal en infantil' : '' }}

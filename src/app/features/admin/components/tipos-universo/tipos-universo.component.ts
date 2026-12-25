@@ -1,5 +1,5 @@
 import { AreaTextoComponent } from '../../../../shared/components/area-texto/area-texto.component';
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Observable } from 'rxjs';
@@ -29,7 +29,10 @@ export class TiposUniversoComponent {
     stream: () => this.adminService.obtenerTiposUniverso(),
     defaultValue: [] as CatTipoUniversoAdmin[],
   });
-  protected readonly tipos = this.tiposResource.value;
+  // El mismo orden que en la portada (ver agrupar).
+  protected readonly tipos = computed(() =>
+    [...this.tiposResource.value()].sort((a, b) => a.nombre.localeCompare(b.nombre, 'es', { numeric: true })),
+  );
   protected readonly cargando = this.tiposResource.isLoading;
 
   protected readonly universos = rxResource({
@@ -40,7 +43,6 @@ export class TiposUniversoComponent {
   protected readonly form = this.fb.nonNullable.group({
     nombre: ['', [Validators.required, Validators.maxLength(50)]],
     descripcion: [''],
-    orden: [100, [Validators.required, Validators.min(0), Validators.max(2147483647), Validators.pattern(/^\d+$/)]],
     principal: [true],
     principalInfantil: [true],
     idsUniverso: this.fb.nonNullable.control<number[]>([]),
@@ -52,10 +54,10 @@ export class TiposUniversoComponent {
   private readonly guardarAction = asyncAction(
     (nombre: string, descripcion: string | null) => {
       const tipo = this.enEdicion();
-      const { orden, principal, principalInfantil, idsUniverso } = this.form.getRawValue();
+      const { principal, principalInfantil, idsUniverso } = this.form.getRawValue();
       return tipo
-        ? this.adminService.actualizarTipoUniverso(tipo.id, { nombre, descripcion, orden, principal, principalInfantil, idsUniverso })
-        : this.adminService.crearTipoUniverso({ nombre, descripcion, orden, principal, principalInfantil, idsUniverso });
+        ? this.adminService.actualizarTipoUniverso(tipo.id, { nombre, descripcion, principal, principalInfantil, idsUniverso })
+        : this.adminService.crearTipoUniverso({ nombre, descripcion, principal, principalInfantil, idsUniverso });
     },
     {
       onSuccess: () => {
@@ -85,7 +87,7 @@ export class TiposUniversoComponent {
 
   protected editar(tipo: CatTipoUniversoAdmin): void {
     this.enEdicion.set(tipo);
-    this.form.setValue({ nombre: tipo.nombre, descripcion: tipo.descripcion ?? '', orden: tipo.orden, principal: tipo.principal, principalInfantil: tipo.principalInfantil, idsUniverso: tipo.idsUniverso });
+    this.form.setValue({ nombre: tipo.nombre, descripcion: tipo.descripcion ?? '', principal: tipo.principal, principalInfantil: tipo.principalInfantil, idsUniverso: tipo.idsUniverso });
   }
 
   protected cancelarEdicion(): void {

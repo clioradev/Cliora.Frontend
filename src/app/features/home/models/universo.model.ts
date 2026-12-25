@@ -16,15 +16,8 @@ export interface Aventura {
   autor: string | null;
   duracion: number | null;
   esLibro: boolean;
-  enlaceCompra: string | null;
-  /** Lo que cuesta suelta (con su descuento); null si es gratis. */
-  precio: number | null;
-  /** Precio antes del descuento, solo si tiene descuento. */
-  precioSinDescuento: number | null;
-  /** De pago y sin comprar: se muestra con candado. */
+  esGratis: boolean;
   bloqueada: boolean;
-  comprada: boolean;
-  /** Perfil de hijo: bloqueada hasta que el padre se suscriba o active la prueba. */
   requiereSuscripcion: boolean;
 }
 
@@ -75,10 +68,6 @@ export interface Campana {
   ultimaValoracion: UltimaValoracion | null;
   /** Alguna aventura está bloqueada: el título lleva candado. */
   bloqueada: boolean;
-  /** Lo que cuestan de golpe las aventuras bloqueadas, con el descuento de campaña. */
-  precioCampana: number | null;
-  /** Lo que costarían esas mismas aventuras sueltas. */
-  precioCampanaSinDescuento: number | null;
   /**
    * Alerta de spoiler aún sin abrir: su texto. Entonces solo llegan id y título, sin descripción,
    * imagen ni aventuras.

@@ -5,7 +5,6 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { of } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AuthService } from '../../../../core/auth/auth.service';
-import { CarritoService } from '../../../tienda/data-access/carrito.service';
 import { PartidaService } from '../../data-access/partida.service';
 import { ContinuarService } from '../../data-access/continuar.service';
 import { UniversoService } from '../../data-access/universo.service';
@@ -35,7 +34,7 @@ function universo(id: number): Universo {
             idAventura: id,
             titulo: 'Historia ' + id,
             estadoPartida: null,
-            precio: null,
+            esGratis: true,
             puntuacionMedia: null,
             duracion: null,
             cantidadDecision: null,
@@ -67,7 +66,6 @@ describe('Explorar universos', () => {
             currentUser: signal({ esHijo: true, esInfantil: true }),
           },
         },
-        { provide: CarritoService, useValue: {} },
         { provide: PartidaService, useValue: {} },
         { provide: ContinuarService, useValue: { destino: signal({ idAventura: 2 }), continuar } },
         { provide: UniversoService, useValue: { getUniversos: () => of(lista), marcarFavorito } },
@@ -156,10 +154,6 @@ describe('Explorar universos', () => {
         {
           provide: AuthService,
           useValue: { isAuthenticated: signal(true), currentUser: signal({}) },
-        },
-        {
-          provide: CarritoService,
-          useValue: { contieneCampana: () => false, contieneAventura: () => false },
         },
         { provide: ContinuarService, useValue: { destino: signal({ idAventura: 1 }), continuar } },
         {

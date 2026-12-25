@@ -1,90 +1,139 @@
-@if (tieneHijos() && estado()?.esColaborador) {
-  <section class="seccion">
-    <h2>Suscripciones</h2>
-    <p class="nota">Tus hijos tienen desbloqueadas todas las aventuras de su tramo: no necesitas suscribirte.</p>
-  </section>
-} @else if (tieneHijos() && estado(); as e) {
-  <section class="seccion">
-    <h2>Suscripciones</h2>
-    <p class="nota">
-      Tus hijos tienen gratis las dos primeras aventuras de cada campaña infantil y la primera de cada campaña juvenil.
-      Con una suscripción pueden leer todas.
-      @if (!e.pasarelaActiva) {
-        De momento el pago es simulado: no se cobra nada.
-      } @else if (e.pasarelaEnPruebas) {
-        Pago en modo de pruebas: usa la tarjeta 4242 4242 4242 4242 (cualquier fecha futura y CVC); no se cobra nada.
-      } @else {
-        El pago se hace con tarjeta en la página segura de Stripe y se renueva solo cada mes.
-      }
-    </p>
+<section class="suscripciones">
+  <h2>Suscripciones</h2>
+  <p class="nota">
+    Hay aventuras gratuitas para todos los lectores. Con una suscripción se abren también las premium, y la cuenta
+    principal la comparte sin coste con hasta cuatro perfiles vinculados.
+  </p>
 
-    @if (e.activas.length > 0) {
-      <ul class="activas">
-        @for (s of e.activas; track s.idSuscripcion) {
-          <li class="activas__item">
-            <div>
-              <strong>{{ s.esPrueba ? 'Prueba gratuita' : 'Suscripción' }} {{ nombrePlan[s.plan].toLowerCase() }}</strong>
-              <p class="activas__detalle">
-                @if (s.esPrueba) {
-                  Hasta el {{ ultimoDia(s) | date: 'dd/MM/yyyy' }}, incluido. No se renueva.
-                } @else if (s.renovacionAutomatica) {
-                  {{ s.importeMensual | precio }} al mes · se renueva el {{ s.fechaFin | date: 'dd/MM/yyyy' }}
-                } @else {
-                  Cancelada: activa hasta el {{ ultimoDia(s) | date: 'dd/MM/yyyy' }}
-                }
+  @if (cargando() && !estado()) {
+    <p class="nota">Cargando…</p>
+  } @else if (errorCarga()) {
+    <p class="mensaje mensaje--error">No se han podido cargar las suscripciones.</p>
+    <div class="acciones"><button type="button" (click)="recargar()">Reintentar</button></div>
+  }
+
+  @if (estado(); as e) {
+    @if (e.esColaborador) {
+      <p>Tu cuenta y tus perfiles ya tienen todas las aventuras desbloqueadas.</p>
+    } @else {
+      @if (actual(); as a) {
+        <article class="tarjeta tarjeta--actual">
+          <div>
+            <h3>{{ nombrePlan[a.plan] }} · {{ a.anual ? 'Anual' : 'Mensual' }}</h3>
+            <p class="nota">
+              @if (a.pagoPendiente) {
+                No hemos podido cobrar la renovación. El acceso premium vuelve en cuanto se complete el pago.
+              } @else if (a.renovacionAutomatica) {
+                {{ a.importeMensual | precio }} al {{ a.anual ? 'año' : 'mes' }} · se renueva el
+                {{ a.fechaFin | date: 'dd/MM/yyyy' }}
+              } @else {
+                Cancelada: sigue activa hasta el {{ a.fechaFin | date: 'dd/MM/yyyy HH:mm' }}
+              }
+            </p>
+          </div>
+          @if (a.renovacionAutomatica && !vinculado) {
+            <button type="button" [disabled]="ocupado()" (click)="cancelarRenovacion(a)">Cancelar renovación</button>
+          }
+        </article>
+      }
+
+      @if (vinculado) {
+        <p>La suscripción la gestiona la cuenta principal.</p>
+      }
+
+      @if (!e.pasarelaActiva) {
+        <p class="nota">Ahora mismo no se puede contratar. Vuelve a intentarlo más tarde.</p>
+      } @else if (e.pasarelaEnPruebas) {
+        <p class="nota">
+          Pago en modo de pruebas: usa la tarjeta 4242 4242 4242 4242 (cualquier fecha futura y CVC); no se cobra nada.
+        </p>
+      }
+
+      <div class="periodicidad" role="group" aria-label="Periodicidad del pago">
+        <button type="button" [attr.aria-pressed]="!anual()" (click)="cambiarPeriodicidad(false)">Mensual</button>
+        <button type="button" [attr.aria-pressed]="anual()" (click)="cambiarPeriodicidad(true)">
+          Anual <span class="periodicidad__ahorro">Ahorra un 25 %</span>
+        </button>
+      </div>
+
+      <ul class="planes">
+        @for (p of e.planes; track p.plan) {
+          <li class="tarjeta" [class.tarjeta--actual]="esActual(p.plan)">
+            <h3>{{ nombrePlan[p.plan] }}</h3>
+            <p class="planes__precio">
+              <strong>{{ precio(p) | precio }}</strong> al {{ anual() ? 'año' : 'mes' }}
+            </p>
+            <p class="nota planes__catalogo">{{ catalogoPlan[p.plan] }}</p>
+            @if (esActual(p.plan) && actual()?.renovacionAutomatica) {
+              <span class="planes__estado">Tu plan</span>
+            } @else if (!vinculado && e.pasarelaActiva) {
+              <button type="button" class="btn--primary" [disabled]="ocupado()" (click)="elegir(p)">
+                {{ esActual(p.plan) ? 'Reactivar' : actual() ? 'Cambiar' : 'Contratar' }}
+              </button>
+            }
+          </li>
+        }
+      </ul>
+
+      @if (confirmando(); as p) {
+        <app-modal (cerrar)="confirmando.set(null)">
+          <p>
+            ¿{{ actual() ? 'Cambiar a' : 'Contratar' }} {{ nombrePlan[p.plan] }} por {{ precio(p) | precio }} al
+            {{ anual() ? 'año' : 'mes' }}? Se renueva sola y puedes cancelarla cuando quieras.
+            @if (actual()) {
+              El cambio es inmediato y se cobra o se abona la diferencia en tu método de pago guardado.
+            }
+            Como puedes empezar a leer enseguida, renuncias al derecho de desistimiento de 14 días (<a
+              href="/legal/condiciones"
+              target="_blank"
+              rel="noopener"
+              >condiciones</a
+            >).
+          </p>
+          <div class="acciones">
+            <button type="button" [disabled]="ocupado()" (click)="confirmando.set(null)">Volver</button>
+            <button type="button" class="btn--primary" [disabled]="ocupado()" (click)="confirmar()">
+              {{ ocupado() ? 'Un momento…' : actual() ? 'Confirmar cambio' : 'Ir al pago' }}
+            </button>
+          </div>
+          @if (error()) {
+            <p class="mensaje mensaje--error" role="alert">{{ error() }}</p>
+          }
+        </app-modal>
+      }
+
+      <h3>Pruebas gratuitas</h3>
+      <ul class="pruebas">
+        @for (prueba of pruebas(); track prueba.plan) {
+          <li class="tarjeta">
+            <h4>{{ nombrePlan[prueba.plan] }}</h4>
+            @if (prueba.activa; as activa) {
+              <p>
+                <strong>{{ prueba.dias === 1 ? 'Queda 1 día' : 'Quedan ' + prueba.dias + ' días' }}</strong>
               </p>
-            </div>
-            @if (!s.esPrueba && s.renovacionAutomatica) {
-              <button type="button" (click)="cancelarRenovacion(s)" [disabled]="ocupado()">Cancelar renovación</button>
+              <progress [value]="prueba.dias" [max]="e.diasPrueba" aria-label="Días que quedan de prueba"></progress>
+              <p class="nota">Termina el {{ activa.fechaFin | date: 'dd/MM/yyyy HH:mm' }}. No se renueva.</p>
+            } @else if (prueba.usada) {
+              <p class="nota">Ya utilizada.</p>
+            } @else {
+              <p class="nota">
+                {{ e.diasPrueba }} días sin tarjeta ni renovación. Se activa al tocar una aventura premium de ese catálogo.
+              </p>
+            }
+            @if (prueba.perfiles.length > 0) {
+              <p class="nota">La comparten: {{ prueba.perfiles.join(', ') }}.</p>
             }
           </li>
         }
       </ul>
     }
+  }
 
-    <ul class="planes">
-      @for (p of e.planes; track p.plan) {
-        <li class="planes__item">
-          <span class="planes__nombre">{{ nombrePlan[p.plan] }}</span>
-          <span class="planes__precio">{{ p.precioMensual | precio }} al mes</span>
-          @if (cubierto(p.plan)) {
-            <span class="planes__estado">Activa</span>
-          } @else {
-            <button type="button" class="btn--primary" (click)="elegir(p)" [disabled]="ocupado()">Suscribirme</button>
-          }
-        </li>
-      }
-    </ul>
-
-    @if (confirmando(); as c) {
-      <div class="confirmar">
-        <p>
-          ¿Suscribirte al plan {{ nombrePlan[c.plan].toLowerCase() }} por {{ c.precioMensual | precio }} al mes? Se renueva cada
-          mes y puedes cancelarlo cuando quieras. Como tus hijos podrán empezar a leer enseguida, renuncias al derecho de
-          desistimiento de 14 días (<a href="/legal/condiciones" target="_blank" rel="noopener">condiciones</a>).
-        </p>
-        <div class="acciones">
-          <button type="button" (click)="confirmando.set(null)" [disabled]="ocupado()">Cancelar</button>
-          <button type="button" class="btn--primary" (click)="confirmar()" [disabled]="ocupado()">
-            {{ ocupado() ? 'Un momento…' : e.pasarelaActiva ? 'Ir al pago' : 'Pagar (simulado)' }}
-          </button>
-        </div>
-      </div>
-    }
-
-    @if (error()) {
+  <div aria-live="polite">
+    @if (error() && !confirmando()) {
       <p class="mensaje mensaje--error">{{ error() }}</p>
     } @else if (mensaje()) {
       <p class="mensaje mensaje--ok">{{ mensaje() }}</p>
     }
-
-    <p class="nota">
-      Prueba gratuita de 9 días, una por tramo, sin tarjeta y sin renovación: se activa desde el perfil de tu hijo al tocar
-      una aventura con candado, escribiendo tu contraseña. Te avisaremos por correo antes de que acabe.
-      @if (pruebaUsada('Infantil') || pruebaUsada('Juvenil')) {
-        Ya has usado la de
-        {{ pruebaUsada('Infantil') && pruebaUsada('Juvenil') ? 'los dos tramos' : pruebaUsada('Infantil') ? 'infantil' : 'juvenil' }}.
-      }
-    </p>
-  </section>
-}
+  </div>
+</section>

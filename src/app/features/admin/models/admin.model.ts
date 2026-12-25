@@ -1,4 +1,5 @@
 import { Usuario } from '../../../core/auth/usuario.model';
+import { Suscripcion } from '../../tienda/models/suscripcion.model';
 
 export interface Rol {
   idRol: number;
@@ -53,33 +54,7 @@ export interface SolicitudPublicacionAdmin {
   cantidadNodos: number;
   cantidadFinales: number;
   esLibro: boolean;
-  /** No hay ninguna aventura antes en su campaña: será gratis tenga el precio que tenga. */
-  esPrimera: boolean;
-  precio: number | null;
-  descuento: number;
-  /** Universo infantil o juvenil: no se vende, se publica a 0 € y el acceso lo da la suscripción. */
-  esParaHijos: boolean;
-  /** Infantil o juvenil: es de las que el hijo juega sin suscripción (2 primeras en infantil, 1 en juvenil). */
-  gratisSinSuscripcion: boolean;
-}
-
-// --- Tienda ---
-
-export interface PrecioAventuraAdmin {
-  idAventura: number;
-  tituloAventura: string;
-  idCampana: number;
-  tituloCampana: string;
-  idUniverso: number;
-  tituloUniverso: string;
-  orden: number;
-  visible: boolean;
-  esLibro: boolean;
-  /** Primera aventura visible de su campaña: siempre gratis. */
-  esPrimera: boolean;
-  precio: number | null;
-  descuento: number;
-  cantidadCompras: number;
+  esGratis: boolean;
 }
 
 /** Respuesta de publicar: si los cambios pasaron a la versión ya publicada y qué versión queda. */
@@ -94,21 +69,12 @@ export interface ConfirmarNuevaVersion {
   motivos: string[];
 }
 
-export interface GuardarPrecioRequest {
-  /** € con IVA; null o 0 = gratis. */
-  precio: number | null;
-  /** € de descuento fijo. */
-  descuento: number;
-}
-
 export interface ParametroAdmin {
   codigo: string;
   valor: number;
   descripcion: string | null;
 }
 
-export const PARAMETRO_PRECIO_AVENTURA_INTERACTIVA = 'PRECIO_AVENTURA_INTERACTIVA';
-export const PARAMETRO_PRECIO_LIBRO = 'PRECIO_LIBRO';
 
 // --- Corrección de textos de la versión publicada ---
 
@@ -195,19 +161,22 @@ export interface TextosAventura {
 }
 
 /** Usuario tal como lo devuelve la búsqueda del panel de administración. */
-export interface UsuarioAdmin extends Usuario {
-  /** Aventuras gratis que le quedan por canjear. */
-  aventurasGratis: number;
+export type UsuarioAdmin = Usuario;
+
+export interface AccesoAventuraAdmin {
+  idAventura: number;
+  titulo: string;
+  campana: string;
+  universo: string;
+  esGratis: boolean;
 }
 
-export type TipoMovimientoAventuraGratis = 1 | 2 | 3 | 4;
-
-export const TIPOS_MOVIMIENTO_AVENTURA_GRATIS: Record<TipoMovimientoAventuraGratis, string> = {
-  1: 'Manual',
-  2: 'Valoraciones',
-  3: 'Canje',
-  4: 'Devolución',
-};
+/** Cuenta principal con todas sus suscripciones y pruebas, también las vencidas. */
+export interface CuentaSuscripcionesAdmin {
+  idUsuario: number;
+  email: string;
+  suscripciones: Suscripcion[];
+}
 
 /** El usuario o uno de sus hijos, con las aventuras que ha terminado (para imprimirlas en PDF). */
 export interface PerfilImpresion {
@@ -224,21 +193,6 @@ export interface AventuraTerminada {
   tituloUniverso: string;
   esLibro: boolean;
   fechaFin: string | null;
-}
-
-export interface MovimientoAventuraGratis {
-  tipo: TipoMovimientoAventuraGratis;
-  cantidad: number;
-  fecha: string;
-  nombreAdministrador: string | null;
-  tituloAventura: string | null;
-  motivo: string | null;
-}
-
-export interface AjustarAventurasGratisRequest {
-  /** Positiva para regalar, negativa para quitar. */
-  cantidad: number;
-  motivo: string | null;
 }
 
 export interface EstadisticaAventuraAdmin {
@@ -269,14 +223,14 @@ export interface EstadisticasAdmin {
   familias: number;
   adultosNuevos30Dias: number;
   usuariosActivos30Dias: number;
-  /** Vigentes de pago; una «Ambas» cuenta en los dos tramos. */
+  /** Vigentes de pago; una Family cuenta en los dos catálogos. */
   suscripcionesInfantiles: number;
   suscripcionesJuveniles: number;
   pruebasInfantiles: number;
   pruebasJuveniles: number;
   ingresoMensualSuscripciones: number;
   pruebasTerminadas: number;
-  /** Pruebas terminadas tras las que el padre se suscribió de pago. */
+  /** Pruebas terminadas tras las que se contrató un plan. */
   pruebasConvertidas: number;
   aventurasInteractivasCompradas: number;
   librosComprados: number;

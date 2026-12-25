@@ -1,19 +1,11 @@
 import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { asyncAction } from '../../../../core/utils/async-action';
 import { AdminService } from '../../data-access/admin.service';
-import {
-  ConfirmarNuevaVersion,
-  GuardarPrecioRequest,
-  PARAMETRO_PRECIO_AVENTURA_INTERACTIVA,
-  PARAMETRO_PRECIO_LIBRO,
-  ParametroAdmin,
-  SolicitudPublicacionAdmin,
-} from '../../models/admin.model';
-import { escribirImporte, leerImporte } from '../../utils/importe';
+import { ConfirmarNuevaVersion, SolicitudPublicacionAdmin } from '../../models/admin.model';
 
 @Component({
   selector: 'app-solicitudes-publicacion',
@@ -53,43 +45,16 @@ export class SolicitudesPublicacionComponent {
     this.previsualizarAction.run(solicitud);
   }
 
-  private readonly parametrosResource = rxResource({
-    stream: () => this.adminService.obtenerParametros(),
-    defaultValue: [] as ParametroAdmin[],
-  });
-  private readonly precioPorDefectoInteractiva = computed(
-    () => this.parametrosResource.value().find((p) => p.codigo === PARAMETRO_PRECIO_AVENTURA_INTERACTIVA)?.valor ?? null,
-  );
-  private readonly precioPorDefectoLibro = computed(
-    () => this.parametrosResource.value().find((p) => p.codigo === PARAMETRO_PRECIO_LIBRO)?.valor ?? null,
-  );
-
-  protected readonly escribirImporte = escribirImporte;
-  protected readonly errorPrecio = signal<{ idVersionAventura: number; mensaje: string } | null>(null);
-
-  // El precio que ya tenga la aventura; si no tiene, el precio por defecto de su tipo (interactiva o
-  // libro) salvo que sea la primera de su campaña, que se propone gratis.
-  protected precioPropuesto(solicitud: SolicitudPublicacionAdmin): string {
-    if (solicitud.precio !== null) {
-      return escribirImporte(solicitud.precio);
-    }
-    if (solicitud.esPrimera) {
-      return '';
-    }
-    return escribirImporte(solicitud.esLibro ? this.precioPorDefectoLibro() : this.precioPorDefectoInteractiva());
-  }
-
   /** Solicitud cuya publicación cambia los eventos: espera a que se confirme la versión nueva. */
   protected readonly confirmacionPendiente = signal<{
     solicitud: SolicitudPublicacionAdmin;
-    precio: GuardarPrecioRequest;
     motivos: string[];
   } | null>(null);
   protected readonly mensajePublicada = signal<string | null>(null);
 
   private readonly publicarAction = asyncAction(
-    (solicitud: SolicitudPublicacionAdmin, precio: GuardarPrecioRequest, nuevaVersion: boolean) =>
-      this.adminService.publicarVersion(solicitud.idVersionAventura, precio, nuevaVersion),
+    (solicitud: SolicitudPublicacionAdmin, nuevaVersion: boolean) =>
+      this.adminService.publicarVersion(solicitud.idVersionAventura, nuevaVersion, solicitud.esGratis),
     {
       onSuccess: (respuesta, solicitud) => {
         this.filaEnCurso.set(null);
@@ -102,11 +67,11 @@ export class SolicitudesPublicacionComponent {
         );
         this.solicitudesResource.reload();
       },
-      onError: (err, solicitud, precio) => {
+      onError: (err, solicitud) => {
         this.filaEnCurso.set(null);
         const cuerpo = esConfirmacionNuevaVersion(err);
         if (cuerpo) {
-          this.confirmacionPendiente.set({ solicitud, precio, motivos: cuerpo.motivos });
+          this.confirmacionPendiente.set({ solicitud, motivos: cuerpo.motivos });
         }
       },
       // El 409 no es un error: se pide confirmación en la propia fila.
@@ -124,35 +89,11 @@ export class SolicitudesPublicacionComponent {
   protected readonly publicando = this.publicarAction.loading;
   protected readonly errorPublicar = this.publicarAction.error;
 
-  protected publicar(solicitud: SolicitudPublicacionAdmin, textoPrecio: string, textoDescuento: string): void {
+  protected publicar(solicitud: SolicitudPublicacionAdmin): void {
     this.mensajePublicada.set(null);
     this.confirmacionPendiente.set(null);
-
-    // Infantil y juvenil no se venden: se guardan a 0 € (el back lo fuerza igualmente).
-    if (solicitud.esParaHijos) {
-      this.errorPrecio.set(null);
-      this.filaEnCurso.set(solicitud.idVersionAventura);
-      this.publicarAction.run(solicitud, { precio: 0, descuento: 0 }, false);
-      return;
-    }
-
-    const precio = leerImporte(textoPrecio);
-    const descuento = leerImporte(textoDescuento);
-    if (precio === undefined || descuento === undefined) {
-      this.errorPrecio.set({ idVersionAventura: solicitud.idVersionAventura, mensaje: 'Escribe importes como 1,99.' });
-      return;
-    }
-    if ((descuento ?? 0) > (precio ?? 0)) {
-      this.errorPrecio.set({
-        idVersionAventura: solicitud.idVersionAventura,
-        mensaje: 'El descuento no puede superar el precio.',
-      });
-      return;
-    }
-
-    this.errorPrecio.set(null);
     this.filaEnCurso.set(solicitud.idVersionAventura);
-    this.publicarAction.run(solicitud, { precio, descuento: descuento ?? 0 }, false);
+    this.publicarAction.run(solicitud, false);
   }
 
   protected confirmarNuevaVersion(): void {
@@ -161,7 +102,7 @@ export class SolicitudesPublicacionComponent {
       return;
     }
     this.filaEnCurso.set(pendiente.solicitud.idVersionAventura);
-    this.publicarAction.run(pendiente.solicitud, pendiente.precio, true);
+    this.publicarAction.run(pendiente.solicitud, true);
   }
 
   private readonly rechazarAction = asyncAction(

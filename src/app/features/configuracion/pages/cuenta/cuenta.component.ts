@@ -5,7 +5,6 @@ import { switchMap } from 'rxjs';
 import { AuthService } from '../../../../core/auth/auth.service';
 import { asyncAction } from '../../../../core/utils/async-action';
 import { hoyIso } from '../../../../core/utils/tramo-edad';
-import { ProgresoAventuraGratisComponent } from '../../../../shared/components/progreso-aventura-gratis/progreso-aventura-gratis.component';
 import { BajaCuentaComponent } from '../../components/baja-cuenta/baja-cuenta.component';
 import { HijosCuentaComponent } from '../../components/hijos-cuenta/hijos-cuenta.component';
 import { SuscripcionesCuentaComponent } from '../../components/suscripciones-cuenta/suscripciones-cuenta.component';
@@ -16,7 +15,6 @@ import { CuentaService } from '../../data-access/cuenta.service';
   imports: [
     BajaCuentaComponent,
     DatePipe,
-    ProgresoAventuraGratisComponent,
     HijosCuentaComponent,
     SuscripcionesCuentaComponent,
   ],

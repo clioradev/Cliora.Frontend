@@ -1,16 +1,16 @@
-import { TipoUsuario } from '../../../core/auth/usuario.model';
-
 export type PlanSuscripcion = 'Infantil' | 'Juvenil' | 'Ambas';
 
 export const NOMBRE_PLAN: Record<PlanSuscripcion, string> = {
-  Infantil: 'Infantil',
-  Juvenil: 'Juvenil',
-  Ambas: 'Infantil y juvenil',
+  Infantil: 'Cliora Kids',
+  Juvenil: 'Cliora',
+  Ambas: 'Cliora Family',
 };
 
 export interface Suscripcion {
   idSuscripcion: number;
   plan: PlanSuscripcion;
+  anual: boolean;
+  pagoPendiente: boolean;
   esPrueba: boolean;
   fechaInicio: string;
   /** Hasta cuándo da acceso (UTC). */
@@ -19,14 +19,22 @@ export interface Suscripcion {
   importeMensual: number;
 }
 
+export interface PlanDisponible {
+  plan: PlanSuscripcion;
+  precioMensual: number;
+  precioAnual: number;
+}
+
 export interface EstadoSuscripciones {
-  planes: { plan: PlanSuscripcion; precioMensual: number }[];
-  /** Las que dan acceso ahora (de pago o prueba). */
+  diasPrueba: number;
+  planes: PlanDisponible[];
+  /** Las que dan acceso ahora (de pago o prueba) y la que tenga el cobro pendiente. */
   activas: Suscripcion[];
-  /** Tramos cuya prueba gratuita ya se ha usado. */
+  /** Catálogos cuya prueba gratuita ya se ha usado. */
   pruebasUsadas: PlanSuscripcion[];
-  tramosHijos: TipoUsuario[];
-  /** Padre colaborador: sus hijos lo tienen todo abierto y no se le ofrecen planes. */
+  /** Perfiles que comparten la suscripción; vacío si pregunta un perfil vinculado. */
+  perfiles: { nombre: string; esInfantil: boolean }[];
+  /** Cuenta colaboradora: lo tiene todo abierto, también sus perfiles, y no se le ofrecen planes. */
   esColaborador: boolean;
   /** Se paga con Stripe (en pruebas: tarjetas de prueba, no se cobra). */
   pasarelaActiva: boolean;

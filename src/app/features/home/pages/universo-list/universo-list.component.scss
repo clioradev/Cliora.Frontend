@@ -130,56 +130,6 @@
     }
   }
 
-  // Candado del título: precio de comprar de golpe las aventuras que faltan de la campaña; se
-  // añade con su botón de carrito.
-  &__candado {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--space-2);
-    padding: var(--space-1) var(--space-1) var(--space-1) var(--space-2);
-    border: 1px solid var(--color-border);
-    border-radius: 999px;
-    background: var(--color-surface);
-    font-size: var(--text-sm);
-
-    img {
-      width: 1.4rem;
-      height: 1.4rem;
-    }
-  }
-
-  &__anadir {
-    width: 1.75rem;
-    height: 1.75rem;
-    padding: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border: none;
-    border-radius: 50%;
-    background: var(--color-primary);
-    color: var(--color-on-primary);
-
-    svg {
-      width: 1rem;
-      height: 1rem;
-    }
-
-    &:hover:not(:disabled) {
-      background: var(--color-primary-hover);
-    }
-  }
-
-  &__en-carrito {
-    padding-right: var(--space-2);
-    color: var(--color-success);
-  }
-
-  &__precio s {
-    color: var(--color-text-secondary);
-    margin-right: var(--space-1);
-  }
-
   &__descripcion {
     // Algo más estrecho que la descripción del universo, para que se lean como dos textos distintos.
     width: 90%;
@@ -386,8 +336,6 @@ $sombra-lomo-lateral:
     opacity: 1;
   }
 
-  // Cadena con candado sobre la portada de una aventura de pago. Solo informa: se añade al carrito
-  // con su botón, para no hacerlo sin querer.
   &__cadena {
     position: absolute;
     inset: 0;
@@ -410,21 +358,6 @@ $sombra-lomo-lateral:
       width: 1.75rem;
       height: 1.75rem;
     }
-  }
-
-  &__precio {
-    font-weight: 600;
-
-    s {
-      font-weight: 400;
-      color: var(--color-text-secondary);
-      margin-right: var(--space-1);
-    }
-  }
-
-  &__en-carrito {
-    font-size: var(--text-sm);
-    color: var(--color-success);
   }
 
   &__resumen {

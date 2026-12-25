@@ -21,21 +21,21 @@
     <section class="bloque">
       <h2>Suscripciones</h2>
       <dl class="datos">
-        <div><dt>Infantiles de pago</dt><dd>{{ e.suscripcionesInfantiles }}</dd></div>
-        <div><dt>Juveniles de pago</dt><dd>{{ e.suscripcionesJuveniles }}</dd></div>
-        <div><dt>Pruebas infantiles en curso</dt><dd>{{ e.pruebasInfantiles }}</dd></div>
-        <div><dt>Pruebas juveniles en curso</dt><dd>{{ e.pruebasJuveniles }}</dd></div>
+        <div><dt>Cliora Kids de pago</dt><dd>{{ e.suscripcionesInfantiles }}</dd></div>
+        <div><dt>Cliora de pago</dt><dd>{{ e.suscripcionesJuveniles }}</dd></div>
+        <div><dt>Pruebas de Cliora Kids en curso</dt><dd>{{ e.pruebasInfantiles }}</dd></div>
+        <div><dt>Pruebas de Cliora en curso</dt><dd>{{ e.pruebasJuveniles }}</dd></div>
         <div><dt>Ingreso mensual</dt><dd>{{ euros(e.ingresoMensualSuscripciones) }}</dd></div>
         <div>
           <dt>Pruebas que acabaron en pago</dt>
           <dd>{{ e.pruebasConvertidas }} de {{ e.pruebasTerminadas }} ({{ porcentajeTexto(porcentajeConversion()) }})</dd>
         </div>
       </dl>
-      <p class="nota">Las de «ambas» cuentan en los dos tramos.</p>
+      <p class="nota">Las de Cliora Family cuentan en los dos planes. El ingreso mensual reparte las anuales entre doce meses.</p>
     </section>
 
     <section class="bloque">
-      <h2>Compras</h2>
+      <h2>Compras anteriores a las suscripciones</h2>
       <dl class="datos">
         <div><dt>Aventuras interactivas</dt><dd>{{ e.aventurasInteractivasCompradas }}</dd></div>
         <div><dt>Libros</dt><dd>{{ e.librosComprados }}</dd></div>
@@ -158,8 +158,8 @@
     <h2>Colaboradores</h2>
     <p class="nota">
       Tienen todo desbloqueado, también sus hijos (cada uno en su tramo), y cuentan en las estadísticas como cualquier
-      usuario. El rol se da desde Usuarios. Al quitarlo conservan su progreso y pueden seguir con lo empezado, pero no empezar aventuras
-      que no hayan comprado.
+      usuario. El rol se da desde Usuarios. Al quitarlo conservan su progreso, pero para seguir con las
+      aventuras premium necesitan una suscripción.
     </p>
 
     @if (quitarAction.error()) {

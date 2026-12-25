@@ -19,13 +19,9 @@
           <span class="usuario-list__email">{{ usuario.email }}</span>
           <span class="usuario-list__nombre">{{ usuario.nombre }}</span>
           <span class="usuario-list__roles">{{ usuario.roles.length > 0 ? usuario.roles.join(', ') : 'Lector' }}</span>
-          @if (usuario.aventurasGratis > 0) {
-            <span class="usuario-list__gratis">🎁 {{ usuario.aventurasGratis }} {{ usuario.aventurasGratis === 1 ? 'aventura gratis' : 'aventuras gratis' }}</span>
-          }
         </div>
         <div class="usuario-list__acciones">
           <button type="button" (click)="editarRoles(usuario)">Editar roles</button>
-          <button type="button" (click)="editarAventurasGratis(usuario)">Aventuras gratis</button>
           <button type="button" (click)="imprimirModal.set(usuario)">Imprimir</button>
         </div>
       </li>
@@ -35,14 +31,6 @@
 
 @if (rolesModal(); as usuario) {
   <app-editar-roles-modal [usuario]="usuario" (cerrado)="cerrarRolesModal()" (guardado)="onUsuarioActualizado()" />
-}
-
-@if (aventurasGratisModal(); as usuario) {
-  <app-aventuras-gratis-modal
-    [usuario]="usuario"
-    (cerrado)="cerrarAventurasGratisModal()"
-    (guardado)="onUsuarioActualizado()"
-  />
 }
 
 @if (imprimirModal(); as usuario) {

@@ -59,37 +59,11 @@
   opacity: 0.75;
 }
 
-.solicitud-list__precio {
+.solicitud-list__acceso {
   display: flex;
-  flex-direction: column;
+  align-items: center;
   gap: var(--space-2);
   flex-shrink: 0;
-  font-size: var(--text-sm);
-
-  label {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-1);
-  }
-
-  label[hidden] {
-    display: none;
-  }
-
-  input {
-    width: 7rem;
-  }
-}
-
-.solicitud-list__acceso {
-  width: 7rem;
-  font-weight: 600;
-}
-
-.solicitud-list__nota {
-  max-width: 10rem;
-  font-size: var(--text-xs);
-  color: var(--color-text-secondary);
 }
 
 .solicitud-list__acciones {

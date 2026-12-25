@@ -1,86 +1,101 @@
-.seccion {
+.suscripciones {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
-  margin-bottom: var(--space-6);
+  gap: var(--space-4);
+  max-width: var(--content-width-lg);
+  margin: 0 auto;
 
-  h2 {
-    font-size: var(--text-md);
-    margin: 0;
-  }
-}
-
-.nota {
-  margin: 0;
-  color: var(--color-text-secondary);
-  font-style: italic;
-}
-
-.activas,
-.planes {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.activas__item,
-.planes__item {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
-  padding: var(--space-3) var(--space-4);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--color-surface);
-}
-
-.activas__detalle {
-  margin: var(--space-1) 0 0;
-  font-size: var(--text-sm);
-  color: var(--color-text-secondary);
-}
-
-.planes__nombre {
-  flex: 1 1 8rem;
-  font-weight: 600;
-}
-
-.planes__estado {
-  color: var(--color-success);
-  font-weight: 600;
-}
-
-.confirmar {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-
+  h2,
+  h3,
+  h4,
   p {
     margin: 0;
   }
 }
 
-.acciones {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: var(--space-2);
+.nota {
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
 }
 
 .mensaje {
-  margin: 0;
-  font-size: var(--text-sm);
+  &--error {
+    color: var(--color-danger);
+  }
 
   &--ok {
     color: var(--color-success);
   }
+}
 
-  &--error {
-    color: var(--color-danger);
+.tarjeta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  overflow-wrap: anywhere;
+
+  &--actual {
+    border-color: var(--color-primary);
   }
+
+  > button {
+    align-self: flex-start;
+  }
+}
+
+.periodicidad {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+
+  [aria-pressed='true'] {
+    border-color: var(--color-primary);
+    font-weight: 600;
+  }
+
+  &__ahorro {
+    color: var(--color-success);
+    font-size: var(--text-sm);
+  }
+}
+
+.planes,
+.pruebas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.planes {
+  &__precio strong {
+    font-size: var(--text-xl);
+  }
+
+  &__catalogo {
+    flex: 1;
+  }
+
+  &__estado {
+    color: var(--color-success);
+    font-weight: 600;
+  }
+}
+
+progress {
+  width: 100%;
+  accent-color: var(--color-primary);
+}
+
+.acciones {
+  margin-top: var(--space-2);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
 }

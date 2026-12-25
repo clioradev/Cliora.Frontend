@@ -25,28 +25,8 @@
     font-style: italic;
   }
 
-  &__form {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-3);
-    width: 100%;
-    text-align: left;
-
-    label {
-      display: flex;
-      flex-direction: column;
-      gap: var(--space-1);
-    }
-  }
-
   &__error {
     margin: 0;
     color: var(--color-danger);
-  }
-
-  &__acciones {
-    display: flex;
-    justify-content: flex-end;
-    gap: var(--space-2);
   }
 }

@@ -1,0 +1,71 @@
+<h1>Admin: Acceso y suscripciones</h1>
+
+<section class="bloque">
+  <h2>Suscripciones y pruebas</h2>
+  <label class="bloque__buscador">
+    Buscar por el correo de la cuenta principal
+    <input #correo type="search" (change)="buscar(correo.value)" />
+  </label>
+
+  @if (errorCuentas()) {
+    <p class="status status--error" role="alert">No se han podido cargar las suscripciones.</p>
+  } @else if (cargandoCuentas()) {
+    <p class="status">Cargando…</p>
+  } @else if (cuentas().length === 0) {
+    <p class="status">No hay ninguna cuenta.</p>
+  }
+
+  <ul class="lista">
+    @for (cuenta of cuentas(); track cuenta.idUsuario) {
+      <li class="lista__cuenta">
+        <strong>{{ cuenta.email }}</strong>
+        @for (s of cuenta.suscripciones; track s.idSuscripcion) {
+          <span>
+            {{ s.esPrueba ? 'Prueba de ' : '' }}{{ nombrePlan[s.plan] }}{{ s.esPrueba ? '' : s.anual ? ' anual' : ' mensual' }}:
+            {{ estado(s) }} ({{ s.fechaInicio | date: 'dd/MM/yyyy' }} a {{ s.fechaFin | date: 'dd/MM/yyyy' }})
+          </span>
+        }
+        @for (plan of planesPrueba; track plan) {
+          @if (pruebaDisponible(cuenta, plan)) {
+            <span class="status">Prueba de {{ nombrePlan[plan] }}: disponible</span>
+          }
+        }
+      </li>
+    }
+  </ul>
+
+  <div class="paginas">
+    <button type="button" [disabled]="pagina() === 0" (click)="pagina.set(pagina() - 1)">Anterior</button>
+    <button type="button" [disabled]="!hayMas()" (click)="pagina.set(pagina() + 1)">Siguiente</button>
+  </div>
+</section>
+
+<section class="bloque">
+  <h2>Aventuras gratuitas</h2>
+  <p class="status">Las que no estén marcadas son premium: piden una suscripción o una prueba.</p>
+  @if (errorAventuras()) {
+    <p class="status status--error" role="alert">No se han podido cargar las aventuras.</p>
+  }
+  @if (errorGuardar()) {
+    <p class="status status--error" role="alert">{{ errorGuardar() }}</p>
+  }
+  <ul class="lista">
+    @for (aventura of aventuras(); track aventura.idAventura) {
+      <li>
+        <label class="lista__aventura">
+          <input
+            #casilla
+            type="checkbox"
+            [checked]="aventura.esGratis"
+            [disabled]="guardando()"
+            (change)="guardar(aventura, casilla)"
+          />
+          <span>
+            {{ aventura.titulo }}
+            <span class="status">{{ aventura.universo }} · {{ aventura.campana }}</span>
+          </span>
+        </label>
+      </li>
+    }
+  </ul>
+</section>

@@ -2,8 +2,6 @@ import { Component, computed, inject, input, output, signal } from '@angular/cor
 import { Router, RouterLink } from '@angular/router';
 import { asyncAction } from '../../../../core/utils/async-action';
 import { StarRatingDisplayComponent } from '../../../../shared/components/star-rating-display/star-rating-display.component';
-import { PrecioPipe } from '../../../../shared/pipes/precio.pipe';
-import { CarritoService } from '../../../tienda/data-access/carrito.service';
 import { PartidaService } from '../../data-access/partida.service';
 import { Aventura, Campana, Universo } from '../../models/universo.model';
 import { ReiniciarAventuraModalComponent } from '../reiniciar-aventura-modal/reiniciar-aventura-modal.component';
@@ -13,14 +11,13 @@ import { ValoracionModalComponent } from '../valoracion-modal/valoracion-modal.c
 
 @Component({
   selector: 'app-aventura-detalle',
-  imports: [RouterLink, PrecioPipe, StarRatingDisplayComponent, ResenasModalComponent, ValoracionModalComponent, ReiniciarAventuraModalComponent, DesbloquearModalComponent],
+  imports: [RouterLink, StarRatingDisplayComponent, ResenasModalComponent, ValoracionModalComponent, ReiniciarAventuraModalComponent, DesbloquearModalComponent],
   templateUrl: './aventura-detalle.component.html',
   styleUrl: './aventura-detalle.component.scss',
 })
 export class AventuraDetalleComponent {
   private readonly router = inject(Router);
   private readonly partidaService = inject(PartidaService);
-  private readonly carritoService = inject(CarritoService);
 
   readonly aventura = input.required<Aventura>();
   readonly campana = input.required<Campana>();
@@ -67,11 +64,6 @@ export class AventuraDetalleComponent {
     this.empezarAction.run(aventura);
   }
 
-  /** De pago y sin comprar: al carrito (con las anteriores que falten) y a pagar. */
-  protected comprar(): void {
-    this.carritoService.anadirAventuraConAnteriores(this.campana(), this.aventura());
-    void this.router.navigate(['/carrito']);
-  }
 
   protected verValoraciones(): void {
     this.opinionesAbiertas.set(true);

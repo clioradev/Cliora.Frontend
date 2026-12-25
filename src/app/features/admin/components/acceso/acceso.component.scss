@@ -1,0 +1,55 @@
+.bloque {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-bottom: var(--space-8);
+
+  h2,
+  p {
+    margin: 0;
+  }
+
+  &__buscador {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+}
+
+.status {
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+
+  &--error {
+    color: var(--color-danger);
+  }
+}
+
+.lista {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-wrap: anywhere;
+
+  li {
+    padding: var(--space-3) 0;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  &__cuenta {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+
+  &__aventura {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+  }
+}
+
+.paginas {
+  display: flex;
+  gap: var(--space-2);
+}

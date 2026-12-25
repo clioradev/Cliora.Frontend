@@ -33,8 +33,8 @@ export const ADMIN_ROUTES: Routes = [
   { path: 'eliminar-aventuras', redirectTo: 'editar-aventuras', pathMatch: 'full' },
   { path: 'roles', redirectTo: 'usuarios', pathMatch: 'full' },
   {
-    path: 'precios',
-    loadComponent: () => import('./components/precios/precios.component').then((m) => m.PreciosComponent),
+    path: 'acceso',
+    loadComponent: () => import('./components/acceso/acceso.component').then((m) => m.AccesoComponent),
   },
   {
     path: 'estadisticas',

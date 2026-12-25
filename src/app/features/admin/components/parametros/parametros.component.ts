@@ -2,18 +2,10 @@ import { Component, inject, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { asyncAction } from '../../../../core/utils/async-action';
 import { AdminService } from '../../data-access/admin.service';
-import { PARAMETRO_PRECIO_AVENTURA_INTERACTIVA, PARAMETRO_PRECIO_LIBRO, ParametroAdmin } from '../../models/admin.model';
+import { ParametroAdmin } from '../../models/admin.model';
 import { escribirImporte, leerImporte } from '../../utils/importe';
 
 const NOMBRES: Record<string, string> = {
-  DESCUENTO_CAMPANA: 'Descuento por comprar la campaña entera (%)',
-  UMBRAL_DEVOLUCION: 'Progreso a partir del que no se puede devolver (%)',
-  VALORACIONES_POR_AVENTURA_GRATIS: 'Valoraciones para conseguir una aventura gratis',
-  [PARAMETRO_PRECIO_AVENTURA_INTERACTIVA]: 'Precio por defecto de una aventura interactiva (€)',
-  [PARAMETRO_PRECIO_LIBRO]: 'Precio por defecto de un libro (€)',
-  PRECIO_SUSCRIPCION_INFANTIL: 'Suscripción infantil al mes (€)',
-  PRECIO_SUSCRIPCION_JUVENIL: 'Suscripción juvenil al mes (€)',
-  PRECIO_SUSCRIPCION_AMBAS: 'Suscripción infantil y juvenil al mes (€)',
   // Economía (Admin › Economía)
   PORCENTAJE_AUTOR_ADULTO: 'Economía · Adultos: parte del autor sin contrato propio (%)',
   PORCENTAJE_PLATAFORMA_SUSCRIPCION: 'Economía · Suscripciones: parte de Cliora como plataforma (%)',

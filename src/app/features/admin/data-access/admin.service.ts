@@ -4,17 +4,15 @@ import { Observable } from 'rxjs';
 import { API_BASE_URL } from '../../../core/api/api-base-url.token';
 import { Usuario } from '../../../core/auth/usuario.model';
 import {
+  AccesoAventuraAdmin,
   AventuraAdmin,
   CambioTexto,
   CatTipoUniversoAdmin,
+  CuentaSuscripcionesAdmin,
   EstadisticasAdmin,
   GuardarCatTipoUniversoRequest,
-  GuardarPrecioRequest,
   PublicacionAdmin,
   ParametroAdmin,
-  PrecioAventuraAdmin,
-  AjustarAventurasGratisRequest,
-  MovimientoAventuraGratis,
   PerfilImpresion,
   Rol,
   SolicitudPublicacionAdmin,
@@ -29,14 +27,6 @@ export class AdminService {
 
   buscarUsuarios(email: string): Observable<UsuarioAdmin[]> {
     return this.http.get<UsuarioAdmin[]>(`${this.baseUrl}/Admin/Usuario`, { params: { email } });
-  }
-
-  obtenerMovimientosAventurasGratis(idUsuario: number): Observable<MovimientoAventuraGratis[]> {
-    return this.http.get<MovimientoAventuraGratis[]>(`${this.baseUrl}/Admin/Usuario/${idUsuario}/AventurasGratis`);
-  }
-
-  ajustarAventurasGratis(idUsuario: number, dto: AjustarAventurasGratisRequest): Observable<UsuarioAdmin> {
-    return this.http.post<UsuarioAdmin>(`${this.baseUrl}/Admin/Usuario/${idUsuario}/AventurasGratis`, dto);
   }
 
   obtenerPerfilesImpresion(idUsuario: number): Observable<PerfilImpresion[]> {
@@ -94,22 +84,27 @@ export class AdminService {
    */
   publicarVersion(
     idVersionAventura: number,
-    precio: GuardarPrecioRequest,
-    nuevaVersion = false,
+    nuevaVersion: boolean,
+    esGratis: boolean,
   ): Observable<PublicacionAdmin> {
     return this.http.post<PublicacionAdmin>(
       `${this.baseUrl}/Admin/VersionAventura/${idVersionAventura}/Publicar`,
-      precio,
-      { params: nuevaVersion ? { nuevaVersion: true } : {} },
+      {},
+      { params: { nuevaVersion, esGratis } },
     );
   }
 
-  obtenerPrecios(): Observable<PrecioAventuraAdmin[]> {
-    return this.http.get<PrecioAventuraAdmin[]>(`${this.baseUrl}/Admin/Precio`);
+  obtenerAcceso(): Observable<AccesoAventuraAdmin[]> {
+    return this.http.get<AccesoAventuraAdmin[]>(`${this.baseUrl}/Admin/Acceso`);
   }
 
-  guardarPrecio(idAventura: number, precio: GuardarPrecioRequest): Observable<void> {
-    return this.http.put<void>(`${this.baseUrl}/Admin/Aventura/${idAventura}/Precio`, precio);
+  cambiarAcceso(idAventura: number, esGratis: boolean): Observable<void> {
+    return this.http.put<void>(`${this.baseUrl}/Admin/Aventura/${idAventura}/Acceso`, esGratis);
+  }
+
+  /** Cuentas principales con sus suscripciones y pruebas, en páginas de 50. */
+  obtenerSuscripciones(email: string, pagina: number): Observable<CuentaSuscripcionesAdmin[]> {
+    return this.http.get<CuentaSuscripcionesAdmin[]>(`${this.baseUrl}/Admin/Suscripciones`, { params: { email, pagina } });
   }
 
   obtenerEstadisticas(): Observable<EstadisticasAdmin> {

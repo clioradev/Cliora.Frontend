@@ -46,10 +46,10 @@ export const PASOS_TUTORIAL: PasoTutorial[] = [
       'Cada lomo es una entrega, numerada en orden. Verde: puedes leerla. Azul: ya la terminaste. Rojo: aún no está disponible. Las doradas son libros: se leen pasando página.',
   },
   {
-    objetivos: [tutorial('precio'), tutorial('campana-precio'), tutorial('aventura')],
+    objetivos: [tutorial('aventura')],
     titulo: 'Gratis y de pago',
     texto:
-      'La primera aventura de cada campaña es gratis: pulsa «Leer gratis». Las demás se añaden al carrito, sueltas o con la campaña entera, más barata. Y valorando aventuras consigues aventuras gratis.',
+      'Las aventuras gratuitas están abiertas a todos. Las premium se desbloquean con la prueba o una suscripción.',
   },
   {
     objetivos: [tutorial('nav-continuar')],
@@ -60,7 +60,7 @@ export const PASOS_TUTORIAL: PasoTutorial[] = [
     objetivos: [tutorial('nav-mas')],
     titulo: 'Más',
     texto:
-      'Tu cuenta, tus compras y Preferencias: tema, letra, voz y el modo manos libres, para elegir en voz alta. Mientras lees, el botón «Aa» cambia la letra al momento.',
+      'Tu cuenta, tus suscripciones y Preferencias: tema, letra, voz y el modo manos libres, para elegir en voz alta. Mientras lees, el botón «Aa» cambia la letra al momento.',
   },
   {
     titulo: '¡Listo!',

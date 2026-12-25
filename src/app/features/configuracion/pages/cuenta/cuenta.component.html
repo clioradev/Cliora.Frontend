@@ -22,12 +22,6 @@
         <span class="estadisticas__valor">{{ p.valoraciones }}</span>
         <span class="estadisticas__nombre">{{ p.valoraciones === 1 ? 'valoración' : 'valoraciones' }}</span>
       </li>
-      @if (!p.esHijo) {
-        <li class="estadisticas__item">
-          <span class="estadisticas__valor">{{ p.aventurasCompradas }}</span>
-          <span class="estadisticas__nombre">{{ p.aventurasCompradas === 1 ? 'aventura comprada' : 'aventuras compradas' }}</span>
-        </li>
-      }
     </ul>
   </section>
 
@@ -41,15 +35,6 @@
       <p class="status">La cuenta principal gestiona tu nombre, contraseña y catálogo.</p>
     </section>
   } @else {
-  @if (p.aventurasGratis; as gratis) {
-    <section class="seccion">
-      <h2>Aventuras gratis</h2>
-      <app-progreso-aventura-gratis [progreso]="gratis" />
-      @if (gratis.aventurasGratis > 0) {
-        <p class="status">Se descontarán solas en tu próxima compra (no sirven para libros).</p>
-      }
-    </section>
-  }
 
   <section class="seccion">
     <h2>Tus datos</h2>

@@ -4,9 +4,7 @@ import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
 import { AlertaService } from '../../features/alertas/data-access/alerta.service';
 import { ContinuarService } from '../../features/home/data-access/continuar.service';
-import { CarritoService } from '../../features/tienda/data-access/carrito.service';
 
-const DURACION_BURBUJA_MS = 2500;
 
 interface OpcionMas {
   texto: string;
@@ -17,7 +15,7 @@ const OPCIONES_USUARIO: OpcionMas[] = [
   { texto: 'Cliora', ruta: '/cliora' },
   { texto: '¿Te gusta escribir?', ruta: '/escribir' },
   { texto: 'Mi cuenta', ruta: '/configuracion/cuenta' },
-  { texto: 'Mis compras', ruta: '/compras' },
+  { texto: 'Suscripciones', ruta: '/suscripciones' },
   { texto: 'Preferencias', ruta: '/configuracion/preferencias' },
   { texto: 'Contraseña', ruta: '/configuracion/contrasena' },
   { texto: 'Aviso legal', ruta: '/legal' },
@@ -25,6 +23,7 @@ const OPCIONES_USUARIO: OpcionMas[] = [
 
 // Un hijo no escribe aventuras ni cambia su contraseña (lo hace el padre).
 const OPCIONES_HIJO: OpcionMas[] = [
+  { texto: 'Suscripciones', ruta: '/suscripciones' },
   { texto: 'Cliora', ruta: '/cliora' },
   { texto: 'Mi cuenta', ruta: '/configuracion/cuenta' },
   { texto: 'Preferencias', ruta: '/configuracion/preferencias' },
@@ -47,7 +46,7 @@ const OPCIONES_ADMIN: OpcionMas[] = [
   { texto: 'Usuarios', ruta: '/admin/usuarios' },
   { texto: 'Categorías de universo', ruta: '/admin/tipos-universo' },
   { texto: 'Editar aventuras', ruta: '/admin/editar-aventuras' },
-  { texto: 'Precios', ruta: '/admin/precios' },
+  { texto: 'Acceso y suscripciones', ruta: '/admin/acceso' },
   { texto: 'Parámetros', ruta: '/admin/parametros' },
   { texto: 'Estadísticas', ruta: '/admin/estadisticas' },
   { texto: 'Economía', ruta: '/admin/economia' },
@@ -72,14 +71,8 @@ export class BottomNavComponent {
   private readonly navegacion = this.continuar.navegacion;
   protected readonly continuarDestino = this.continuar.destino;
   protected readonly mostrarAutor = computed(() => this.authService.tieneRol('Autor'));
-  private readonly carritoService = inject(CarritoService);
-  protected readonly cantidadCarrito = this.carritoService.cantidad;
-  // Los hijos no compran: aunque quede algo en el carrito del padre, no lo ven.
   protected readonly esHijo = computed(() => this.authService.currentUser()?.esHijo ?? false);
 
-  // Burbuja "¡Aventura añadida!" sobre el carrito durante unos segundos tras añadir algo.
-  protected readonly burbujaCarrito = signal<{ id: number; texto: string } | null>(null);
-  private temporizadorBurbuja: ReturnType<typeof setTimeout> | undefined;
 
   // Si el adulto tiene hijos, el menú ofrece volver al selector de perfiles.
   private readonly perfilesResource = rxResource({
@@ -140,16 +133,6 @@ export class BottomNavComponent {
       this.menuAbierto.set(false);
     });
 
-    effect(() => {
-      const aviso = this.carritoService.aviso();
-      if (!aviso) {
-        return;
-      }
-      clearTimeout(this.temporizadorBurbuja);
-      this.burbujaCarrito.set(aviso);
-      this.temporizadorBurbuja = setTimeout(() => this.burbujaCarrito.set(null), DURACION_BURBUJA_MS);
-    });
-    inject(DestroyRef).onDestroy(() => clearTimeout(this.temporizadorBurbuja));
   }
 
   protected onContinuar(): void {

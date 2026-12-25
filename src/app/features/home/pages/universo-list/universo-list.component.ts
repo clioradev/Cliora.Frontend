@@ -4,9 +4,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { IconoComponent } from '../../../../shared/components/icono/icono.component';
 import { TextoRecortadoComponent } from '../../../../shared/components/texto-recortado/texto-recortado.component';
 import { AnchoObservadoDirective } from '../../../../shared/directives/ancho-observado.directive';
-import { PrecioPipe } from '../../../../shared/pipes/precio.pipe';
 import { AuthService } from '../../../../core/auth/auth.service';
-import { CarritoService } from '../../../tienda/data-access/carrito.service';
 import { DesbloquearModalComponent } from '../../components/desbloquear-modal/desbloquear-modal.component';
 import { ListadoInfantilComponent } from '../../components/listado-infantil/listado-infantil.component';
 import { AlertaSpoilerComponent } from '../../components/alerta-spoiler/alerta-spoiler.component';
@@ -43,7 +41,6 @@ const ANCHO_TABLET_PX = 768;
     IconoComponent,
     TextoRecortadoComponent,
     AnchoObservadoDirective,
-    PrecioPipe,
     ListadoInfantilComponent,
     AlertaSpoilerComponent,
     DesbloquearModalComponent,
@@ -59,9 +56,8 @@ export class UniversoListComponent {
   protected readonly autenticado = this.authService.isAuthenticated;
   protected readonly guardandoFavoritos = signal(new Set<number>());
   private readonly parametros = toSignal(inject(ActivatedRoute).queryParamMap);
-  protected readonly carrito = inject(CarritoService);
 
-  // Los hijos no ven la tienda; el infantil tiene además su propio listado, solo con imágenes.
+  // El catálogo infantil tiene su propio listado, solo con imágenes.
   protected readonly esHijo = computed(() => this.authService.currentUser()?.esHijo ?? false);
   protected readonly esInfantil = computed(() => this.authService.currentUser()?.esInfantil ?? false);
   protected readonly desbloqueando = signal(false);
@@ -178,24 +174,6 @@ export class UniversoListComponent {
     return this.indiceInicial(campana);
   }
 
-  protected anadirAventuraAlCarrito(campana: Campana, aventura: Aventura): void {
-    this.carrito.anadirAventuraConAnteriores(campana, aventura);
-  }
-
-  protected anadirCampanaAlCarrito(campana: Campana): void {
-    this.carrito.anadirCampanaEntera(campana);
-  }
-
-  /** «las 4 aventuras que te faltan»: lo que cubre el precio de la campaña (solo lo que aún no tienes). */
-  protected pendientesCampana(campana: Campana): string {
-    const n = campana.aventuras.filter((a) => a.bloqueada).length;
-    return n === 1 ? 'la aventura que te falta' : `las ${n} aventuras que te faltan`;
-  }
-
-  // Una aventura también está "en el carrito" si va dentro de su campaña entera.
-  protected enCarrito(campana: Campana, aventura: Aventura): boolean {
-    return this.carrito.contieneCampana(campana.idCampana) || this.carrito.contieneAventura(aventura.idAventura);
-  }
 
   /** Posición en la campaña, para numerar los lomos: «2». */
   protected numeroEnCampana(campana: Campana, aventura: Aventura): number {
@@ -209,11 +187,7 @@ export class UniversoListComponent {
       // Independiente de las aventuras de la campaña: no hace falta para seguirlas.
       partes.push('Libro independiente');
     }
-    if (aventura.comprada) {
-      partes.push('Comprada');
-    } else if (aventura.precio === null && !aventura.requiereSuscripcion) {
-      partes.push('Gratis');
-    }
+    partes.push(aventura.esGratis ? 'Gratis' : 'Premium');
     if (aventura.duracion !== null) {
       partes.push(duracionTexto(aventura.duracion));
     }

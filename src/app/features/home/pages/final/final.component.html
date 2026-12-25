@@ -147,7 +147,7 @@
                 }
               }
 
-              @if (s.estadoPartida === 'En curso' && s.idNodoActual) {
+              @if (!s.bloqueada && s.estadoPartida === 'En curso' && s.idNodoActual) {
                 <a
                   class="btn--primary"
                   [routerLink]="['/partida', s.idNodoActual]"
@@ -164,16 +164,8 @@
                 >
                   {{ empezandoSiguiente() ? 'Empezando…' : 'Empezar «' + s.titulo + '»' }}
                 </button>
-              } @else if (s.bloqueada && s.precio !== null) {
-                @if (campanaMasBarata(c.campana, s)) {
-                  <button type="button" class="btn--primary" (click)="comprarSiguiente(c.campana, s)">
-                    Seguir por {{ c.campana.precioCampana | precio }}
-                  </button>
-                } @else {
-                  <button type="button" class="btn--primary" (click)="comprarSiguiente(c.campana, s)">
-                    {{ s.esLibro ? 'Leer el libro' : 'Seguir' }} por {{ s.precio | precio }}
-                  </button>
-                }
+              } @else if (s.bloqueada) {
+                <button class="btn--primary" (click)="desbloqueando.set(true)">Desbloquear Premium</button>
               } @else {
                 <a class="btn--primary" [routerLink]="['/aventura', s.idAventura, 'portada']">Ver «{{ s.titulo }}»</a>
               }
@@ -185,15 +177,6 @@
 
           @if (errorSiguiente()) {
             <p class="status status--error">{{ errorSiguiente() }}</p>
-          }
-          @if (pack(c); as p) {
-            <button type="button" class="cierre__pack" (click)="comprarCampana(c.campana)">
-              <span class="cierre__pack-titulo">Completar «{{ c.campana.titulo }}» · {{ p.precio | precio }}</span>
-              <span>Incluye {{ p.incluye }}.</span>
-              @if (p.ahorro > 0) {
-                <span>Por separado, {{ p.porSeparado | precio }}. Ahorras {{ p.ahorro | precio }}.</span>
-              }
-            </button>
           }
         } @else {
           <p class="cierre__fin-campana">
@@ -222,3 +205,5 @@
     }
   }
 }
+
+@if (desbloqueando()) { <app-desbloquear-modal (cerrado)="desbloqueando.set(false)" (desbloqueado)="recargar()" /> }

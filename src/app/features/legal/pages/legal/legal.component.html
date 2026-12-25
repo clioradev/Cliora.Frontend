@@ -74,7 +74,7 @@
           <strong>Tu actividad de lectura:</strong> aventuras empezadas, decisiones, personajes, favoritos y valoraciones.
         </li>
         <li>
-          <strong>Compras y suscripciones:</strong> qué has comprado, cuándo, por cuánto y si lo has devuelto. Los datos de
+          <strong>Suscripciones y compras anteriores:</strong> qué has contratado, cuándo y por cuánto. Los datos de
           tu tarjeta los trata la plataforma de pago, no Cliora.
         </li>
         <li>
@@ -89,12 +89,12 @@
       <h3>Para qué y con qué base legal</h3>
       <ul>
         <li>
-          <strong>Darte el servicio</strong>: tu cuenta, tu progreso, tus compras y suscripciones, las devoluciones y los
+          <strong>Darte el servicio</strong>: tu cuenta, tu progreso, tus suscripciones y los
           avisos necesarios (códigos, cambios en tu cuenta, fin de una prueba). Base: el contrato que aceptas al
           registrarte.
         </li>
         <li>
-          <strong>Cumplir obligaciones legales</strong>, como las fiscales y contables de las compras. Base: obligación
+          <strong>Cumplir obligaciones legales</strong>, como las fiscales y contables de los pagos. Base: obligación
           legal.
         </li>
         <li>
@@ -174,13 +174,13 @@
           No se puede leer desde la página y caduca sola.
         </li>
         <li>
-          <strong>Almacenamiento local del navegador</strong> para el contenido del carrito, la voz elegida para la
+          <strong>Almacenamiento local del navegador</strong> para la voz elegida para la
           lectura en voz alta y, si escribes aventuras, qué partes del editor tenías abiertas.
         </li>
       </ul>
       <p>
         Son técnicas y necesarias, así que la ley no exige pedirte permiso. Puedes borrarlas desde la configuración de tu
-        navegador, pero tendrás que volver a entrar y perderás el carrito. Si algún día usamos otro tipo de cookies, te
+        navegador, pero tendrás que volver a entrar. Si algún día usamos otro tipo de cookies, te
         pediremos permiso antes.
       </p>
     </section>
@@ -190,7 +190,7 @@
     <section class="texto">
       <h2>Condiciones de uso y de contratación</h2>
       <p>
-        Estas condiciones regulan el uso de Cliora y las compras y suscripciones que hagas en ella. Al crear tu cuenta las
+        Estas condiciones regulan el uso de Cliora y las suscripciones que hagas en ella. Al crear tu cuenta las
         aceptas.
       </p>
 
@@ -205,14 +205,14 @@
           <a [href]="'mailto:' + datos.email">{{ datos.email }}</a>.
         </li>
         <li>
-          Puedes darte de baja cuando quieras desde Mi cuenta. La baja borra tus compras y tu progreso y no tiene vuelta
+          Puedes darte de baja cuando quieras desde Mi cuenta. La baja termina tu suscripción, borra tu progreso y no tiene vuelta
           atrás.
         </li>
       </ul>
 
       <h3>Uso de las historias</h3>
       <p>
-        Lo que compras es una licencia personal e intransferible para leer las aventuras en Cliora, para tu uso
+        El acceso incluye una licencia personal e intransferible para leer las aventuras en Cliora, para tu uso
         privado y el de tu familia. No puedes copiarlas, publicarlas, venderlas, extraer su contenido de forma automática
         ni usarlo para entrenar sistemas de inteligencia artificial. El PDF que te enviamos al terminar tu primera
         campaña es para tu uso personal.
@@ -224,60 +224,36 @@
         ofensivo, publicidad ni datos personales de terceros. Podemos retirar las que no lo cumplan.
       </p>
 
-      <h3>Compras</h3>
+      <h3>Acceso y suscripciones</h3>
       <ul>
+        <li>El registro, los perfiles vinculados y las aventuras gratuitas no requieren suscripción.</li>
         <li>
-          Los precios incluyen el IVA y se muestran antes de pagar. La primera aventura de cada campaña es gratis y
-          algunas otras también lo son.
+          La suscripción abre las aventuras premium de los catálogos que cubra: Cliora Kids, el infantil; Cliora, el
+          general; Cliora Family, los dos. La contrata la cuenta principal y la comparten sus perfiles vinculados, cada
+          uno en su catálogo.
         </li>
         <li>
-          Cada aventura necesita haber terminado la anterior de su campaña; los libros se compran y se leen por separado.
-          Puedes comprar la campaña entera de una vez con descuento.
+          Se paga por meses o por años. El importe, con el IVA incluido, se muestra antes de pagar, y se renueva sola
+          hasta que la canceles.
         </li>
         <li>
-          Las aventuras gratis que consigas (por ejemplo, valorando aventuras) se canjean en el carrito y no tienen valor
-          en dinero. Las condiciones de estas promociones pueden cambiar.
-        </li>
-      </ul>
-
-      <h3>Derecho de desistimiento y devoluciones</h3>
-      <p>
-        La ley da 14 días para desistir de una compra a distancia. En el contenido digital ese derecho se pierde cuando,
-        con tu consentimiento expreso, empiezas a disfrutarlo antes de que acaben esos 14 días. Por eso, al pagar te
-        pedimos que confirmes que quieres empezar a leer enseguida y que sabes que pierdes ese derecho.
-      </p>
-      <p>
-        A cambio, Cliora te deja <strong>devolver cada aventura o libro</strong> mientras no hayas superado el
-        {{ datos.umbralDevolucion }}&nbsp;% de él ni lo hayas terminado, sin plazo, desde Mis compras:
-      </p>
-      <ul>
-        <li>Te devolvemos lo que pagaste por el mismo medio de pago, o la aventura gratis si la canjeaste.</li>
-        <li>Al devolverla dejas de poder leerla y se borra su progreso.</li>
-        <li>
-          Una campaña comprada de una vez se devuelve entera, y solo mientras ninguna de sus aventuras haya pasado del
-          {{ datos.umbralDevolucion }}&nbsp;% ni esté terminada.
-        </li>
-        <li>No se puede devolver una aventura si tienes comprada aparte la siguiente de su campaña.</li>
-        <li>Las suscripciones no se devuelven; se cancelan (ver abajo).</li>
-      </ul>
-
-      <h3>Suscripciones para los perfiles de tus hijos</h3>
-      <ul>
-        <li>
-          Dan acceso a todas las aventuras de su tramo (infantil, juvenil o ambos) mientras estén activas. Se pagan por
-          meses y se renuevan solas hasta que las canceles.
+          Puedes cancelarla cuando quieras desde Suscripciones: sigue activa hasta el final del periodo pagado y no se te
+          vuelve a cobrar. Tu progreso se conserva.
         </li>
         <li>
-          Puedes cancelar la renovación cuando quieras desde Mi cuenta: la suscripción sigue activa hasta el final del
-          mes pagado y no se te vuelve a cobrar.
+          Si cambias de plan o de periodicidad, el cambio es inmediato y se te cobra o se te abona la parte proporcional.
         </li>
         <li>
-          Hay una prueba gratuita de {{ datos.diasPrueba }} días por tramo y por cuenta, sin tarjeta y sin renovación: al
-          acabar, si no te suscribes, no se cobra nada. Te avisamos por correo antes de que termine.
+          Hay una prueba gratuita de {{ datos.diasPrueba }} días por catálogo y por cuenta principal, compartida con los
+          perfiles de ese catálogo, sin tarjeta y sin renovación. Te avisamos por correo antes de que termine.
         </li>
         <li>
-          Al suscribirte pueden empezar a leer enseguida, así que, como en las compras, renuncias al derecho de desistimiento
-          de 14 días.
+          Al suscribirte puedes empezar a leer enseguida. Por eso, al confirmar aceptas que el servicio empiece ya y
+          renuncias al derecho de desistimiento de 14 días.
+        </li>
+        <li>
+          Las aventuras compradas antes de existir las suscripciones siguen siendo tuyas. Para consultarlas o pedir una
+          devolución, escríbenos a <a [href]="'mailto:' + datos.email">{{ datos.email }}</a>.
         </li>
       </ul>
 

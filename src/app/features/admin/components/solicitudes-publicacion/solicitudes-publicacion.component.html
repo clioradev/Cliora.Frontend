@@ -50,40 +50,14 @@
           }
         </div>
 
-        <div class="solicitud-list__precio">
-          @if (solicitud.esParaHijos) {
-            <span class="solicitud-list__acceso">
-              {{ solicitud.gratisSinSuscripcion ? 'Gratis' : 'Con suscripción' }}
-            </span>
-          }
-          <!-- Ocultos y no quitados: el botón Publicar lee sus valores por referencia. -->
-          <label [hidden]="solicitud.esParaHijos">
-            <span>Precio (€)</span>
-            <input
-              #precio
-              type="text"
-              inputmode="decimal"
-              [value]="precioPropuesto(solicitud)"
-              [placeholder]="solicitud.esPrimera ? 'Primera: gratis' : 'Gratis'"
-            />
-          </label>
-          <label [hidden]="solicitud.esParaHijos">
-            <span>Descuento (€)</span>
-            <input
-              #descuento
-              type="text"
-              inputmode="decimal"
-              [value]="solicitud.descuento > 0 ? escribirImporte(solicitud.descuento) : ''"
-              placeholder="0"
-            />
-          </label>
-          @if (solicitud.esPrimera && !solicitud.esParaHijos) {
-            <span class="solicitud-list__nota">Es la primera de su campaña: será gratis aunque tenga precio.</span>
-          }
-          @if (errorPrecio()?.idVersionAventura === solicitud.idVersionAventura) {
-            <span class="status status--error">{{ errorPrecio()?.mensaje }}</span>
-          }
-        </div>
+        <label class="solicitud-list__acceso">
+          <input
+            type="checkbox"
+            [checked]="solicitud.esGratis"
+            (change)="solicitud.esGratis = $any($event.target).checked"
+          />
+          Aventura gratuita
+        </label>
 
         <div class="solicitud-list__acciones">
           <button type="button" (click)="previsualizar(solicitud)" [disabled]="accionEnCurso(solicitud)">
@@ -92,7 +66,7 @@
           <button
             type="button"
             class="btn--primary"
-            (click)="publicar(solicitud, precio.value, descuento.value)"
+            (click)="publicar(solicitud)"
             [disabled]="accionEnCurso(solicitud)"
           >
             Publicar

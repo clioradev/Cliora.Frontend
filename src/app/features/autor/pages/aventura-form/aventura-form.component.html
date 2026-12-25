@@ -85,13 +85,7 @@
               }
             </select>
           </label>
-        } @else {
-          <label class="campo-enlace-compra">
-            Enlace de compra (Amazon)
-            <input type="url" formControlName="enlaceCompra" placeholder="https://…" [disabled]="!idAventura()" />
-          </label>
         }
-
         <label class="campo-duracion">
           Duración actual (min)
           <input type="number" formControlName="duracion" min="0" [disabled]="!idAventura()" />

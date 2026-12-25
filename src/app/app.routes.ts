@@ -108,16 +108,12 @@ export const routes: Routes = [
         ],
       },
       {
-        path: 'carrito',
+        path: 'suscripciones',
         canActivate: [authGuard],
         loadComponent: () =>
-          import('./features/tienda/pages/carrito/carrito.component').then((m) => m.CarritoComponent),
-      },
-      {
-        path: 'compras',
-        canActivate: [authGuard],
-        loadComponent: () =>
-          import('./features/tienda/pages/mis-compras/mis-compras.component').then((m) => m.MisComprasComponent),
+          import('./features/configuracion/components/suscripciones-cuenta/suscripciones-cuenta.component').then(
+            (m) => m.SuscripcionesCuentaComponent,
+          ),
       },
       {
         path: 'autor',

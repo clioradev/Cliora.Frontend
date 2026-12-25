@@ -1,3 +1,4 @@
+import { DesbloquearModalComponent } from '../../components/desbloquear-modal/desbloquear-modal.component';
 import {
   Component,
   DestroyRef,
@@ -19,8 +20,6 @@ import { LectorVozService } from '../../../../core/voz/lector-voz.service';
 import { interpretarOrden } from '../../../../core/voz/ordenes-voz';
 import { ReconocimientoVozService } from '../../../../core/voz/reconocimiento-voz.service';
 import { IconoComponent } from '../../../../shared/components/icono/icono.component';
-import { PrecioPipe } from '../../../../shared/pipes/precio.pipe';
-import { CarritoService } from '../../../tienda/data-access/carrito.service';
 import { PreferenciasAplicadasService } from '../../../configuracion/data-access/preferencias-aplicadas.service';
 import { AdminService } from '../../../admin/data-access/admin.service';
 import { AutorService } from '../../../autor/data-access/autor.service';
@@ -38,7 +37,7 @@ interface Continuacion {
   aventura: Aventura;
   /**
    * Lo que se ofrece para seguir, en orden de lectura: el libro que viene a continuación, si lo hay
-   * (opcional, independiente de las aventuras), y la siguiente aventura. Así un libro de pago nunca
+   * (opcional, independiente de las aventuras), y la siguiente aventura. Así un libro premium nunca
    * parece una barrera para seguir decidiendo.
    */
   entregas: Entrega[];
@@ -54,9 +53,8 @@ const RETRASO_MICRO_MS = 400;
 
 @Component({
   selector: 'app-final',
-  imports: [
+  imports: [DesbloquearModalComponent,
     RouterLink,
-    PrecioPipe,
     ValoracionModalComponent,
     InformarErrorModalComponent,
     ReiniciarAventuraModalComponent,
@@ -67,6 +65,8 @@ const RETRASO_MICRO_MS = 400;
   styleUrl: './final.component.scss',
 })
 export class FinalComponent {
+  protected readonly desbloqueando = signal(false);
+  protected recargar(): void { window.location.reload(); }
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly partidaService = inject(PartidaService);
@@ -74,7 +74,6 @@ export class FinalComponent {
   private readonly adminService = inject(AdminService);
   private readonly authService = inject(AuthService);
   private readonly universoService = inject(UniversoService);
-  private readonly carritoService = inject(CarritoService);
 
   private readonly idFinal = Number(this.route.snapshot.paramMap.get('idFinal'));
 
@@ -156,26 +155,6 @@ export class FinalComponent {
       }
       return nuevas;
     });
-  }
-
-  /**
-   * Hay algo de pago entre lo que se ofrece y el pack lo cubre: se ofrece debajo, una sola vez, como
-   * tarjeta entera pulsable que dice qué incluye y cuánto se ahorra.
-   */
-  protected pack(c: Continuacion): { precio: number; incluye: string; porSeparado: number; ahorro: number } | null {
-    const precio = c.campana.precioCampana;
-    const ofrecer = c.entregas.some(
-      (e) => e.aventura.bloqueada && e.aventura.precio !== null && !this.campanaMasBarata(c.campana, e.aventura),
-    );
-    if (precio === null || !ofrecer) {
-      return null;
-    }
-    const titulos = c.campana.aventuras
-      .filter((a) => a.bloqueada)
-      .map((a) => (a.esLibro ? `el libro «${a.titulo}»` : `«${a.titulo}»`));
-    const incluye = titulos.length > 1 ? `${titulos.slice(0, -1).join(', ')} y ${titulos.at(-1)}` : (titulos[0] ?? '');
-    const porSeparado = c.campana.precioCampanaSinDescuento ?? precio;
-    return { precio, incluye, porSeparado, ahorro: Math.round((porSeparado - precio) * 100) / 100 };
   }
 
   // Igual que en la partida: con lectura automática o manos libres se lee el final a los 2 s y, en
@@ -265,7 +244,7 @@ export class FinalComponent {
       } else {
         this.idAventuraFinalizada.set(respuesta.idAventura);
         // El cierre aparece debajo del texto del final: se lleva la vista a «Fin de…» para que lo
-        // que sigue (portada, precio y botón) se vea sin buscarlo.
+        // que sigue (portada y botón) se vea sin buscarlo.
         afterNextRender(() => this.cierre()?.nativeElement.scrollIntoView({ behavior: 'smooth', block: 'start' }), {
           injector: this.injector,
         });
@@ -309,33 +288,6 @@ export class FinalComponent {
     if (siguiente.idVersionAventura) {
       this.empezarSiguienteAction.run(siguiente);
     }
-  }
-
-  /**
-   * La campaña entera sale igual o más barata que la siguiente suelta (p. ej. cuando solo falta esa,
-   * con el descuento de campaña): entonces se ofrece la campaña, que nunca conviene pagar de más.
-   */
-  protected campanaMasBarata(campana: Campana, siguiente: Aventura): boolean {
-    return (
-      !siguiente.esLibro &&
-      campana.precioCampana !== null &&
-      siguiente.precio !== null &&
-      campana.precioCampana <= siguiente.precio
-    );
-  }
-
-  protected comprarSiguiente(campana: Campana, siguiente: Aventura): void {
-    if (this.campanaMasBarata(campana, siguiente)) {
-      this.carritoService.anadirCampanaEntera(campana);
-    } else {
-      this.carritoService.anadirAventuraConAnteriores(campana, siguiente);
-    }
-    void this.router.navigate(['/carrito']);
-  }
-
-  protected comprarCampana(campana: Campana): void {
-    this.carritoService.anadirCampanaEntera(campana);
-    void this.router.navigate(['/carrito']);
   }
 
   protected onReiniciada(idAventura: number): void {

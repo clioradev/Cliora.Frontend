@@ -1,5 +1,5 @@
 /**
- * Adónde volver tras iniciar sesión (?volver=/carrito?pago=ok&compra=3). Solo se aceptan rutas
+ * Adónde volver tras iniciar sesión (?volver=/suscripciones?suscripcion=ok). Solo se aceptan rutas
  * internas de la propia web: nada de `//otro-sitio` ni de volver a las pantallas de bienvenida.
  */
 export function destinoSeguro(volver: string | null | undefined): string | null {
@@ -11,5 +11,5 @@ export function destinoSeguro(volver: string | null | undefined): string | null 
 
 /** La vuelta es la de la página de pago: hay que explicarlo antes de pedir la contraseña. */
 export function vieneDelPago(volver: string | null): boolean {
-  return volver !== null && volver.startsWith('/carrito') && volver.includes('pago=');
+  return volver !== null && volver.startsWith('/suscripciones') && volver.includes('suscripcion=');
 }

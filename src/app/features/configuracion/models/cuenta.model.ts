@@ -1,5 +1,3 @@
-import { ProgresoAventuraGratis } from '../../../shared/components/progreso-aventura-gratis/progreso-aventura-gratis.model';
-
 export interface Perfil {
   nombre: string;
   /** Null en las cuentas de hijos. */
@@ -18,9 +16,6 @@ export interface Perfil {
   aventurasEmpezadas: number;
   aventurasTerminadas: number;
   valoraciones: number;
-  aventurasCompradas: number;
-  /** Saldo y rayitas de aventuras gratis; null para administradores. */
-  aventurasGratis: ProgresoAventuraGratis | null;
 }
 
 /** Un hijo tal como lo ve su padre en Mi cuenta. */

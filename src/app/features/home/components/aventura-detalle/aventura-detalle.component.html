@@ -72,7 +72,7 @@
 
     <section class="detalle__acciones">
       <div class="detalle__acciones-fila">
-        @if (a.estadoPartida === 'En curso' && a.idNodoActual) {
+        @if (!a.bloqueada && a.estadoPartida === 'En curso' && a.idNodoActual) {
           <a class="btn--primary" [routerLink]="['/partida', a.idNodoActual]" [queryParams]="{ idAventura: a.idAventura }">
             Continuar
           </a>
@@ -82,8 +82,6 @@
           </button>
         } @else if (a.requiereSuscripcion) {
           <button type="button" class="btn--primary" (click)="desbloqueando.set(true)">Desbloquear</button>
-        } @else if (a.bloqueada && a.precio !== null) {
-          <button type="button" class="btn--primary" (click)="comprar()">Comprar por {{ a.precio | precio }}</button>
         } @else if (!a.estadoPartida) {
           <span class="detalle__bloqueada">Completa la aventura anterior para desbloquearla</span>
         }

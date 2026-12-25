@@ -4,7 +4,7 @@ import { Observable } from 'rxjs';
 import { API_BASE_URL } from '../../../core/api/api-base-url.token';
 import { EstadoPruebaHijo, EstadoSuscripciones, PlanSuscripcion } from '../models/suscripcion.model';
 
-/** Suscripciones de los perfiles de hijos (Stripe o pago simulado). */
+/** Suscripción y pruebas de la cuenta principal, compartidas con sus perfiles. */
 @Injectable({ providedIn: 'root' })
 export class SuscripcionService {
   private readonly http = inject(HttpClient);
@@ -14,9 +14,9 @@ export class SuscripcionService {
     return this.http.get<EstadoSuscripciones>(`${this.baseUrl}/Suscripcion`);
   }
 
-  /** Con Stripe devuelve la página de pago; con pago simulado ya queda activa (urlPago null). */
-  suscribir(plan: PlanSuscripcion): Observable<{ urlPago: string | null }> {
-    return this.http.post<{ urlPago: string | null }>(`${this.baseUrl}/Suscripcion`, { plan });
+  /** Alta: devuelve la página de pago. Cambio de un plan vigente: ya queda aplicado (urlPago null). */
+  suscribir(plan: PlanSuscripcion, anual: boolean): Observable<{ urlPago: string | null }> {
+    return this.http.post<{ urlPago: string | null }>(`${this.baseUrl}/Suscripcion`, { plan, anual });
   }
 
   /** Al volver de la página de pago de Stripe. */
@@ -34,7 +34,7 @@ export class SuscripcionService {
   }
 
   /** Desde el perfil de un hijo, con la contraseña del padre. */
-  activarPrueba(passwordPadre: string): Observable<void> {
-    return this.http.post<void>(`${this.baseUrl}/Suscripcion/Prueba`, { passwordPadre });
+  activarPrueba(): Observable<void> {
+    return this.http.post<void>(`${this.baseUrl}/Suscripcion/Prueba`, {});
   }
 }

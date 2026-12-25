@@ -1,41 +1,33 @@
-<app-modal (cerrar)="cerrar()" [cerrarAlPulsarFondo]="false">
+<app-modal (cerrar)="cerrar()">
   <div class="desbloquear">
     <img class="desbloquear__candado" src="/media/tienda/candado-infantil.svg" alt="" />
-
+    <h2>Aventura premium</h2>
     @if (activada()) {
-      <h2>¡Desbloqueado!</h2>
-      <p>Ya puedes vivir todas las aventuras durante {{ dias() }} días.</p>
-      <button type="button" class="btn--primary" (click)="cerrar()">Seguir</button>
+      <p class="desbloquear__texto">¡Prueba activada! Ya puedes leer todas las aventuras.</p>
     } @else if (cargando()) {
-      <p class="desbloquear__texto">Cargando…</p>
-    } @else {
-      <h2>Esta aventura tiene candado</h2>
-      <p class="desbloquear__texto">Para abrirla hace falta tu padre o tu madre.</p>
-
-      @if (estado()?.pruebaDisponible) {
-        <form class="desbloquear__form" (submit)="$event.preventDefault(); activar()">
-          <p class="desbloquear__nota">
-            Si está contigo, puede escribir aquí su contraseña para probar gratis durante {{ dias() }} días todas las
-            aventuras con candado. No hace falta tarjeta y no se renueva sola.
-          </p>
-          <label>
-            Contraseña de tu padre o tu madre
-            <input type="password" autocomplete="off" [value]="password()" (input)="onPasswordInput($event)" />
-          </label>
-          @if (error()) {
-            <p class="desbloquear__error">{{ error() }}</p>
-          }
-          <div class="desbloquear__acciones">
-            <button type="button" (click)="cerrar()" [disabled]="activando()">Ahora no</button>
-            <button type="submit" class="btn--primary" [disabled]="activando() || !password()">
-              {{ activando() ? 'Desbloqueando…' : 'Probar gratis' }}
-            </button>
-          </div>
-        </form>
+      <p class="desbloquear__texto">Un momento…</p>
+    } @else if (estado(); as e) {
+      @if (e.pruebaDisponible) {
+        <p class="desbloquear__texto">
+          Pruébalas todas gratis durante {{ e.diasPrueba }} días, junto a los demás perfiles de este catálogo.
+        </p>
+        <p class="desbloquear__nota">Sin tarjeta, sin cobros y sin renovación.</p>
+        <button type="button" class="btn--primary" [disabled]="activando()" (click)="activar()">
+          {{ activando() ? 'Activando…' : 'Activar la prueba gratuita' }}
+        </button>
+      } @else if (vinculado) {
+        <p class="desbloquear__texto">Para leerla hace falta una suscripción, que gestiona la cuenta principal.</p>
+        <p class="desbloquear__nota">Lo que ya has leído está guardado.</p>
       } @else {
-        <p class="desbloquear__nota">Puede abrirla desde su cuenta, en Mi cuenta.</p>
-        <button type="button" (click)="cerrar()">Vale</button>
+        <p class="desbloquear__texto">Para leerla hace falta una suscripción.</p>
+        <a class="btn--primary" routerLink="/suscripciones">Ver suscripciones</a>
       }
+    } @else {
+      <p class="desbloquear__error" role="alert">No se ha podido consultar el acceso. Inténtalo de nuevo.</p>
     }
+    @if (error()) {
+      <p class="desbloquear__error" role="alert">{{ error() }}</p>
+    }
+    <button type="button" (click)="cerrar()">{{ activada() ? 'Continuar' : 'Cerrar' }}</button>
   </div>
 </app-modal>

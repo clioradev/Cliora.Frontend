@@ -7,7 +7,7 @@ export interface Usuario {
   /** Null en las cuentas de hijos, que entran con el email del padre. */
   email: string | null;
   esInfantil: boolean;
-  /** Cuenta vinculada: no compra ni ve la tienda. */
+  /** Cuenta vinculada: la suscripción se gestiona desde la cuenta principal. */
   esHijo: boolean;
   /** Hijo con contraseña propia: puede cerrar sesión. El resto se queda fijo en su perfil. */
   accesoPropio: boolean;

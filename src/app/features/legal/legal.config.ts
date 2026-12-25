@@ -22,10 +22,8 @@ export const DATOS_LEGALES = {
   alojamiento: 'Microsoft Azure (Microsoft Ireland Operations Ltd.), con servidores en España (región Spain Central)',
   /** Edad mínima para tener cuenta propia (debe coincidir con la validación del registro). */
   edadMinima: 18,
-  /** Porcentaje de avance a partir del cual no se devuelve una aventura (parámetro del back). */
-  umbralDevolucion: 50,
-  /** Días de la prueba gratuita de las suscripciones infantil y juvenil. */
+  /** Días de la prueba gratuita (debe coincidir con SuscripcionService.DiasPrueba del back). */
   diasPrueba: 9,
   /** Fecha de la última revisión de los textos: cambiarla al modificarlos. */
-  fechaActualizacion: '20 de noviembre de 2026',
+  fechaActualizacion: '25 de diciembre de 2026',
 };

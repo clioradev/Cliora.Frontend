@@ -85,44 +85,6 @@
             <article class="campana-card" [class.campana-card--spoiler]="campana.alertaSpoiler">
               <header class="campana-card__header">
                 <h3>{{ campana.titulo }}</h3>
-                @if (campana.bloqueada && !esHijo()) {
-                  <span
-                    class="campana-card__candado"
-                    [title]="
-                      'Campaña entera: ' + pendientesCampana(campana) + '. ' +
-                      (campana.precioCampanaSinDescuento !== campana.precioCampana
-                        ? 'Sueltas, ' + (campana.precioCampanaSinDescuento | precio) + '; juntas, ' + (campana.precioCampana | precio) + '.'
-                        : (campana.precioCampana | precio) + '.')
-                    "
-                    data-tutorial="campana-precio"
-                  >
-                    <img src="/media/tienda/candado.svg" alt="De pago" />
-                    @if (carrito.contieneCampana(campana.idCampana)) {
-                      <a class="campana-card__en-carrito" routerLink="/carrito">En el carrito</a>
-                    } @else {
-                      <span class="campana-card__precio">
-                        @if (campana.precioCampanaSinDescuento !== campana.precioCampana) {
-                          <s>{{ campana.precioCampanaSinDescuento | precio }}</s>
-                        }
-                        {{ campana.precioCampana | precio }}
-                      </span>
-                      <button
-                        type="button"
-                        class="campana-card__anadir"
-                        (click)="anadirCampanaAlCarrito(campana)"
-                        [attr.aria-label]="'Añadir al carrito la campaña ' + campana.titulo"
-                        title="Añadir la campaña entera al carrito"
-                      >
-                        <svg viewBox="0 0 24 24" aria-hidden="true">
-                          <path
-                            d="M7 4h-2l-1 2v1h2l3.6 7.59-1.35 2.44c-.16.28-.25.61-.25.97 0 1.1.9 2 2 2h12v-2h-11.42c-.14 0-.25-.11-.25-.25l.03-.12.9-1.63h7.45c.75 0 1.41-.41 1.75-1.03l3.86-7c.09-.16.14-.35.14-.54 0-.55-.45-1-1-1h-14.42l-.94-2z"
-                            fill="currentColor"
-                          />
-                        </svg>
-                      </button>
-                    }
-                  </span>
-                }
               </header>
 
               @if (campana.alertaSpoiler) {
@@ -163,7 +125,7 @@
                           <img class="libro-lomo__img" [src]="a.caratulaUrl" [alt]="a.titulo" />
                         }
                         @if (a.bloqueada) {
-                          <img class="libro-lomo__candado" src="/media/tienda/candado.svg" alt="De pago" />
+                          <img class="libro-lomo__candado" src="/media/tienda/candado.svg" alt="Premium" />
                         }
                         <span class="libro-lomo__numero" aria-hidden="true">{{ numeroEnCampana(campana, a) }}</span>
                         <span class="libro-lomo__titulo"><span class="lomo-texto">{{ a.titulo }}</span></span>
@@ -187,9 +149,8 @@
                           }
 
                           @if (aventura.bloqueada) {
-                            <!-- Solo indica que es de pago: se añade con el botón del carrito, para no hacerlo sin querer. -->
                             <div class="libro-abierto__cadena">
-                              <img src="/media/tienda/cadena-candado.png" alt="Aventura de pago" />
+                              <img src="/media/tienda/cadena-candado.png" alt="Aventura premium" />
                             </div>
                           }
                         </div>
@@ -240,7 +201,7 @@
                             </button>
                           }
 
-                          @if (aventura.estadoPartida === 'En curso' && aventura.idNodoActual) {
+                          @if (!aventura.bloqueada && aventura.estadoPartida === 'En curso' && aventura.idNodoActual) {
                             <div class="libro-abierto__acciones">
                               <button
                                 type="button"
@@ -266,32 +227,10 @@
                               <img src="/media/tienda/candado-infantil.svg" alt="" />
                               Desbloquear
                             </button>
-                          } @else if (aventura.bloqueada && esHijo()) {
-                            <span>No disponible para este perfil</span>
-                          } @else if (aventura.bloqueada) {
-                            <span class="libro-abierto__precio" data-tutorial="precio">
-                              @if (aventura.precioSinDescuento !== null) {
-                                <s>{{ aventura.precioSinDescuento | precio }}</s>
-                              }
-                              {{ aventura.precio | precio }}
-                            </span>
-                            <div class="libro-abierto__acciones">
-                              @if (enCarrito(campana, aventura)) {
-                                <a class="libro-abierto__en-carrito" routerLink="/carrito">En el carrito</a>
-                              } @else {
-                                <button
-                                  type="button"
-                                  class="btn--primary btn--pequeno"
-                                  (click)="anadirAventuraAlCarrito(campana, aventura)"
-                                >
-                                  Al carrito
-                                </button>
-                              }
-                            </div>
                           } @else if (aventura.puedeEmpezarPartida) {
                             <div class="libro-abierto__acciones">
                               <a class="btn--primary btn--pequeno" [routerLink]="['/aventura', aventura.idAventura, 'portada']">
-                                {{ aventura.precio === null && !aventura.comprada ? 'Leer gratis' : 'Empezar' }}
+                                {{ aventura.esGratis ? 'Leer gratis' : 'Empezar' }}
                               </a>
                             </div>
                           } @else if (aventura.estadoPartida === 'Finalizada') {
@@ -347,23 +286,6 @@
                             <span class="libro-abierto__bloqueada">Completa la aventura anterior para desbloquearla</span>
                           }
 
-                          @if (aventura.esLibro && aventura.enlaceCompra) {
-                            <a
-                              class="libro-abierto__accion"
-                              [href]="aventura.enlaceCompra"
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              aria-label="Ir a la web de compra"
-                              title="Ir a la web de compra"
-                            >
-                              <svg viewBox="0 0 24 24" aria-hidden="true">
-                                <path
-                                  d="M7 4h-2l-1 2v1h2l3.6 7.59-1.35 2.44c-.16.28-.25.61-.25.97 0 1.1.9 2 2 2h12v-2h-11.42c-.14 0-.25-.11-.25-.25l.03-.12.9-1.63h7.45c.75 0 1.41-.41 1.75-1.03l3.86-7c.09-.16.14-.35.14-.54 0-.55-.45-1-1-1h-14.42l-.94-2z"
-                                  fill="currentColor"
-                                />
-                              </svg>
-                            </a>
-                          }
                         </div>
                       </div>
                     </div>
@@ -386,7 +308,7 @@
                           <img class="libro-lomo__img" [src]="a.caratulaUrl" [alt]="a.titulo" />
                         }
                         @if (a.bloqueada) {
-                          <img class="libro-lomo__candado" src="/media/tienda/candado.svg" alt="De pago" />
+                          <img class="libro-lomo__candado" src="/media/tienda/candado.svg" alt="Premium" />
                         }
                         <span class="libro-lomo__numero" aria-hidden="true">{{ numeroEnCampana(campana, a) }}</span>
                         <span class="libro-lomo__titulo"><span class="lomo-texto">{{ a.titulo }}</span></span>

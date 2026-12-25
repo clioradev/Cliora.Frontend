@@ -13,7 +13,9 @@ export interface CatTipoUniversoAdmin {
   id: number;
   nombre: string;
   descripcion: string | null;
+  /** Con grupo propio en la portada de adultos y en la infantil. */
   principal: boolean;
+  principalInfantil: boolean;
   /** Cuántos universos tienen este tipo (se avisa antes de borrarlo). */
   numeroUniversos: number;
 }
@@ -23,7 +25,9 @@ export interface GuardarCatTipoUniversoRequest {
   idsUniverso: number[];
   nombre: string;
   descripcion: string | null;
+  /** Con grupo propio en la portada de adultos y en la infantil. */
   principal: boolean;
+  principalInfantil: boolean;
 }
 
 export interface AventuraAdmin {

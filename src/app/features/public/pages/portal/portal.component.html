@@ -40,43 +40,6 @@
     </div>
   </section>
 
-  <section #probar class="portal__probar" [hidden]="!aventuras().length" aria-labelledby="portal-probar-titulo">
-    <h2 id="portal-probar-titulo">Empieza a leer ahora</h2>
-    <p class="portal__cta-nota">
-      Lo que decidas se guarda en este navegador. Al terminar podrás crear una cuenta para conservarlo.
-    </p>
-    @if (errorLeer()) {
-      <p class="portal__error" role="alert">{{ errorLeer() }}</p>
-    }
-    <ul class="portal__aventuras">
-      @for (a of aventuras(); track a.idAventura) {
-        <li class="portal__aventura">
-          @if (a.caratulaUrl) {
-            <img [src]="a.caratulaUrl" alt="" loading="lazy" />
-          }
-          <div>
-            <span class="portal__paso-etiqueta">{{ a.universo }}</span>
-            <h3>{{ a.titulo }}</h3>
-            @if (a.descripcion) {
-              <p class="portal__sinopsis">{{ a.descripcion }}</p>
-            }
-            @if (a.duracion) {
-              <p class="portal__cta-nota">{{ a.duracion }} min</p>
-            }
-            <div class="portal__aventura-acciones">
-              @if (a.lectura?.terminada) {
-                <a routerLink="registro" class="btn--primary">Crear cuenta y guardarla</a>
-              }
-              <button type="button" [class.btn--primary]="!a.lectura?.terminada" [disabled]="abriendo()" (click)="leer(a)">
-                {{ a.lectura?.terminada ? 'Volver a leerla' : a.lectura?.pasos?.length ? 'Continuar' : 'Leer ahora' }}
-              </button>
-            </div>
-          </div>
-        </li>
-      }
-    </ul>
-  </section>
-
   <section class="portal__ejemplo" aria-labelledby="portal-ejemplo-titulo">
     <h2 id="portal-ejemplo-titulo">Así se lee en Cliora</h2>
     <ol class="portal__pasos">
@@ -114,6 +77,43 @@
       }
     </ol>
     <p class="portal__ejemplo-fuente">De «El convoy de acero», en el universo «Las lágrimas de los Aroth».</p>
+  </section>
+
+  <section #probar class="portal__probar" [hidden]="!aventuras().length" aria-labelledby="portal-probar-titulo">
+    <h2 id="portal-probar-titulo">Empieza a leer ahora</h2>
+    <p class="portal__cta-nota">
+      Lo que decidas se guarda en este navegador. Al terminar podrás crear una cuenta para conservarlo.
+    </p>
+    @if (errorLeer()) {
+      <p class="portal__error" role="alert">{{ errorLeer() }}</p>
+    }
+    <ul class="portal__aventuras">
+      @for (a of aventuras(); track a.idAventura) {
+        <li class="portal__aventura">
+          @if (a.caratulaUrl) {
+            <img [src]="a.caratulaUrl" alt="" loading="lazy" />
+          }
+          <div>
+            <span class="portal__paso-etiqueta">{{ a.universo }}</span>
+            <h3>{{ a.titulo }}</h3>
+            @if (a.descripcion) {
+              <p class="portal__sinopsis">{{ a.descripcion }}</p>
+            }
+            @if (a.duracion) {
+              <p class="portal__cta-nota">{{ a.duracion }} min</p>
+            }
+            <div class="portal__aventura-acciones">
+              @if (a.lectura?.terminada) {
+                <a routerLink="registro" class="btn--primary">Crear cuenta y guardarla</a>
+              }
+              <button type="button" [class.btn--primary]="!a.lectura?.terminada" [disabled]="abriendo()" (click)="leer(a)">
+                {{ a.lectura?.terminada ? 'Volver a leerla' : a.lectura?.pasos?.length ? 'Continuar' : 'Leer ahora' }}
+              </button>
+            </div>
+          </div>
+        </li>
+      }
+    </ul>
   </section>
 
   <section class="portal__pilares">

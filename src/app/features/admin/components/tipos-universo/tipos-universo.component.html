@@ -20,10 +20,17 @@
     <input type="number" formControlName="orden" min="0" step="1" />
   </label>
 
-  <label class="tipo-universo-form__principal">
-    <input type="checkbox" formControlName="principal" />
-    Principal: tiene su propio grupo en la portada de aventuras
-  </label>
+  <fieldset class="asignaciones">
+    <legend>Con grupo propio en la portada</legend>
+    <label>
+      <input type="checkbox" formControlName="principal" />
+      Principal en adultos
+    </label>
+    <label>
+      <input type="checkbox" formControlName="principalInfantil" />
+      Principal en infantil
+    </label>
+  </fieldset>
   @if (universos.error()) {
     <p class="status status--error">No se han podido cargar los universos.</p>
   } @else {
@@ -69,7 +76,8 @@
         <div class="tipo-universo-list__texto">
           <span class="tipo-universo-list__nombre">{{ tipo.orden }} · {{ tipo.nombre }}</span>
           <small class="tipo-universo-list__uso">
-            {{ tipo.numeroUniversos === 1 ? '1 universo' : tipo.numeroUniversos + ' universos' }}{{ tipo.principal ? ' · Principal' : '' }}
+            {{ tipo.numeroUniversos === 1 ? '1 universo' : tipo.numeroUniversos + ' universos' }}{{ tipo.principal ? ' · Principal en adultos' : ''
+            }}{{ tipo.principalInfantil ? ' · Principal en infantil' : '' }}
           </small>
         </div>
 

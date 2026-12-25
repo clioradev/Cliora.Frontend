@@ -81,7 +81,7 @@ export interface Universo {
   descripcion: string | null;
   campanas: Campana[];
   tipos: string[];
-  /** Solo las principales tienen grupo propio en la portada del listado. */
+  /** Solo las principales del catálogo del universo (adultos o infantil) tienen grupo propio en la portada del listado. */
   categorias: { id: number; nombre: string; orden: number; principal: boolean }[];
   primeraPublicacion: string | null;
   ultimaAventuraDisponible: string | null;

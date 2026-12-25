@@ -1,5 +1,8 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
+import { rxResource } from '@angular/core/rxjs-interop';
 import { Router, RouterLink, RouterOutlet } from '@angular/router';
+import { asyncAction } from '../../../../core/utils/async-action';
+import { AventuraInicio, LecturaAbiertaService } from '../../../home/data-access/lectura-abierta.service';
 
 @Component({
   selector: 'app-portal',
@@ -10,7 +13,30 @@ import { Router, RouterLink, RouterOutlet } from '@angular/router';
 export class PortalComponent {
   private readonly router = inject(Router);
 
+  private readonly lecturaAbierta = inject(LecturaAbiertaService);
+
   protected readonly modalAbierto = signal(false);
+
+  // Aventuras que se leen sin cuenta. Si no se pueden cargar, la página queda como si no hubiera ninguna.
+  private readonly aventurasResource = rxResource({ stream: () => this.lecturaAbierta.obtenerAventuras() });
+  protected readonly aventuras = computed(() =>
+    (this.aventurasResource.hasValue() ? this.aventurasResource.value() : []).map((aventura) => ({
+      ...aventura,
+      lectura: this.lecturaAbierta.lectura(aventura.idAventura),
+    })),
+  );
+
+  private readonly leerAction = asyncAction((aventura: AventuraInicio) => this.lecturaAbierta.abrir(aventura), {
+    onSuccess: (nodo, { idAventura }) =>
+      void this.router.navigate(['/probar/partida', nodo.idNodo], { queryParams: { idAventura } }),
+    defaultErrorMessage: 'No se ha podido abrir la aventura. Inténtalo de nuevo.',
+  });
+  protected readonly abriendo = this.leerAction.loading;
+  protected readonly errorLeer = this.leerAction.error;
+
+  protected leer(aventura: AventuraInicio): void {
+    this.leerAction.run(aventura);
+  }
 
   /**
    * Muestra de una sola decisión, para que quien llega pruebe lo que distingue a Cliora antes de

@@ -8,6 +8,8 @@ import { AccesoAventuraAdmin, CuentaSuscripcionesAdmin } from '../../models/admi
 
 const CUENTAS_POR_PAGINA = 50;
 
+type CampoAcceso = 'esGratis' | 'enPaginaInicio';
+
 /** Qué aventuras son gratuitas o premium, y las suscripciones y pruebas de cada cuenta principal. */
 @Component({
   selector: 'app-acceso',
@@ -38,11 +40,14 @@ export class AccesoComponent {
   protected readonly errorAventuras = computed(() => this.aventurasResource.error() !== undefined);
 
   private readonly guardarAction = asyncAction(
-    (aventura: AccesoAventuraAdmin, casilla: HTMLInputElement) =>
-      this.adminService.cambiarAcceso(aventura.idAventura, casilla.checked),
+    (aventura: AccesoAventuraAdmin, campo: CampoAcceso, casilla: HTMLInputElement) =>
+      campo === 'esGratis'
+        ? this.adminService.cambiarAcceso(aventura.idAventura, casilla.checked)
+        : this.adminService.cambiarPaginaInicio(aventura.idAventura, casilla.checked),
     {
-      onSuccess: (_, aventura, casilla) => (aventura.esGratis = casilla.checked),
-      onError: (_, aventura, casilla) => (casilla.checked = aventura.esGratis),
+      // El servidor puede cambiar también la otra casilla: la de la página de inicio es siempre gratuita.
+      onSuccess: () => this.aventurasResource.reload(),
+      onError: (_, aventura, campo, casilla) => (casilla.checked = aventura[campo]),
       defaultErrorMessage: 'No se ha podido guardar el cambio.',
     },
   );
@@ -54,8 +59,8 @@ export class AccesoComponent {
     this.email.set(email.trim());
   }
 
-  protected guardar(aventura: AccesoAventuraAdmin, casilla: HTMLInputElement): void {
-    this.guardarAction.run(aventura, casilla);
+  protected guardar(aventura: AccesoAventuraAdmin, campo: CampoAcceso, casilla: HTMLInputElement): void {
+    this.guardarAction.run(aventura, campo, casilla);
   }
 
   protected pruebaDisponible(cuenta: CuentaSuscripcionesAdmin, plan: PlanSuscripcion): boolean {

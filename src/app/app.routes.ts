@@ -4,6 +4,8 @@ import { catalogoGuard } from './core/guards/catalogo.guard';
 import { authGuard } from './core/guards/auth.guard';
 import { guestGuard } from './core/guards/guest.guard';
 import { rolGuard } from './core/guards/rol.guard';
+import { LecturaAbiertaService } from './features/home/data-access/lectura-abierta.service';
+import { PartidaService } from './features/home/data-access/partida.service';
 
 export const routes: Routes = [
   {
@@ -60,6 +62,24 @@ export const routes: Routes = [
             path: 'hasta-pronto',
             loadComponent: () =>
               import('./features/public/pages/hasta-pronto/hasta-pronto.component').then((m) => m.HastaProntoComponent),
+          },
+        ],
+      },
+      // Leer sin cuenta una aventura de la página de inicio: las pantallas de siempre, con la partida en el navegador.
+      {
+        path: 'probar',
+        canActivate: [guestGuard],
+        providers: [{ provide: PartidaService, useExisting: LecturaAbiertaService }],
+        children: [
+          {
+            path: 'partida/:idNodo',
+            data: { sinCuenta: true },
+            loadComponent: () => import('./features/home/pages/partida/partida.component').then((m) => m.PartidaComponent),
+          },
+          {
+            path: 'final/:idFinal',
+            data: { sinCuenta: true },
+            loadComponent: () => import('./features/home/pages/final/final.component').then((m) => m.FinalComponent),
           },
         ],
       },

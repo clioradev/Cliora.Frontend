@@ -2,6 +2,9 @@
   <p class="status">Cargando…</p>
 } @else if (error()) {
   <p class="status status--error">No se ha podido cargar el nodo.</p>
+  @if (sinCuenta) {
+    <a routerLink="/bienvenida">Volver a la página de inicio</a>
+  }
 } @else if (nodo(); as n) {
   <div class="nodo__cabecera">
     <div class="nodo__cabecera-izquierda">
@@ -16,6 +19,9 @@
         >
           <app-icono nombre="alerta" />
         </button>
+      }
+      @if (sinCuenta) {
+        <a routerLink="/bienvenida">← Salir</a>
       }
       @if (preview()) {
         <button type="button" class="nodo__boton-editor" (click)="volverAlEditor()">← Volver al editor</button>
@@ -61,15 +67,17 @@
       }
     </div>
     <div class="nodo__cabecera-derecha">
-      <button
-        type="button"
-        class="nodo__boton-ajustes"
-        (click)="ajustesAbiertos.set(true)"
-        aria-label="Ajustes de lectura"
-        title="Ajustes de lectura"
-      >
-        Aa
-      </button>
+      @if (!sinCuenta) {
+        <button
+          type="button"
+          class="nodo__boton-ajustes"
+          (click)="ajustesAbiertos.set(true)"
+          aria-label="Ajustes de lectura"
+          title="Ajustes de lectura"
+        >
+          Aa
+        </button>
+      }
       @if (!n.esLibro && n.esRpg) {
         <button type="button" class="nodo__boton-personaje" (click)="abrirPersonaje()">Personaje</button>
       }

@@ -102,6 +102,10 @@ export class AdminService {
     return this.http.put<void>(`${this.baseUrl}/Admin/Aventura/${idAventura}/Acceso`, esGratis);
   }
 
+  cambiarPaginaInicio(idAventura: number, enPaginaInicio: boolean): Observable<void> {
+    return this.http.put<void>(`${this.baseUrl}/Admin/Aventura/${idAventura}/PaginaInicio`, enPaginaInicio);
+  }
+
   /** Cuentas principales con sus suscripciones y pruebas, en páginas de 50. */
   obtenerSuscripciones(email: string, pagina: number): Observable<CuentaSuscripcionesAdmin[]> {
     return this.http.get<CuentaSuscripcionesAdmin[]>(`${this.baseUrl}/Admin/Suscripciones`, { params: { email, pagina } });

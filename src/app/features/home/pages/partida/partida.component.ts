@@ -1,6 +1,6 @@
 import { Component, DestroyRef, Injector, afterNextRender, computed, effect, inject, signal, untracked } from '@angular/core';
 import { rxResource, toSignal } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../../../core/auth/auth.service';
 import { asyncAction } from '../../../../core/utils/async-action';
 import { LectorVozService } from '../../../../core/voz/lector-voz.service';
@@ -29,7 +29,7 @@ const DIFICULTAD_HABLADA: Record<NivelDificultad, string> = {
 
 @Component({
   selector: 'app-partida',
-  imports: [ResultadoTiradaComponent, AjustesLecturaModalComponent, FichaPersonajeModalComponent, InformarErrorModalComponent, IconoComponent],
+  imports: [RouterLink, ResultadoTiradaComponent, AjustesLecturaModalComponent, FichaPersonajeModalComponent, InformarErrorModalComponent, IconoComponent],
   templateUrl: './partida.component.html',
   styleUrl: './partida.component.scss',
 })
@@ -42,6 +42,10 @@ export class PartidaComponent {
   private readonly authService = inject(AuthService);
   private readonly puntoLectura = inject(PuntoLecturaService);
   private readonly injector = inject(Injector);
+
+  /** Leyendo sin cuenta desde la página de inicio (ver LecturaAbiertaService). */
+  protected readonly sinCuenta = this.route.snapshot.data['sinCuenta'] === true;
+  private readonly rutaBase = this.sinCuenta ? '/probar' : '';
 
   private readonly paramMap = toSignal(this.route.paramMap, { requireSync: true });
   private readonly queryParamMap = toSignal(this.route.queryParamMap, { requireSync: true });
@@ -284,7 +288,7 @@ export class PartidaComponent {
   private readonly volverAtrasAction = asyncAction(() => this.partidaService.volverAtras(this.idAventura()!), {
     onSuccess: (respuesta) => {
       const idAventura = this.idAventura();
-      void this.router.navigate(['/partida', respuesta.idNodoActual], {
+      void this.router.navigate([this.rutaBase + '/partida', respuesta.idNodoActual], {
         queryParams: idAventura !== null ? { idAventura } : undefined,
       });
     },
@@ -337,9 +341,9 @@ export class PartidaComponent {
           : undefined;
 
     if (idFinal !== null) {
-      void this.router.navigate(['/final', idFinal], { queryParams });
+      void this.router.navigate([this.rutaBase + '/final', idFinal], { queryParams });
     } else if (idNodo !== null) {
-      void this.router.navigate(['/partida', idNodo], { queryParams });
+      void this.router.navigate([this.rutaBase + '/partida', idNodo], { queryParams });
     }
   }
 }

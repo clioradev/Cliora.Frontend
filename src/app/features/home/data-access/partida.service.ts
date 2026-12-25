@@ -17,8 +17,8 @@ import {
 
 @Injectable({ providedIn: 'root' })
 export class PartidaService {
-  private readonly http = inject(HttpClient);
-  private readonly baseUrl = inject(API_BASE_URL);
+  protected readonly http = inject(HttpClient);
+  protected readonly baseUrl = inject(API_BASE_URL);
 
   /** Tirada que acaba de resolverse: la página siguiente (nodo o final) la recoge para encabezar su texto. */
   private tiradaPendiente: TiradaResultado | null = null;

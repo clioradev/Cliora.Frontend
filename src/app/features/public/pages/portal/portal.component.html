@@ -20,12 +20,61 @@
 
       <div class="portal__cta">
         <div class="portal__cta-botones">
-          <a routerLink="registro" class="btn--primary">Probar una aventura gratis</a>
+          @if (aventuras().length) {
+            <button type="button" class="btn--primary" (click)="probar.scrollIntoView({ behavior: 'smooth' })">
+              Leer sin registrarte
+            </button>
+          } @else {
+            <a routerLink="registro" class="btn--primary">Probar una aventura gratis</a>
+          }
           <a routerLink="login" class="portal__cta-secundario">Iniciar sesión</a>
         </div>
-        <p class="portal__cta-nota">Hay aventuras gratuitas para todos. Solo necesitas una cuenta.</p>
+        <p class="portal__cta-nota">
+          {{
+            aventuras().length
+              ? 'Empieza ahora mismo, sin cuenta.'
+              : 'Hay aventuras gratuitas para todos. Solo necesitas una cuenta.'
+          }}
+        </p>
       </div>
     </div>
+  </section>
+
+  <section #probar class="portal__probar" [hidden]="!aventuras().length" aria-labelledby="portal-probar-titulo">
+    <h2 id="portal-probar-titulo">Empieza a leer ahora</h2>
+    <p class="portal__cta-nota">
+      Lo que decidas se guarda en este navegador. Al terminar podrás crear una cuenta para conservarlo.
+    </p>
+    @if (errorLeer()) {
+      <p class="portal__error" role="alert">{{ errorLeer() }}</p>
+    }
+    <ul class="portal__aventuras">
+      @for (a of aventuras(); track a.idAventura) {
+        <li class="portal__aventura">
+          @if (a.caratulaUrl) {
+            <img [src]="a.caratulaUrl" alt="" loading="lazy" />
+          }
+          <div>
+            <span class="portal__paso-etiqueta">{{ a.universo }}</span>
+            <h3>{{ a.titulo }}</h3>
+            @if (a.descripcion) {
+              <p class="portal__sinopsis">{{ a.descripcion }}</p>
+            }
+            @if (a.duracion) {
+              <p class="portal__cta-nota">{{ a.duracion }} min</p>
+            }
+            <div class="portal__aventura-acciones">
+              @if (a.lectura?.terminada) {
+                <a routerLink="registro" class="btn--primary">Crear cuenta y guardarla</a>
+              }
+              <button type="button" [class.btn--primary]="!a.lectura?.terminada" [disabled]="abriendo()" (click)="leer(a)">
+                {{ a.lectura?.terminada ? 'Volver a leerla' : a.lectura?.pasos?.length ? 'Continuar' : 'Leer ahora' }}
+              </button>
+            </div>
+          </div>
+        </li>
+      }
+    </ul>
   </section>
 
   <section class="portal__ejemplo" aria-labelledby="portal-ejemplo-titulo">

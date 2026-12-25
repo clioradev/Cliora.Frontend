@@ -171,6 +171,10 @@ export interface AccesoAventuraAdmin {
   campana: string;
   universo: string;
   esGratis: boolean;
+  /** Sale en la página de inicio y se lee sin cuenta. Siempre es gratuita. */
+  enPaginaInicio: boolean;
+  /** Las infantiles no pueden ir en la página de inicio. */
+  esInfantil: boolean;
 }
 
 /** Cuenta principal con todas sus suscripciones y pruebas, también las vencidas. */

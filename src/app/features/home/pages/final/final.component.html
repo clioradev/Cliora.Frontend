@@ -2,6 +2,9 @@
   <p class="status">Cargando…</p>
 } @else if (error()) {
   <p class="status status--error">No se ha podido cargar el final.</p>
+  @if (sinCuenta) {
+    <a routerLink="/bienvenida">Volver a la página de inicio</a>
+  }
 } @else if (final(); as f) {
   <div class="final__cabecera">
     <div class="final__cabecera-izquierda">
@@ -116,7 +119,19 @@
     </div>
   </div>
 
-  @if (idAventuraFinalizada(); as idAventura) {
+  @if (sinCuenta && idAventuraFinalizada() !== null) {
+    <section #cierre class="cierre" aria-labelledby="cierre-titulo">
+      <h2 id="cierre-titulo" class="cierre__titulo">¿Quieres crear una cuenta?</h2>
+      <p class="cierre__cuenta">
+        Es gratis. Esta aventura quedará terminada en tu cuenta, con todas tus decisiones, y podrás seguir con otras
+        historias.
+      </p>
+      <div class="cierre__acciones">
+        <a class="btn--primary" routerLink="/bienvenida/registro">Crear cuenta</a>
+        <a routerLink="/bienvenida">Ahora no</a>
+      </div>
+    </section>
+  } @else if (idAventuraFinalizada(); as idAventura) {
     <section #cierre class="cierre" aria-labelledby="cierre-titulo">
       <h2 id="cierre-titulo" class="cierre__titulo">
         Fin de «{{ continuacion()?.aventura?.titulo ?? 'la aventura' }}»

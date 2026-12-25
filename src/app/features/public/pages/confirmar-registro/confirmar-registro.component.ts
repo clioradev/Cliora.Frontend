@@ -6,6 +6,7 @@ import { catchError, of, switchMap, tap } from 'rxjs';
 import { AuthService } from '../../../../core/auth/auth.service';
 import { asyncAction } from '../../../../core/utils/async-action';
 import { PreferenciasAplicadasService } from '../../../configuracion/data-access/preferencias-aplicadas.service';
+import { LecturaAbiertaService } from '../../../home/data-access/lectura-abierta.service';
 import { PreferenciasService } from '../../../configuracion/data-access/preferencias.service';
 
 @Component({
@@ -21,6 +22,8 @@ export class ConfirmarRegistroComponent {
   private readonly router = inject(Router);
   private readonly preferenciasService = inject(PreferenciasService);
   private readonly preferenciasAplicadas = inject(PreferenciasAplicadasService);
+
+  private readonly lecturaAbierta = inject(LecturaAbiertaService);
 
   private readonly queryParamMap = toSignal(this.route.queryParamMap, { requireSync: true });
   protected readonly email = computed(() => this.queryParamMap().get('email'));
@@ -38,6 +41,8 @@ export class ConfirmarRegistroComponent {
             catchError(() => of(null)),
           ),
         ),
+        // Lo leído sin cuenta en este navegador pasa a la cuenta nueva.
+        switchMap(() => this.lecturaAbierta.vincular()),
         switchMap(() => this.authService.destinoTrasEntrar()),
       ),
     {

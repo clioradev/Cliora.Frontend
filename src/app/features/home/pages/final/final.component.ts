@@ -77,6 +77,8 @@ export class FinalComponent {
 
   private readonly idFinal = Number(this.route.snapshot.paramMap.get('idFinal'));
 
+  /** Leyendo sin cuenta desde la página de inicio (ver LecturaAbiertaService). */
+  protected readonly sinCuenta = this.route.snapshot.data['sinCuenta'] === true;
   protected readonly preview = this.route.snapshot.queryParamMap.get('preview') === 'true';
   private readonly idAventuraQuery = this.route.snapshot.queryParamMap.get('idAventura');
   private readonly esAdmin = this.route.snapshot.queryParamMap.get('admin') === 'true';
@@ -111,7 +113,7 @@ export class FinalComponent {
   protected readonly reiniciando = signal(false);
 
   private readonly universosResource = rxResource({
-    params: () => this.idAventuraFinalizada() ?? undefined,
+    params: () => (this.sinCuenta ? undefined : (this.idAventuraFinalizada() ?? undefined)),
     stream: () => this.universoService.getUniversos(),
   });
   protected readonly continuacion = computed<Continuacion | null>(() => {
@@ -254,7 +256,9 @@ export class FinalComponent {
         this.lector.leer([
           this.preview
             ? 'Previsualización terminada.'
-            : 'Aventura terminada. En la pantalla puedes seguir con la siguiente, volver a leerla o valorarla.',
+            : this.sinCuenta
+              ? 'Aventura terminada. En la pantalla puedes crear una cuenta para guardarla.'
+              : 'Aventura terminada. En la pantalla puedes seguir con la siguiente, volver a leerla o valorarla.',
         ]);
       }
     },

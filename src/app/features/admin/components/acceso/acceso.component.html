@@ -41,8 +41,11 @@
 </section>
 
 <section class="bloque">
-  <h2>Aventuras gratuitas</h2>
-  <p class="status">Las que no estén marcadas son premium: piden una suscripción o una prueba.</p>
+  <h2>Acceso a las aventuras</h2>
+  <p class="status">Las que no sean gratuitas son premium: piden una suscripción o una prueba.</p>
+  <p class="status">
+    Las de la página de inicio se leen sin cuenta y siempre son gratuitas. Las infantiles no pueden estar ahí.
+  </p>
   @if (errorAventuras()) {
     <p class="status status--error" role="alert">No se han podido cargar las aventuras.</p>
   }
@@ -51,19 +54,30 @@
   }
   <ul class="lista">
     @for (aventura of aventuras(); track aventura.idAventura) {
-      <li>
-        <label class="lista__aventura">
+      <li class="lista__aventura" role="group" [attr.aria-label]="aventura.titulo">
+        <span class="lista__titulo">
+          {{ aventura.titulo }}
+          <span class="status">{{ aventura.universo }} · {{ aventura.campana }}</span>
+        </span>
+        <label>
           <input
-            #casilla
+            #gratis
             type="checkbox"
             [checked]="aventura.esGratis"
             [disabled]="guardando()"
-            (change)="guardar(aventura, casilla)"
+            (change)="guardar(aventura, 'esGratis', gratis)"
           />
-          <span>
-            {{ aventura.titulo }}
-            <span class="status">{{ aventura.universo }} · {{ aventura.campana }}</span>
-          </span>
+          Gratuita
+        </label>
+        <label>
+          <input
+            #inicio
+            type="checkbox"
+            [checked]="aventura.enPaginaInicio"
+            [disabled]="guardando() || aventura.esInfantil"
+            (change)="guardar(aventura, 'enPaginaInicio', inicio)"
+          />
+          En la página de inicio
         </label>
       </li>
     }

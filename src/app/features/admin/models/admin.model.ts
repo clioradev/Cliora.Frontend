@@ -13,6 +13,7 @@ export interface CatTipoUniversoAdmin {
   id: number;
   nombre: string;
   descripcion: string | null;
+  principal: boolean;
   /** Cuántos universos tienen este tipo (se avisa antes de borrarlo). */
   numeroUniversos: number;
 }
@@ -22,6 +23,7 @@ export interface GuardarCatTipoUniversoRequest {
   idsUniverso: number[];
   nombre: string;
   descripcion: string | null;
+  principal: boolean;
 }
 
 export interface AventuraAdmin {

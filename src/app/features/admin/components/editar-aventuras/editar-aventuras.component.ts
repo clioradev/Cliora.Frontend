@@ -61,7 +61,7 @@ export class EditarAventurasComponent {
     return (
       `Se borrará «${aventura.tituloAventura}» por completo: todas sus versiones y su contenido, ` +
       `${aventura.cantidadPartidas} lectura(s) empezada(s), ${aventura.cantidadValoraciones} valoración(es), ` +
-      `sus imágenes y audios, y cualquier condición o efecto de otras aventuras de la campaña que dependa de ella.`
+      `las compras que daban acceso a ella, sus imágenes y audios, y cualquier condición o efecto de otras aventuras de la campaña que dependa de ella.`
     );
   }
 

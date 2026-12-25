@@ -21,7 +21,7 @@ function universo(id: number): Universo {
     fechaPublicacion: '2026-01-0' + id,
     primeraPublicacion: '2026-01-0' + id,
     ultimaAventuraDisponible: '2026-02-0' + (7 - id),
-    categorias: [{ id: 8, nombre: 'B', orden: 2 }],
+    categorias: [{ id: 8, nombre: 'B', orden: 2, principal: true }],
     tipos: [],
     esInfantil: false,
     campanas: [
@@ -52,7 +52,7 @@ describe('Explorar universos', () => {
   it('en Kids agrupa por tema, conserva las portadas y permite quitar el último favorito', async () => {
     const lista = [universo(1), universo(2), universo(3)];
     for (const u of lista) u.esInfantil = true;
-    lista[0].categorias = [{ id: 2, nombre: 'Cuentos', orden: 3 }];
+    lista[0].categorias = [{ id: 2, nombre: 'Cuentos', orden: 3, principal: true }];
     lista.push(universo(4)); // Un resultado ajeno al perfil queda fuera incluso en Todos.
     const marcarFavorito = vi.fn(() => of(null));
     const continuar = vi.fn();
@@ -115,9 +115,12 @@ describe('Explorar universos', () => {
   it('distingue primera publicación de novedad y respeta visibilidad, orden y sesión', () => {
     const lista = [5, 3, 1, 2, 4, 6].map(universo);
     lista[0].campanas[0].aventuras = [10, 11].map((idAventura) => ({ idAventura }) as any);
-    lista[0].categorias.push({ id: 1, nombre: 'A', orden: 1 });
+    lista[0].categorias.push(
+      { id: 1, nombre: 'A', orden: 1, principal: true },
+      { id: 3, nombre: 'Secundaria', orden: 0, principal: false },
+    );
     lista[5].fechaPublicacion = null;
-    lista[5].categorias = [{ id: 9, nombre: 'Sin publicar', orden: 0 }];
+    lista[5].categorias = [{ id: 9, nombre: 'Sin publicar', orden: 0, principal: true }];
     lista[2].ultimaAventuraDisponible = null;
     const grupos = agrupar(lista, true, (u) => u.idUniverso <= 2, 11);
     expect(grupos.map((g) => g.nombre)).toEqual([

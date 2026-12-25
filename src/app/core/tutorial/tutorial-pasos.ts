@@ -43,13 +43,13 @@ export const PASOS_TUTORIAL: PasoTutorial[] = [
     alinear: 'end',
     titulo: 'La estantería',
     texto:
-      'Cada lomo es una entrega, numerada en orden. Verde: puedes leerla. Azul: ya la terminaste. Rojo: aún no está disponible. Las doradas son libros: se leen pasando página.',
+      'Cada lomo es una entrega, numerada en orden. Verde: puedes leerla. Azul: ya la terminaste. Rojo: todavía no, porque antes va otra o porque es premium. Las doradas son libros: se leen pasando página.',
   },
   {
     objetivos: [tutorial('aventura')],
-    titulo: 'Gratis y de pago',
+    titulo: 'Gratuitas y premium',
     texto:
-      'Las aventuras gratuitas están abiertas a todos. Las premium se desbloquean con la prueba o una suscripción.',
+      'Las gratuitas están abiertas a todos. Las premium llevan un candado: púlsalo para activar la prueba gratuita, sin tarjeta, o para ver las suscripciones.',
   },
   {
     objetivos: [tutorial('nav-continuar')],

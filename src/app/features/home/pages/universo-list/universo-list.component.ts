@@ -387,7 +387,7 @@ export class UniversoListComponent {
       return jugable;
     }
 
-    // Lo siguiente que le falta por leer (p. ej. la 2, de pago, tras terminar la 1 gratis), no la última.
+    // Lo siguiente que le falta por leer (p. ej. la 2, premium, tras terminar la 1 gratis), no la última.
     const pendiente = campana.aventuras.findIndex((a) => a.estadoPartida !== 'Finalizada');
     if (pendiente !== -1) {
       return pendiente;

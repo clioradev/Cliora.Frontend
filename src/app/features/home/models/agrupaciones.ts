@@ -65,7 +65,7 @@ export function agrupar(
   });
   const categorias = new Map<number, { nombre: string; orden: number; universos: Universo[] }>();
   for (const u of disponibles) {
-    for (const categoria of u.categorias ?? []) {
+    for (const categoria of (u.categorias ?? []).filter((c) => c.principal)) {
       const grupo = categorias.get(categoria.id) ?? { ...categoria, universos: [] as Universo[] };
       grupo.universos.push(u);
       categorias.set(categoria.id, grupo);

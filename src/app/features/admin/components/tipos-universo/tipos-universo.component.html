@@ -19,6 +19,11 @@
     Orden de aparición
     <input type="number" formControlName="orden" min="0" step="1" />
   </label>
+
+  <label class="tipo-universo-form__principal">
+    <input type="checkbox" formControlName="principal" />
+    Principal: tiene su propio grupo en la portada de aventuras
+  </label>
   @if (universos.error()) {
     <p class="status status--error">No se han podido cargar los universos.</p>
   } @else {
@@ -64,7 +69,7 @@
         <div class="tipo-universo-list__texto">
           <span class="tipo-universo-list__nombre">{{ tipo.orden }} · {{ tipo.nombre }}</span>
           <small class="tipo-universo-list__uso">
-            {{ tipo.numeroUniversos === 1 ? '1 universo' : tipo.numeroUniversos + ' universos' }}
+            {{ tipo.numeroUniversos === 1 ? '1 universo' : tipo.numeroUniversos + ' universos' }}{{ tipo.principal ? ' · Principal' : '' }}
           </small>
         </div>
 

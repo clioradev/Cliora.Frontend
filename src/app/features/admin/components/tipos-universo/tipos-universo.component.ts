@@ -41,6 +41,7 @@ export class TiposUniversoComponent {
     nombre: ['', [Validators.required, Validators.maxLength(50)]],
     descripcion: [''],
     orden: [100, [Validators.required, Validators.min(0), Validators.max(2147483647), Validators.pattern(/^\d+$/)]],
+    principal: [true],
     idsUniverso: this.fb.nonNullable.control<number[]>([]),
   });
 
@@ -50,10 +51,10 @@ export class TiposUniversoComponent {
   private readonly guardarAction = asyncAction(
     (nombre: string, descripcion: string | null) => {
       const tipo = this.enEdicion();
-      const { orden, idsUniverso } = this.form.getRawValue();
+      const { orden, principal, idsUniverso } = this.form.getRawValue();
       return tipo
-        ? this.adminService.actualizarTipoUniverso(tipo.id, { nombre, descripcion, orden, idsUniverso })
-        : this.adminService.crearTipoUniverso({ nombre, descripcion, orden, idsUniverso });
+        ? this.adminService.actualizarTipoUniverso(tipo.id, { nombre, descripcion, orden, principal, idsUniverso })
+        : this.adminService.crearTipoUniverso({ nombre, descripcion, orden, principal, idsUniverso });
     },
     {
       onSuccess: () => {
@@ -83,7 +84,7 @@ export class TiposUniversoComponent {
 
   protected editar(tipo: CatTipoUniversoAdmin): void {
     this.enEdicion.set(tipo);
-    this.form.setValue({ nombre: tipo.nombre, descripcion: tipo.descripcion ?? '', orden: tipo.orden, idsUniverso: tipo.idsUniverso });
+    this.form.setValue({ nombre: tipo.nombre, descripcion: tipo.descripcion ?? '', orden: tipo.orden, principal: tipo.principal, idsUniverso: tipo.idsUniverso });
   }
 
   protected cancelarEdicion(): void {

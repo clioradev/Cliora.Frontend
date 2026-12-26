@@ -28,6 +28,15 @@
     @if (error()) {
       <p class="desbloquear__error" role="alert">{{ error() }}</p>
     }
-    <button type="button" (click)="cerrar()">{{ activada() ? 'Continuar' : 'Cerrar' }}</button>
+    @if (errorContinuar()) {
+      <p class="desbloquear__error" role="alert">{{ errorContinuar() }}</p>
+    }
+    @if (activada()) {
+      <button type="button" class="btn--primary" [disabled]="continuando()" (click)="continuar()">
+        {{ continuando() ? 'Abriendo…' : 'Continuar' }}
+      </button>
+    } @else {
+      <button type="button" [disabled]="activando()" (click)="cerrar()">Cerrar</button>
+    }
   </div>
 </app-modal>

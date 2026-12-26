@@ -180,7 +180,7 @@
                   {{ empezandoSiguiente() ? 'Empezando…' : 'Empezar «' + s.titulo + '»' }}
                 </button>
               } @else if (s.bloqueada) {
-                <button class="btn--primary" (click)="desbloqueando.set(true)">Desbloquear Premium</button>
+                <button class="btn--primary" (click)="desbloqueando.set(s)">Desbloquear Premium</button>
               } @else {
                 <a class="btn--primary" [routerLink]="['/aventura', s.idAventura, 'portada']">Ver «{{ s.titulo }}»</a>
               }
@@ -221,4 +221,10 @@
   }
 }
 
-@if (desbloqueando()) { <app-desbloquear-modal (cerrado)="desbloqueando.set(false)" (desbloqueado)="recargar()" /> }
+@if (desbloqueando(); as aventura) {
+  <app-desbloquear-modal
+    [aventura]="aventura"
+    (cerrado)="desbloqueando.set(null)"
+    (desbloqueado)="recargarContinuacion()"
+  />
+}

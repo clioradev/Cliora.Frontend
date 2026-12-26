@@ -45,7 +45,8 @@ export class ListadoInfantilComponent {
     () => this.universos().find((u) => u.idUniverso === this.idUniversoAbierto()) ?? null,
   );
 
-  protected readonly desbloqueando = signal(false);
+  /** Aventura premium que se ha tocado sin tener acceso. */
+  protected readonly desbloqueando = signal<Aventura | null>(null);
   /** Aventura que espera a la anterior: se le da un aviso breve en vez de no hacer nada. */
   protected readonly avisoEspera = signal<number | null>(null);
 
@@ -78,7 +79,7 @@ export class ListadoInfantilComponent {
   protected tocar(aventura: Aventura): void {
     switch (this.estado(aventura)) {
       case 'candado':
-        this.desbloqueando.set(true);
+        this.desbloqueando.set(aventura);
         break;
       case 'espera':
         this.avisoEspera.set(aventura.idAventura);
@@ -126,12 +127,17 @@ export class ListadoInfantilComponent {
   }
 
   private tienePosterioresConAvance(aventura: Aventura): boolean {
-    const campana = this.universoAbierto()?.campanas.find((c) => c.aventuras.includes(aventura));
-    const posteriores = campana?.aventuras.slice(campana.aventuras.indexOf(aventura) + 1) ?? [];
+    const campana = this.universoAbierto()?.campanas.find((c) => c.aventuras.some((a) => a.idAventura === aventura.idAventura));
+    const indice = campana?.aventuras.findIndex((a) => a.idAventura === aventura.idAventura) ?? -1;
+    const posteriores = campana?.aventuras.slice(indice + 1) ?? [];
     return posteriores.some((a) => a.estadoPartida !== null);
   }
 
-  protected onDesbloqueado(): void {
+  protected onDesbloqueado(aventura: Aventura | undefined): void {
     this.cambiado.emit();
+    // No se ha podido abrir sin más: se responde como si se tocara ya con acceso (avisar o preguntar).
+    if (aventura) {
+      this.tocar(aventura);
+    }
   }
 }

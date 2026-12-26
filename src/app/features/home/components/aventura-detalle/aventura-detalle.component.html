@@ -99,7 +99,7 @@
   </div>
 
   @if (desbloqueando()) {
-    <app-desbloquear-modal (cerrado)="desbloqueando.set(false)" (desbloqueado)="cambiado.emit()" />
+    <app-desbloquear-modal [aventura]="a" (cerrado)="desbloqueando.set(false)" (desbloqueado)="cambiado.emit()" />
   }
 </div>
 

@@ -60,7 +60,7 @@ export class UniversoListComponent {
   // El catálogo infantil tiene su propio listado, solo con imágenes.
   protected readonly esHijo = computed(() => this.authService.currentUser()?.esHijo ?? false);
   protected readonly esInfantil = computed(() => this.authService.currentUser()?.esInfantil ?? false);
-  protected readonly desbloqueando = signal(false);
+  protected readonly desbloqueando = signal<Aventura | null>(null);
 
   private readonly universosResource = rxResource({
     params: () => ({ id: this.authService.currentUser()?.idUsuario, infantil: this.esInfantil() }),

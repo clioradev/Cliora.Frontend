@@ -65,8 +65,8 @@ const RETRASO_MICRO_MS = 400;
   styleUrl: './final.component.scss',
 })
 export class FinalComponent {
-  protected readonly desbloqueando = signal(false);
-  protected recargar(): void { window.location.reload(); }
+  /** La siguiente, si es premium y se ha pedido sin tener acceso. */
+  protected readonly desbloqueando = signal<Aventura | null>(null);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly partidaService = inject(PartidaService);
@@ -143,6 +143,10 @@ export class FinalComponent {
     return null;
   });
   protected readonly cargandoContinuacion = this.universosResource.isLoading;
+
+  protected recargarContinuacion(): void {
+    this.universosResource.reload();
+  }
 
   /** Sinopsis desplegadas con «Ver más» (por id de aventura). */
   protected readonly sinopsisAbiertas = signal<ReadonlySet<number>>(new Set());

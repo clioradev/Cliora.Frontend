@@ -223,7 +223,7 @@
                               </a>
                             </div>
                           } @else if (aventura.requiereSuscripcion) {
-                            <button type="button" class="libro-abierto__desbloquear" (click)="desbloqueando.set(true)">
+                            <button type="button" class="libro-abierto__desbloquear" (click)="desbloqueando.set(aventura)">
                               <img src="/media/tienda/candado-infantil.svg" alt="" />
                               Desbloquear
                             </button>
@@ -336,7 +336,7 @@
   <app-valoracion-modal [idAventura]="id" (cerrado)="onValoracionCerrada()" />
 }
 
-@if (desbloqueando()) {
-  <app-desbloquear-modal (cerrado)="desbloqueando.set(false)" (desbloqueado)="recargarUniversos()" />
+@if (desbloqueando(); as aventura) {
+  <app-desbloquear-modal [aventura]="aventura" (cerrado)="desbloqueando.set(null)" (desbloqueado)="recargarUniversos()" />
 }
 }

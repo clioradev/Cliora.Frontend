@@ -101,6 +101,6 @@
   </app-modal>
 }
 
-@if (desbloqueando()) {
-  <app-desbloquear-modal (cerrado)="desbloqueando.set(false)" (desbloqueado)="onDesbloqueado()" />
+@if (desbloqueando(); as aventura) {
+  <app-desbloquear-modal [aventura]="aventura" (cerrado)="desbloqueando.set(null)" (desbloqueado)="onDesbloqueado($event)" />
 }

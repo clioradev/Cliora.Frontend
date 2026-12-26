@@ -1,17 +1,12 @@
 @use 'breakpoints' as *;
 
-// La columna de lectura sigue la preferencia «Ancho de lectura» (Estrecho/Normal/Ancho), igual en
-// los nodos y en el final. Los infantiles con imagen al lado usan todo el ancho.
+// La lectura mantiene el ancho elegido con y sin imagen.
 :host {
   display: block;
   box-sizing: content-box;
-  max-width: var(--content-width-lector, var(--content-width-reading));
+  max-width: var(--content-width-lector, none);
   margin-inline: auto;
   padding: var(--space-8);
-}
-
-:host:has(.nodo__lectura--imagen-fija) {
-  max-width: none;
 }
 
 @media (max-width: $bp-tablet) {

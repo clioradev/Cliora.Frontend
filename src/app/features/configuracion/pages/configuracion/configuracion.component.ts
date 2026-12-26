@@ -45,7 +45,7 @@ export class ConfiguracionComponent {
   protected readonly tipografia = signal(1);
   protected readonly tamanoFuente = signal(2);
   protected readonly espaciadoLineas = signal(2);
-  protected readonly anchoLectura = signal(2);
+  protected readonly anchoLectura = signal(3);
   protected readonly intensidadFondo = signal(100);
   protected readonly altoContraste = signal(false);
   protected readonly reducirAnimaciones = signal(false);

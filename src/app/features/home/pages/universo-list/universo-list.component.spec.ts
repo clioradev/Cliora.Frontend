@@ -86,6 +86,11 @@ describe('Explorar universos', () => {
     expect(root().querySelector('[data-tutorial="categoria-8"] img')?.getAttribute('src')).toBe(
       '/3',
     );
+    expect(
+      ['favoritos', 'novedades', 'todos'].map((g) =>
+        root().querySelector(`[data-tutorial="${g}"] img`)?.getAttribute('src'),
+      ),
+    ).toEqual(['favoritos', 'novedades', 'todos'].map((g) => `/media/portada/${g}-infantil.jpg`));
     await pulsar('[data-tutorial="continuar"]');
     expect(continuar).toHaveBeenCalledOnce();
     await pulsar('[data-tutorial="todos"]');
@@ -131,7 +136,14 @@ describe('Explorar universos', () => {
       'B',
       'Todos los universos',
     ]);
-    expect(grupos.map((g) => g.imagen)).toEqual(['/2', '/5', '/2', '/5', '/5', '/5']);
+    expect(grupos.map((g) => g.imagen)).toEqual([
+      '/media/portada/favoritos-adulto.jpg',
+      '/5',
+      '/media/portada/novedades-adulto.jpg',
+      '/5',
+      '/5',
+      '/media/portada/todos-adulto.jpg',
+    ]);
     expect(grupos[2].universos.map((u) => u.idUniverso)).toEqual([2, 3, 4, 5]);
     expect(agrupar(lista, false, () => true)[0].clave).toBe('novedades');
     expect(agrupar([], true, () => false).map((g) => g.clave)).toEqual([

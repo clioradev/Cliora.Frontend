@@ -83,6 +83,7 @@ export class UniversoListComponent {
       this.autenticado(),
       u => this.esFavorito(u),
       this.continuar.destino()?.idAventura,
+      this.esInfantil(),
     ),
   );
   protected readonly grupo = computed(() => {

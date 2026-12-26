@@ -12,9 +12,12 @@ export function agrupar(
   autenticado: boolean,
   favorito: (u: Universo) => boolean,
   idAventura?: number,
+  infantil = false,
 ): Agrupacion[] {
   const grupos: Agrupacion[] = [];
   const publicados = catalogo.filter((u) => u.fechaPublicacion);
+  const fija = (clave: 'favoritos' | 'novedades' | 'todos') =>
+    `/media/portada/${clave}-${infantil ? 'infantil' : 'adulto'}.jpg`;
   const imagen = (lista: Universo[]) =>
     lista.reduce<Universo | undefined>((ultimo, u) => {
       const fecha = u.primeraPublicacion ?? '';
@@ -30,7 +33,7 @@ export function agrupar(
       grupos.push({
         clave: 'favoritos',
         nombre: 'Favoritos',
-        imagen: imagen(favoritos),
+        imagen: fija('favoritos'),
         universos: favoritos,
       });
     }
@@ -60,7 +63,7 @@ export function agrupar(
   grupos.push({
     clave: 'novedades',
     nombre: 'Novedades',
-    imagen: novedades[0]?.imagenUrl ?? null,
+    imagen: fija('novedades'),
     universos: novedades,
   });
   const categorias = new Map<number, { nombre: string; universos: Universo[] }>();
@@ -85,7 +88,7 @@ export function agrupar(
   grupos.push({
     clave: 'todos',
     nombre: 'Todos los universos',
-    imagen: imagen(publicados),
+    imagen: fija('todos'),
     universos: catalogo,
   });
   return grupos;

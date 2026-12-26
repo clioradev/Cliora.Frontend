@@ -46,6 +46,12 @@ export class TutorialService {
         this.indice.set(0);
       }
     });
+
+    effect(() => {
+      if (this.paso()?.hecho?.(this.url())) {
+        untracked(() => this.siguiente());
+      }
+    });
   }
 
   /** Repetirlo a mano (desde Preferencias): empieza en el listado de universos. */
@@ -53,15 +59,14 @@ export class TutorialService {
     void this.router.navigate(['/']).then(() => this.indice.set(0));
   }
 
-  /** `navegar` es false cuando ya se ha pulsado el elemento resaltado (él mismo navega). */
-  siguiente(navegar = true): void {
+  siguiente(): void {
     const indice = this.indice();
     if (indice === null) {
       return;
     }
 
-    const ruta = this.pasos[indice].ruta;
-    if (navegar && ruta && this.router.url !== ruta) {
+    const { ruta, hecho } = this.pasos[indice];
+    if (ruta && !hecho?.(this.url())) {
       void this.router.navigateByUrl(ruta);
     }
 

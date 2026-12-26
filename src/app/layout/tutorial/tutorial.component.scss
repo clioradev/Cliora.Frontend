@@ -38,6 +38,8 @@
   &__burbuja {
     position: fixed;
     pointer-events: auto;
+    max-height: calc(100dvh - 2rem);
+    overflow-y: auto;
     padding: var(--space-4);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-lg);

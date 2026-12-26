@@ -5,7 +5,7 @@
     @if (hueco(); as h) {
       <div
         class="tutorial__foco"
-        [class.tutorial__foco--pulsable]="paso.pulsar"
+        [class.tutorial__foco--pulsable]="paso.hecho"
         [style.top.px]="h.top"
         [style.left.px]="h.left"
         [style.width.px]="h.width"
@@ -16,6 +16,7 @@
     @if (!buscando()) {
       @let pos = posicion();
       <div
+        #burbuja
         class="tutorial__burbuja"
         [class.tutorial__burbuja--centrada]="pos.tipo === 'centrada'"
         [style.width.px]="pos.ancho"
@@ -37,11 +38,9 @@
           @if (!tutorial.esUltimo()) {
             <button type="button" class="tutorial__saltar" (click)="tutorial.terminar()">Saltar</button>
           }
-          @if (!paso.pulsar || !hueco()) {
-            <button type="button" class="btn--primary" (click)="tutorial.siguiente()">
-              {{ tutorial.esUltimo() ? 'Terminar' : 'Siguiente' }}
-            </button>
-          }
+          <button type="button" class="btn--primary" [disabled]="paso.hecho && hueco()" (click)="tutorial.siguiente()">
+            {{ tutorial.esUltimo() ? 'Terminar' : 'Siguiente' }}
+          </button>
         </div>
       </div>
     }

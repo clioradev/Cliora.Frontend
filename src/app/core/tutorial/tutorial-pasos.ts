@@ -6,8 +6,11 @@ export interface PasoTutorial {
   objetivos?: string[];
   titulo?: string;
   texto: string;
-  /** Para seguir hay que pulsar el elemento resaltado: no hay botón «Siguiente». */
-  pulsar?: boolean;
+  /**
+   * Para seguir hay que pulsar el elemento resaltado («Siguiente» queda deshabilitado). Dice si, por la
+   * ruta a la que se ha llegado, ya se ha hecho: da igual si fue con ratón, dedo, teclado o lector de pantalla.
+   */
+  hecho?: (url: string) => boolean;
   /**
    * Qué parte del elemento se deja a la vista si no cabe entero (en el móvil, la estantería o los
    * bloques de Preferencias son más altos que la pantalla). Por defecto, el centro.
@@ -29,8 +32,8 @@ export const PASOS_TUTORIAL: PasoTutorial[] = [
   {
     objetivos: [tutorial('todos')],
     titulo: 'Explora el catálogo',
-    texto: 'Elige una categoría o abre Todos los universos para ver el catálogo y buscar por título.',
-    pulsar: true,
+    texto: 'Abre Todos los universos para ver el catálogo y buscar por título.',
+    hecho: (url) => new URLSearchParams(url.split('?')[1]).has('grupo'),
     ruta: '/?grupo=todos',
   },
   {

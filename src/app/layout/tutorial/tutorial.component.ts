@@ -1,4 +1,5 @@
-import { Component, computed, DestroyRef, effect, inject, signal, untracked } from '@angular/core';
+import { Component, computed, DestroyRef, effect, ElementRef, inject, signal, untracked, viewChild } from '@angular/core';
+import { PasoTutorial } from '../../core/tutorial/tutorial-pasos';
 import { TutorialService } from '../../core/tutorial/tutorial.service';
 
 interface Hueco {
@@ -14,14 +15,28 @@ type PosicionBurbuja =
   | { tipo: 'encima'; bottom: number; left: number; ancho: number };
 
 // Cuánto se espera a que aparezca el elemento (la página puede estar cargando) antes de enseñar la
-// burbuja centrada.
-const ESPERA_MAXIMA_MS = 5000;
+// burbuja centrada, para no dejar la pantalla a oscuras. Si aparece después, se resalta igual.
+const ESPERA_MAXIMA_MS = 3000;
+// Cuánto puede estar el elemento fuera de la pantalla (scroll, imágenes que lo empujan, giro del móvil).
+const FUERA_MAXIMO_MS = 700;
 const MARGEN_FOCO = 6;
 const MARGEN_PANTALLA = 16;
 const SEPARACION = 12;
 const ANCHO_BURBUJA = 360;
-// Hueco que necesita la burbuja encima o debajo del elemento; si no cabe, va abajo del todo.
+// Alto de la burbuja hasta que se puede medir.
 const ALTO_BURBUJA = 190;
+
+function visible(elemento: HTMLElement): boolean {
+  return elemento.isConnected && elemento.getClientRects().length > 0;
+}
+
+function buscar(paso: PasoTutorial): HTMLElement | null {
+  return (
+    paso.objetivos
+      ?.map((selector) => document.querySelector<HTMLElement>(selector))
+      .find((e) => e !== null && visible(e)) ?? null
+  );
+}
 
 /**
  * Capa del tutorial: oscurece la pantalla menos el elemento del paso y pone encima o debajo una
@@ -40,6 +55,8 @@ export class TutorialComponent {
   protected readonly hueco = signal<Hueco | null>(null);
   protected readonly buscando = signal(false);
   private readonly viewport = signal({ ancho: window.innerWidth, alto: window.innerHeight });
+  private readonly burbuja = viewChild<ElementRef<HTMLElement>>('burbuja');
+  private readonly altoBurbuja = signal(ALTO_BURBUJA);
   private elemento: HTMLElement | null = null;
 
   protected readonly posicion = computed<PosicionBurbuja>(() => {
@@ -53,11 +70,13 @@ export class TutorialComponent {
     const centro = hueco.left + hueco.width / 2;
     const left = Math.min(Math.max(centro - ancho / 2, MARGEN_PANTALLA), anchoPantalla - ancho - MARGEN_PANTALLA);
     const abajo = hueco.top + hueco.height;
+    // Si no cabe ni encima ni debajo del elemento, va abajo del todo.
+    const necesario = this.altoBurbuja() + SEPARACION;
 
-    if (altoPantalla - abajo >= ALTO_BURBUJA) {
+    if (altoPantalla - abajo >= necesario) {
       return { tipo: 'debajo', top: abajo + SEPARACION, left, ancho };
     }
-    if (hueco.top >= ALTO_BURBUJA) {
+    if (hueco.top >= necesario) {
       return { tipo: 'encima', bottom: altoPantalla - hueco.top + SEPARACION, left, ancho };
     }
     // No cabe ni encima ni debajo (elemento más alto que la pantalla): sobre él, en el extremo
@@ -69,60 +88,48 @@ export class TutorialComponent {
   });
 
   constructor() {
-    // En cada paso se busca su elemento (puede tardar en aparecer) y después se sigue su posición
-    // en cada fotograma: el scroll, las animaciones o el teclado del móvil la mueven.
+    // En cada fotograma se comprueba que el elemento del paso sigue ahí y dónde está: puede tardar en
+    // aparecer, la página puede volver a crearlo y el scroll o las animaciones lo mueven.
     // Solo depende del paso: lo demás va en untracked (si leyera el hueco, cada fotograma lo
     // volvería a lanzar).
     effect((onCleanup) => {
       const paso = this.tutorial.paso();
-      let cancelado = false;
       let fotograma = 0;
-      let reintento: ReturnType<typeof setTimeout> | undefined;
-      onCleanup(() => {
-        cancelado = true;
-        clearTimeout(reintento);
-        cancelAnimationFrame(fotograma);
-      });
+      onCleanup(() => cancelAnimationFrame(fotograma));
 
       untracked(() => {
         this.elemento = null;
         this.hueco.set(null);
-        if (!paso) {
+        this.buscando.set(!!paso?.objetivos?.length);
+        if (!paso?.objetivos?.length) {
           return;
         }
 
-        const inicio = Date.now();
-        this.buscando.set(!!paso.objetivos?.length);
-
+        let ultimaVezEncontrado = Date.now();
+        let ultimaVezEnPantalla = Date.now();
         const seguir = () => {
-          if (cancelado || !this.elemento) {
-            return;
+          const ahora = Date.now();
+          const elemento = this.elemento && visible(this.elemento) ? this.elemento : buscar(paso);
+          if (elemento) {
+            const rect = elemento.getBoundingClientRect();
+            if (rect.bottom > 0 && rect.top < window.innerHeight) {
+              ultimaVezEnPantalla = ahora;
+            }
+            if (elemento !== this.elemento || ahora - ultimaVezEnPantalla > FUERA_MAXIMO_MS) {
+              elemento.scrollIntoView({ block: paso.alinear ?? 'center', behavior: 'smooth' });
+              ultimaVezEnPantalla = ahora;
+            }
+            ultimaVezEncontrado = ahora;
+            this.actualizarHueco(rect);
+          } else {
+            this.hueco.set(null);
           }
-          this.actualizarHueco(this.elemento.getBoundingClientRect());
+          this.elemento = elemento;
+          this.buscando.set(!elemento && ahora - ultimaVezEncontrado < ESPERA_MAXIMA_MS);
+          this.altoBurbuja.set(this.burbuja()?.nativeElement.offsetHeight || ALTO_BURBUJA);
           fotograma = requestAnimationFrame(seguir);
         };
-
-        const buscar = () => {
-          if (cancelado) {
-            return;
-          }
-          const elemento = (paso.objetivos ?? [])
-            .map((selector) => document.querySelector<HTMLElement>(selector))
-            .find((e) => e !== null && e.getClientRects().length > 0);
-
-          if (elemento) {
-            this.elemento = elemento;
-            elemento.scrollIntoView({ block: paso.alinear ?? 'center', behavior: 'smooth' });
-            this.buscando.set(false);
-            seguir();
-          } else if (paso.objetivos?.length && Date.now() - inicio < ESPERA_MAXIMA_MS) {
-            reintento = setTimeout(buscar, 100);
-          } else {
-            this.buscando.set(false);
-          }
-        };
-
-        buscar();
+        seguir();
       });
     });
 
@@ -137,7 +144,7 @@ export class TutorialComponent {
   protected onClickFondo(evento: MouseEvent): void {
     evento.stopPropagation();
     const hueco = this.hueco();
-    if (!this.tutorial.paso()?.pulsar || !hueco || !this.elemento) {
+    if (!this.tutorial.paso()?.hecho || !hueco || !this.elemento) {
       return;
     }
 
@@ -148,7 +155,6 @@ export class TutorialComponent {
       evento.clientY <= hueco.top + hueco.height;
     if (dentro) {
       this.elemento.click();
-      this.tutorial.siguiente(false);
     }
   }
 

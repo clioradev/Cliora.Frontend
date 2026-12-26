@@ -4,6 +4,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { IconoComponent } from '../../../../shared/components/icono/icono.component';
 import { AlertaService } from '../../../alertas/data-access/alerta.service';
 import { RevisarAlertasComponent } from '../../components/revisar-alertas/revisar-alertas.component';
+import { valorDe } from '../../../../core/utils/valor-de';
 
 /**
  * Las alertas de una aventura abiertas desde «Incidencias»: el mismo componente que la pestaña
@@ -25,7 +26,8 @@ export class IncidenciasAventuraComponent {
   private readonly aventurasResource = rxResource({
     stream: () => this.alertaService.getAventurasConAlertas(),
   });
+  private readonly aventuras = valorDe(this.aventurasResource, []);
   protected readonly aventura = computed(
-    () => this.aventurasResource.value()?.find((a) => a.idAventura === this.idAventura) ?? null,
+    () => this.aventuras().find((a) => a.idAventura === this.idAventura) ?? null,
   );
 }

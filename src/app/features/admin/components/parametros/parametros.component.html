@@ -9,6 +9,8 @@
 
 @if (cargando() && parametros().length === 0) {
   <p>Cargando…</p>
+} @else if (parametrosResource.error()) {
+  <app-error-carga [recurso]="parametrosResource" />
 } @else {
   <ul class="parametros">
     @for (parametro of parametros(); track parametro.codigo) {

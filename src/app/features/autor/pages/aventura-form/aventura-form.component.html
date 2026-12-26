@@ -63,6 +63,8 @@
 
   @if (cargando()) {
     <p>Cargando…</p>
+  } @else if (aventuraResource.error()) {
+    <app-error-carga [recurso]="aventuraResource" noDisponible="Esta aventura no está disponible." />
   } @else if (tabActiva() === 'datos') {
     <form [formGroup]="form" (ngSubmit)="guardar()">
       <div class="aventura-form__fila-principal">

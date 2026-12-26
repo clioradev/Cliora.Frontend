@@ -17,6 +17,8 @@ import { ResultadoTiradaComponent } from '../../components/resultado-tirada/resu
 import { PartidaService } from '../../data-access/partida.service';
 import { PuntoLecturaService } from '../../data-access/punto-lectura.service';
 import { NivelDificultad, Opcion, TiradaResultado } from '../../models/partida.model';
+import { valorDe } from '../../../../core/utils/valor-de';
+import { ErrorCargaComponent } from '../../../../shared/components/error-carga/error-carga.component';
 
 // Pausa entre el final de la voz y la apertura del micro (en Android el micro sigue ocupado un momento).
 const RETRASO_MICRO_MS = 400;
@@ -29,7 +31,7 @@ const DIFICULTAD_HABLADA: Record<NivelDificultad, string> = {
 
 @Component({
   selector: 'app-partida',
-  imports: [RouterLink, ResultadoTiradaComponent, AjustesLecturaModalComponent, FichaPersonajeModalComponent, InformarErrorModalComponent, IconoComponent],
+  imports: [ErrorCargaComponent, RouterLink, ResultadoTiradaComponent, AjustesLecturaModalComponent, FichaPersonajeModalComponent, InformarErrorModalComponent, IconoComponent],
   templateUrl: './partida.component.html',
   styleUrl: './partida.component.scss',
 })
@@ -64,11 +66,11 @@ export class PartidaComponent {
 
   protected readonly preview = computed(() => this.queryParamMap().get('preview') === 'true');
 
-  private readonly nodoResource = rxResource({
+  protected readonly nodoResource = rxResource({
     params: () => Number(this.paramMap().get('idNodo')),
     stream: ({ params }) => this.partidaService.getNodo(params),
   });
-  protected readonly nodo = this.nodoResource.value;
+  protected readonly nodo = valorDe(this.nodoResource);
   protected readonly loading = this.nodoResource.isLoading;
   protected readonly error = computed(() => this.nodoResource.error() !== undefined);
 

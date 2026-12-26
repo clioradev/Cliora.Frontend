@@ -15,10 +15,12 @@ import { CaracteristicasComponent } from '../../components/caracteristicas/carac
 import { RevisarAlertasComponent } from '../../components/revisar-alertas/revisar-alertas.component';
 import { AutorService } from '../../data-access/autor.service';
 import { AventuraAutor, EnumEstadoPublicacion, InformeImportacion } from '../../models/autor.model';
+import { valorDe } from '../../../../core/utils/valor-de';
+import { ErrorCargaComponent } from '../../../../shared/components/error-carga/error-carga.component';
 
 @Component({
   selector: 'app-aventura-form',
-  imports: [AreaTextoComponent, ReactiveFormsModule, RouterLink, IconoComponent, ModalComponent, ActosEscenasComponent, CaracteristicasComponent, RevisarAlertasComponent, DatePipe],
+  imports: [ErrorCargaComponent, AreaTextoComponent, ReactiveFormsModule, RouterLink, IconoComponent, ModalComponent, ActosEscenasComponent, CaracteristicasComponent, RevisarAlertasComponent, DatePipe],
   templateUrl: './aventura-form.component.html',
   styleUrl: './aventura-form.component.scss',
 })
@@ -55,12 +57,12 @@ export class AventuraFormComponent {
 
   protected readonly caratulaUrl = signal<string | null>(null);
 
-  private readonly aventuraResource = rxResource({
+  protected readonly aventuraResource = rxResource({
     params: () => this.idAventura(),
     stream: ({ params }) => (params ? this.autorService.getAventura(params) : of(null)),
   });
   protected readonly cargando = this.aventuraResource.isLoading;
-  protected readonly aventura = this.aventuraResource.value;
+  protected readonly aventura = valorDe(this.aventuraResource);
 
   protected recargarContenido(): void {
     this.aventuraResource.reload();
@@ -68,7 +70,7 @@ export class AventuraFormComponent {
 
   constructor() {
     effect(() => {
-      const aventura = this.aventuraResource.value();
+      const aventura = this.aventura();
       if (aventura) {
         this.precargarFormulario(aventura);
       } else if (!this.idAventura()) {

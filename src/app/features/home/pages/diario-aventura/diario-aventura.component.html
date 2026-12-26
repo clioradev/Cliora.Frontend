@@ -1,7 +1,7 @@
 @if (loadingAventura()) {
   <p class="status">Cargando aventura…</p>
 } @else if (errorAventura()) {
-  <p class="status status--error">No se ha podido cargar la aventura.</p>
+  <app-error-carga [recurso]="preview ? aventuraAutorResource : universosResource" volverA="/" />
 } @else if (notFound()) {
   <p class="status status--error">No se ha encontrado la aventura.</p>
   <a routerLink="/">← Volver</a>
@@ -31,7 +31,7 @@
   @if (loadingDiario()) {
     <p class="status">Cargando tu aventura…</p>
   } @else if (errorDiario()) {
-    <p class="status status--error">No se ha podido recuperar el texto de tu aventura.</p>
+    <app-error-carga [recurso]="diarioResource" noDisponible="No se ha podido recuperar el texto de tu aventura." />
   } @else {
     <article class="diario__texto">
       @for (bloque of bloques(); track $index) {

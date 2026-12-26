@@ -16,6 +16,8 @@
 
 @if (cargando()) {
   <p>Cargando…</p>
+} @else if (aventurasResource.error()) {
+  <app-error-carga [recurso]="aventurasResource" />
 } @else if (aventuras().length === 0) {
   <p>No hay aventuras{{ filtro().trim() ? ' que coincidan con el filtro' : '' }}.</p>
 } @else {

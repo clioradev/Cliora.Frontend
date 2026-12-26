@@ -6,12 +6,14 @@ import { asyncAction } from '../../../../core/utils/async-action';
 import { ModalComponent } from '../../../../shared/components/modal/modal.component';
 import { AdminService } from '../../data-access/admin.service';
 import { Rol } from '../../models/admin.model';
+import { valorDe } from '../../../../core/utils/valor-de';
+import { ErrorCargaComponent } from '../../../../shared/components/error-carga/error-carga.component';
 
 const ROL_ADMINISTRADOR = 'Administrador';
 
 @Component({
   selector: 'app-editar-roles-modal',
-  imports: [ModalComponent],
+  imports: [ErrorCargaComponent, ModalComponent],
   templateUrl: './editar-roles-modal.component.html',
   styleUrl: './editar-roles-modal.component.scss',
 })
@@ -30,11 +32,11 @@ export class EditarRolesModalComponent {
     effect(() => this._usuarioActual.set(this.usuario()));
   }
 
-  private readonly rolesResource = rxResource({
+  protected readonly rolesResource = rxResource({
     stream: () => this.adminService.obtenerRoles(),
     defaultValue: [] as Rol[],
   });
-  protected readonly roles = this.rolesResource.value;
+  protected readonly roles = valorDe(this.rolesResource, []);
 
   protected tieneRol(rol: Rol): boolean {
     return this.usuarioActual().roles.includes(rol.nombre);

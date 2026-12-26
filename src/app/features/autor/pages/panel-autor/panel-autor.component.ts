@@ -11,6 +11,8 @@ import { AlertaService } from '../../../alertas/data-access/alerta.service';
 import { AventuraConAlertas } from '../../../alertas/models/alerta.model';
 import { AutorService } from '../../data-access/autor.service';
 import { AventuraAutor, CampanaAutor, InformeImportacion, UniversoAutor } from '../../models/autor.model';
+import { normalizar } from '../../../../core/utils/normalizar';
+import { valorDe } from '../../../../core/utils/valor-de';
 
 type TramoFiltro = 'todos' | 'adulto' | 'infantil';
 
@@ -22,11 +24,6 @@ interface FiltroPanel {
 const FILTRO_VACIO: FiltroPanel = { texto: '', tramo: 'todos' };
 // En sessionStorage: se conserva al entrar en una aventura y volver, y se olvida al cerrar la pestaña.
 const CLAVE_FILTRO = 'panelAutor.catalogo';
-
-/** Minúsculas y sin tildes, para que «azogue» encuentre «Azogue» y «lagrimas», «lágrimas». */
-function normalizar(texto: string): string {
-  return texto.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim();
-}
 
 
 function leerFiltro(): FiltroPanel {
@@ -80,8 +77,9 @@ export class PanelAutorComponent {
     stream: () => this.alertaService.getAventurasConAlertas(),
     defaultValue: [] as AventuraConAlertas[],
   });
+  private readonly incidencias = valorDe(this.incidenciasResource, []);
   protected readonly alertasPorAventura = computed(
-    () => new Map(this.incidenciasResource.value().map((a) => [a.idAventura, a.numeroAlertas])),
+    () => new Map(this.incidencias().map((a) => [a.idAventura, a.numeroAlertas])),
   );
 
 

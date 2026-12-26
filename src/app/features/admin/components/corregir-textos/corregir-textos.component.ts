@@ -8,6 +8,7 @@ import { IconoComponent } from '../../../../shared/components/icono/icono.compon
 import { ModalComponent } from '../../../../shared/components/modal/modal.component';
 import { AdminService } from '../../data-access/admin.service';
 import { CambioTexto, CampoTexto, ElementoTexto, NodoTextos } from '../../models/admin.model';
+import { valorDe } from '../../../../core/utils/valor-de';
 
 type Pestana = 'datos' | 'contenido' | 'finales' | 'variables';
 
@@ -27,7 +28,7 @@ export class CorregirTextosComponent {
   private readonly textosResource = rxResource({
     stream: () => this.adminService.obtenerTextosAventura(this.idAventura),
   });
-  protected readonly textos = this.textosResource.value;
+  protected readonly textos = valorDe(this.textosResource);
   protected readonly cargando = this.textosResource.isLoading;
   protected readonly errorCarga = computed(() => this.textosResource.error() !== undefined);
 

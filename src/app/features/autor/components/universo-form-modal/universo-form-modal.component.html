@@ -60,6 +60,10 @@
         <p class="status status--error">{{ errorTipo() }}</p>
       }
 
+      @if (tiposCatalogoResource.error()) {
+        <app-error-carga [recurso]="tiposCatalogoResource" />
+      }
+
       @for (tipo of tiposCatalogo(); track tipo.id) {
         <label>
           <input

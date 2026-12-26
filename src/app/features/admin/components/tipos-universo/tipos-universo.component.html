@@ -62,6 +62,8 @@
 
 @if (cargando()) {
   <p>Cargando…</p>
+} @else if (tiposResource.error()) {
+  <app-error-carga [recurso]="tiposResource" />
 } @else if (tipos().length === 0) {
   <p>Todavía no hay ningún tipo de universo.</p>
 } @else {

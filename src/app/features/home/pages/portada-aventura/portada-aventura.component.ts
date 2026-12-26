@@ -4,6 +4,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { AventuraDetalleComponent } from '../../components/aventura-detalle/aventura-detalle.component';
 import { UniversoService } from '../../data-access/universo.service';
 import { Aventura, Campana, Universo } from '../../models/universo.model';
+import { ErrorCargaComponent } from '../../../../shared/components/error-carga/error-carga.component';
 
 interface ContextoAventura {
   universo: Universo;
@@ -13,7 +14,7 @@ interface ContextoAventura {
 
 @Component({
   selector: 'app-portada-aventura',
-  imports: [RouterLink, AventuraDetalleComponent],
+  imports: [ErrorCargaComponent, RouterLink, AventuraDetalleComponent],
   templateUrl: './portada-aventura.component.html',
   styleUrl: './portada-aventura.component.scss',
 })
@@ -23,7 +24,7 @@ export class PortadaAventuraComponent {
 
   private readonly idAventura = Number(this.route.snapshot.paramMap.get('idAventura'));
 
-  private readonly universosResource = rxResource({
+  protected readonly universosResource = rxResource({
     stream: () => this.universoService.getUniversos(),
   });
   protected readonly loading = this.universosResource.isLoading;

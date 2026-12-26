@@ -154,7 +154,9 @@
     }
   }
 
-  @if (periodos(); as lista) {
+  @if (periodosResource.error()) {
+    <app-error-carga [recurso]="periodosResource" />
+  } @else if (periodos(); as lista) {
     @if (lista.length > 0) {
       <section class="bloque">
         <h2>Meses cerrados</h2>
@@ -195,7 +197,9 @@
     Saldo = lo liquidado en meses cerrados menos lo pagado. Las obras marcadas como de Cliora no se pagan. Las
     transferencias se hacen a mano y aquí se registran; el IVA y el IRPF salen del contrato de cada autor.
   </p>
-  @if (autores(); as lista) {
+  @if (autoresResource.error()) {
+    <app-error-carga [recurso]="autoresResource" />
+  } @else if (autores(); as lista) {
     <div class="tabla">
       <table>
         <thead>
@@ -301,7 +305,9 @@
     </section>
   }
 
-  @if (pagos(); as lista) {
+  @if (pagosResource.error()) {
+    <app-error-carga [recurso]="pagosResource" />
+  } @else if (pagos(); as lista) {
     @if (lista.length > 0) {
       <section class="bloque">
         <h2>Pagos registrados</h2>
@@ -356,6 +362,8 @@
   }
   @if (cargandoLecturas() && !lecturas()) {
     <p>Cargando…</p>
+  } @else if (lecturasResource.error()) {
+    <app-error-carga [recurso]="lecturasResource" />
   } @else if (lecturas(); as lista) {
     @if (lista.length === 0) {
       <p class="nota">No hay lecturas en este mes.</p>
@@ -430,6 +438,8 @@
   }
   @if (cargandoDuraciones() && !duraciones()) {
     <p>Cargando…</p>
+  } @else if (duracionesResource.error()) {
+    <app-error-carga [recurso]="duracionesResource" />
   } @else if (duraciones(); as lista) {
     <div class="tabla">
       <table>

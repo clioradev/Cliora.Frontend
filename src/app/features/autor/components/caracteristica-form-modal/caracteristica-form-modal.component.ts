@@ -6,6 +6,8 @@ import { asyncAction } from '../../../../core/utils/async-action';
 import { ModalComponent } from '../../../../shared/components/modal/modal.component';
 import { AutorService } from '../../data-access/autor.service';
 import { CaracteristicaAnteriorAutor, CaracteristicaAutor } from '../../models/autor.model';
+import { valorDe } from '../../../../core/utils/valor-de';
+import { ErrorCargaComponent } from '../../../../shared/components/error-carga/error-carga.component';
 
 // Valor del desplegable "Valor inicial": un número fijo o el id de una característica de una
 // aventura anterior de la campaña, de la que se hereda el valor con el que el personaje la terminó.
@@ -19,7 +21,7 @@ interface GrupoAnteriores {
 
 @Component({
   selector: 'app-caracteristica-form-modal',
-  imports: [AreaTextoComponent, ModalComponent, ReactiveFormsModule],
+  imports: [ErrorCargaComponent, AreaTextoComponent, ModalComponent, ReactiveFormsModule],
   templateUrl: './caracteristica-form-modal.component.html',
   styleUrl: './caracteristica-form-modal.component.scss',
 })
@@ -34,20 +36,22 @@ export class CaracteristicaFormModalComponent {
 
   protected readonly origenNumero = ORIGEN_NUMERO;
 
-  private readonly tiposResource = rxResource({
+  protected readonly tiposResource = rxResource({
     stream: () => this.autorService.getTiposCaracteristica(),
   });
-  protected readonly tipos = this.tiposResource.value;
+  protected readonly tipos = valorDe(this.tiposResource);
 
   private readonly anterioresResource = rxResource({
     params: () => this.idAventura(),
     stream: ({ params }) => this.autorService.getCaracteristicasAnteriores(params),
   });
 
+  private readonly anteriores = valorDe(this.anterioresResource, []);
+
   // Agrupadas por aventura anterior, en el orden de la campaña (el back ya las devuelve así).
   protected readonly gruposAnteriores = computed<GrupoAnteriores[]>(() => {
     const grupos = new Map<number, GrupoAnteriores>();
-    for (const c of this.anterioresResource.value() ?? []) {
+    for (const c of this.anteriores()) {
       const grupo = grupos.get(c.idAventura) ?? {
         tituloAventura: c.tituloAventura,
         ordenAventura: c.ordenAventura,
@@ -95,7 +99,7 @@ export class CaracteristicaFormModalComponent {
           visible: caracteristica.visible,
         });
       } else {
-        const tipos = this.tiposResource.value();
+        const tipos = this.tipos();
         if (tipos && tipos.length > 0) {
           this.form.patchValue({ idCatTipoCaracteristica: tipos[0].idCatTipoCaracteristica });
         }
@@ -114,7 +118,7 @@ export class CaracteristicaFormModalComponent {
   }
 
   private buscarOpcion(caracteristica: CaracteristicaAutor): CaracteristicaAnteriorAutor | undefined {
-    return (this.anterioresResource.value() ?? []).find(
+    return this.anteriores().find(
       (c) =>
         c.idCaracteristica === caracteristica.idCaracteristicaAnterior ||
         (c.idAventura === caracteristica.idAventuraAnterior && c.codigo === caracteristica.codigoCaracteristicaAnterior),

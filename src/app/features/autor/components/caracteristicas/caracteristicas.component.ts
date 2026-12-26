@@ -9,6 +9,8 @@ import { CaracteristicaAutor, EventoAutor, FinalAutor, VariableSinUsoAutor, Vari
 import { CaracteristicaFormModalComponent } from '../caracteristica-form-modal/caracteristica-form-modal.component';
 import { EventoFormModalComponent } from '../evento-form-modal/evento-form-modal.component';
 import { FinalFormModalComponent } from '../final-form-modal/final-form-modal.component';
+import { valorDe } from '../../../../core/utils/valor-de';
+import { ErrorCargaComponent } from '../../../../shared/components/error-carga/error-carga.component';
 
 interface EliminarModalState {
   titulo: string;
@@ -19,6 +21,7 @@ interface EliminarModalState {
 @Component({
   selector: 'app-caracteristicas',
   imports: [
+    ErrorCargaComponent,
     IconoComponent,
     CaracteristicaFormModalComponent,
     FinalFormModalComponent,
@@ -34,23 +37,23 @@ export class CaracteristicasComponent {
   readonly idAventura = input.required<number>();
   readonly esLibro = input(false);
 
-  private readonly caracteristicasResource = rxResource({
+  protected readonly caracteristicasResource = rxResource({
     params: () => this.idAventura(),
     stream: ({ params }) => this.autorService.getCaracteristicas(params),
   });
-  protected readonly caracteristicas = this.caracteristicasResource.value;
+  protected readonly caracteristicas = valorDe(this.caracteristicasResource);
 
-  private readonly finalesResource = rxResource({
+  protected readonly finalesResource = rxResource({
     params: () => this.idAventura(),
     stream: ({ params }) => this.autorService.getFinales(params),
   });
-  protected readonly finales = this.finalesResource.value;
+  protected readonly finales = valorDe(this.finalesResource);
 
-  private readonly eventosResource = rxResource({
+  protected readonly eventosResource = rxResource({
     params: () => this.idAventura(),
     stream: ({ params }) => this.autorService.getEventos(params),
   });
-  protected readonly eventos = this.eventosResource.value;
+  protected readonly eventos = valorDe(this.eventosResource);
 
   protected readonly caracteristicaModal = signal<CaracteristicaAutor | 'nuevo' | null>(null);
   protected readonly finalModal = signal<FinalAutor | 'nuevo' | null>(null);

@@ -28,12 +28,14 @@ import {
   OpcionArbol,
   ResultadoAutor,
 } from '../../models/autor.model';
+import { valorDe } from '../../../../core/utils/valor-de';
+import { ErrorCargaComponent } from '../../../../shared/components/error-carga/error-carga.component';
 
 type Rama = 'resultado' | 'resultadoFracaso';
 
 @Component({
   selector: 'app-nodo-form',
-  imports: [AreaTextoComponent, 
+  imports: [ErrorCargaComponent, AreaTextoComponent, 
     ReactiveFormsModule,
     NgTemplateOutlet,
     IconoComponent,
@@ -71,12 +73,12 @@ export class NodoFormComponent {
     { valor: EnumOperacionEfecto.Establecer, etiqueta: 'Establecer' },
   ];
 
-  private readonly nodoResource = rxResource({
+  protected readonly nodoResource = rxResource({
     params: () => this.idNodo,
     stream: ({ params }) => this.autorService.getNodo(params),
   });
   protected readonly cargando = this.nodoResource.isLoading;
-  protected readonly nodo = this.nodoResource.value;
+  protected readonly nodo = valorDe(this.nodoResource);
   protected readonly esLibro = computed(() => this.nodo()?.esLibro ?? false);
   protected readonly idEscenaActual = computed(() => this.nodo()?.idEscena ?? 0);
   protected readonly escenasDisponibles = computed(() => this.nodo()?.escenasDisponibles ?? []);
@@ -85,13 +87,13 @@ export class NodoFormComponent {
     params: () => this.idAventura,
     stream: ({ params }) => this.autorService.getCaracteristicas(params),
   });
-  protected readonly caracteristicas = this.caracteristicasResource.value;
+  protected readonly caracteristicas = valorDe(this.caracteristicasResource);
 
   private readonly eventosResource = rxResource({
     params: () => this.idAventura,
     stream: ({ params }) => this.autorService.getEventos(params),
   });
-  protected readonly eventos = this.eventosResource.value;
+  protected readonly eventos = valorDe(this.eventosResource);
 
   // Las condiciones pueden mirar también eventos de aventuras anteriores de la campaña (nunca
   // posteriores); los efectos solo los de esta aventura (`eventos`).
@@ -99,10 +101,11 @@ export class NodoFormComponent {
     params: () => this.idAventura,
     stream: ({ params }) => this.autorService.getEventosCondicion(params),
   });
+  private readonly eventosCondicion = valorDe(this.eventosCondicionResource, []);
   protected readonly gruposEventosCondicion = computed(() => {
     const grupos: { etiqueta: string; eventos: EventoCondicionAutor[] }[] = [];
     let idAventuraGrupo: number | null = null;
-    for (const evento of this.eventosCondicionResource.value() ?? []) {
+    for (const evento of this.eventosCondicion()) {
       if (evento.idAventura !== idAventuraGrupo) {
         idAventuraGrupo = evento.idAventura;
         grupos.push({
@@ -181,15 +184,15 @@ export class NodoFormComponent {
   }
 
   private primeraCaracteristica(): number | null {
-    return this.caracteristicasResource.value()?.[0]?.idCaracteristica ?? null;
+    return this.caracteristicas()?.[0]?.idCaracteristica ?? null;
   }
 
   private primerEvento(): number | null {
-    return this.eventosResource.value()?.[0]?.idEvento ?? null;
+    return this.eventos()?.[0]?.idEvento ?? null;
   }
 
   private primerEventoCondicion(): number | null {
-    const lista = this.eventosCondicionResource.value() ?? [];
+    const lista = this.eventosCondicion();
     return (lista.find((e) => e.idAventura === this.idAventura) ?? lista[0])?.idEvento ?? null;
   }
 
@@ -272,7 +275,7 @@ export class NodoFormComponent {
 
   constructor() {
     effect(() => {
-      const nodo = this.nodoResource.value();
+      const nodo = this.nodo();
       if (nodo) {
         this.precargarFormulario(nodo);
       }

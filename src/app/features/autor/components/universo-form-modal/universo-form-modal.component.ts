@@ -11,10 +11,12 @@ import {
   UniversoAutor,
 } from '../../models/autor.model';
 import { TIPO_TIRADA_ACIERTOS_4D6, TIPO_TIRADA_OPCIONES } from '../../../home/models/universo.model';
+import { valorDe } from '../../../../core/utils/valor-de';
+import { ErrorCargaComponent } from '../../../../shared/components/error-carga/error-carga.component';
 
 @Component({
   selector: 'app-universo-form-modal',
-  imports: [AreaTextoComponent, ModalComponent, ReactiveFormsModule, ImagenListadoComponent],
+  imports: [ErrorCargaComponent, AreaTextoComponent, ModalComponent, ReactiveFormsModule, ImagenListadoComponent],
   templateUrl: './universo-form-modal.component.html',
   styleUrl: './universo-form-modal.component.scss',
 })
@@ -46,11 +48,11 @@ export class UniversoFormModalComponent {
   private readonly _universoActual = signal<UniversoAutor | null>(null);
   protected readonly universoActual = computed(() => this._universoActual() ?? this.universo());
 
-  private readonly tiposCatalogoResource = rxResource({
+  protected readonly tiposCatalogoResource = rxResource({
     stream: () => this.autorService.getCatalogoTiposUniverso(),
     defaultValue: [] as CatTipoUniversoAutor[],
   });
-  protected readonly tiposCatalogo = this.tiposCatalogoResource.value;
+  protected readonly tiposCatalogo = valorDe(this.tiposCatalogoResource, []);
 
 
   constructor() {

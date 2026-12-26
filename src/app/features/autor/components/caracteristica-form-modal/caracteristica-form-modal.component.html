@@ -12,6 +12,10 @@
       <app-area-texto formControlName="descripcion" [rows]="3" tituloEditor="Descripción de la característica" />
     </label>
 
+    @if (tiposResource.error()) {
+      <app-error-carga [recurso]="tiposResource" />
+    }
+
     <label>
       Tipo
       <select formControlName="idCatTipoCaracteristica">

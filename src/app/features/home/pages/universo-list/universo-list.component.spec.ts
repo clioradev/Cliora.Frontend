@@ -221,6 +221,7 @@ describe('Explorar universos', () => {
     );
     const u = universo(1);
     const base = u.campanas[0].aventuras[0];
+    u.campanas[0].titulo = 'Cámara cero';
     u.campanas[0].aventuras = ['Uno', 'Dos par', 'Tres', 'Cuatro par', 'Cinco'].map((titulo, i) => ({
       ...base,
       idAventura: 10 + i,
@@ -256,6 +257,13 @@ describe('Explorar universos', () => {
     root().querySelector<HTMLElement>('.libro-lomo')!.click();
     harness.detectChanges();
     expect([abierta(), lomos()]).toEqual(['4 de 5', ['2']]);
+    // Tildes, mayúsculas y espacios de alrededor no cuentan, ni al escribir ni en los títulos.
+    for (const texto of ['CUATRO PAR', '  cuátro par ', 'Cuatro Pár']) {
+      buscar(texto);
+      expect([abierta(), lomos(), root().querySelectorAll('.universo-card').length]).toEqual(['4 de 5', [], 1]);
+    }
+    buscar('camara cero');
+    expect([abierta(), root().textContent.includes('Cámara cero')]).toEqual(['4 de 5', true]);
     // Al quitar el filtro sigue abierta la misma aventura.
     buscar('');
     expect([abierta(), lomos()]).toEqual(['4 de 5', ['1', '2', '3', '5']]);

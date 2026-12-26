@@ -9,6 +9,8 @@
   <p>Buscando…</p>
 } @else if (busquedaDemasiadoCorta()) {
   <p>Escribe al menos 2 caracteres para buscar.</p>
+} @else if (usuariosResource.error()) {
+  <app-error-carga [recurso]="usuariosResource" />
 } @else if (query().trim().length >= 2 && usuarios().length === 0) {
   <p>No se han encontrado usuarios con ese email.</p>
 } @else if (usuarios().length > 0) {

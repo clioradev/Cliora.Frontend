@@ -3,7 +3,7 @@
 @if (loading()) {
   <p>Cargando preferencias...</p>
 } @else if (error()) {
-  <p>No se han podido cargar las preferencias.</p>
+  <app-error-carga [recurso]="preferenciasResource" />
 } @else {
   <div class="grupos">
     <section class="grupo grupo--apariencia" data-tutorial="pref-apariencia">

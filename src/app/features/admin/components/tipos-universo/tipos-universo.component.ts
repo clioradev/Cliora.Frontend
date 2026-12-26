@@ -8,6 +8,8 @@ import { ConfirmarEliminarModalComponent } from '../../../../shared/components/c
 import { IconoComponent } from '../../../../shared/components/icono/icono.component';
 import { AdminService } from '../../data-access/admin.service';
 import { CatTipoUniversoAdmin } from '../../models/admin.model';
+import { valorDe } from '../../../../core/utils/valor-de';
+import { ErrorCargaComponent } from '../../../../shared/components/error-carga/error-carga.component';
 
 interface EliminarModalState {
   titulo: string;
@@ -17,7 +19,7 @@ interface EliminarModalState {
 
 @Component({
   selector: 'app-tipos-universo',
-  imports: [AreaTextoComponent, ReactiveFormsModule, IconoComponent, ConfirmarEliminarModalComponent],
+  imports: [ErrorCargaComponent, AreaTextoComponent, ReactiveFormsModule, IconoComponent, ConfirmarEliminarModalComponent],
   templateUrl: './tipos-universo.component.html',
   styleUrl: './tipos-universo.component.scss',
 })
@@ -25,13 +27,14 @@ export class TiposUniversoComponent {
   private readonly fb = inject(FormBuilder);
   private readonly adminService = inject(AdminService);
 
-  private readonly tiposResource = rxResource({
+  protected readonly tiposResource = rxResource({
     stream: () => this.adminService.obtenerTiposUniverso(),
     defaultValue: [] as CatTipoUniversoAdmin[],
   });
   // El mismo orden que en la portada (ver agrupar).
+  private readonly sinOrdenar = valorDe(this.tiposResource, []);
   protected readonly tipos = computed(() =>
-    [...this.tiposResource.value()].sort((a, b) => a.nombre.localeCompare(b.nombre, 'es', { numeric: true })),
+    [...this.sinOrdenar()].sort((a, b) => a.nombre.localeCompare(b.nombre, 'es', { numeric: true })),
   );
   protected readonly cargando = this.tiposResource.isLoading;
 

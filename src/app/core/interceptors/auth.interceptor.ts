@@ -26,17 +26,18 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
       }
 
       return authService.refresh().pipe(
-        switchMap((response) => {
-          const retriedReq = req.clone({
-            setHeaders: { Authorization: `Bearer ${response.accessToken}` },
-          });
-          return next(retriedReq);
-        }),
+        // Antes de repetir la petición: si la repetida falla (un 404), la sesión sigue siendo buena.
         catchError((refreshError: unknown) => {
           authService.clearSession();
           const volver = destinoSeguro(router.url);
           void router.navigate(['/bienvenida/login'], { queryParams: volver && volver !== '/' ? { volver } : {} });
           return throwError(() => refreshError);
+        }),
+        switchMap((response) => {
+          const retriedReq = req.clone({
+            setHeaders: { Authorization: `Bearer ${response.accessToken}` },
+          });
+          return next(retriedReq);
         }),
       );
     }),

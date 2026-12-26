@@ -6,10 +6,12 @@ import { Router } from '@angular/router';
 import { asyncAction } from '../../../../core/utils/async-action';
 import { AdminService } from '../../data-access/admin.service';
 import { ConfirmarNuevaVersion, SolicitudPublicacionAdmin } from '../../models/admin.model';
+import { valorDe } from '../../../../core/utils/valor-de';
+import { ErrorCargaComponent } from '../../../../shared/components/error-carga/error-carga.component';
 
 @Component({
   selector: 'app-solicitudes-publicacion',
-  imports: [DatePipe],
+  imports: [ErrorCargaComponent, DatePipe],
   templateUrl: './solicitudes-publicacion.component.html',
   styleUrl: './solicitudes-publicacion.component.scss',
 })
@@ -17,11 +19,11 @@ export class SolicitudesPublicacionComponent {
   private readonly adminService = inject(AdminService);
   private readonly router = inject(Router);
 
-  private readonly solicitudesResource = rxResource({
+  protected readonly solicitudesResource = rxResource({
     stream: () => this.adminService.obtenerSolicitudesPublicacion(),
     defaultValue: [] as SolicitudPublicacionAdmin[],
   });
-  protected readonly solicitudes = this.solicitudesResource.value;
+  protected readonly solicitudes = valorDe(this.solicitudesResource, []);
   protected readonly cargando = this.solicitudesResource.isLoading;
 
   protected readonly filaEnCurso = signal<number | null>(null);

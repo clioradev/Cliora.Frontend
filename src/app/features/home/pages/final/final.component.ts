@@ -30,6 +30,8 @@ import { ValoracionModalComponent } from '../../components/valoracion-modal/valo
 import { PartidaService } from '../../data-access/partida.service';
 import { UniversoService } from '../../data-access/universo.service';
 import { Aventura, Campana } from '../../models/universo.model';
+import { valorDe } from '../../../../core/utils/valor-de';
+import { ErrorCargaComponent } from '../../../../shared/components/error-carga/error-carga.component';
 
 /** Dónde encaja la aventura terminada: su campaña y lo que viene después. */
 interface Continuacion {
@@ -53,7 +55,7 @@ const RETRASO_MICRO_MS = 400;
 
 @Component({
   selector: 'app-final',
-  imports: [DesbloquearModalComponent,
+  imports: [ErrorCargaComponent, DesbloquearModalComponent,
     RouterLink,
     ValoracionModalComponent,
     InformarErrorModalComponent,
@@ -84,12 +86,12 @@ export class FinalComponent {
   private readonly esAdmin = this.route.snapshot.queryParamMap.get('admin') === 'true';
   private readonly idVersionAventuraQuery = this.route.snapshot.queryParamMap.get('idVersionAventura');
 
-  private readonly finalResource = rxResource({
+  protected readonly finalResource = rxResource({
     stream: () => this.partidaService.getFinal(this.idFinal),
   });
   /** Tirada que ha llevado a este final, si la hubo. */
   protected readonly resultadoTirada = signal(this.partidaService.recogerTirada());
-  protected readonly final = this.finalResource.value;
+  protected readonly final = valorDe(this.finalResource);
   protected readonly loading = this.finalResource.isLoading;
   protected readonly error = computed(() => this.finalResource.error() !== undefined);
 
@@ -112,13 +114,14 @@ export class FinalComponent {
   protected readonly valorando = signal(false);
   protected readonly reiniciando = signal(false);
 
-  private readonly universosResource = rxResource({
+  protected readonly universosResource = rxResource({
     params: () => (this.sinCuenta ? undefined : (this.idAventuraFinalizada() ?? undefined)),
     stream: () => this.universoService.getUniversos(),
   });
+  private readonly universos = valorDe(this.universosResource, []);
   protected readonly continuacion = computed<Continuacion | null>(() => {
     const idAventura = this.idAventuraFinalizada();
-    for (const universo of this.universosResource.value() ?? []) {
+    for (const universo of this.universos()) {
       for (const campana of universo.campanas) {
         const indice = campana.aventuras.findIndex((a) => a.idAventura === idAventura);
         if (indice >= 0) {

@@ -20,7 +20,9 @@
         </button>
       </div>
 
-      @if (caracteristicas(); as lista) {
+      @if (caracteristicasResource.error()) {
+        <app-error-carga [recurso]="caracteristicasResource" />
+      } @else if (caracteristicas(); as lista) {
         @if (lista.length === 0) {
           <p>Todavía no hay ninguna característica.</p>
         } @else {
@@ -54,7 +56,9 @@
         </button>
       </div>
 
-      @if (eventos(); as lista) {
+      @if (eventosResource.error()) {
+        <app-error-carga [recurso]="eventosResource" />
+      } @else if (eventos(); as lista) {
         @if (lista.length === 0) {
           <p>Todavía no hay ningún evento.</p>
         } @else {
@@ -88,7 +92,9 @@
       }
     </div>
 
-    @if (finales(); as lista) {
+    @if (finalesResource.error()) {
+      <app-error-carga [recurso]="finalesResource" />
+    } @else if (finales(); as lista) {
       @if (lista.length === 0) {
         <p>Todavía no hay ningún final.</p>
       } @else {

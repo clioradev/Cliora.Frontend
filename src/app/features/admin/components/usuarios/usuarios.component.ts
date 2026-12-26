@@ -5,12 +5,14 @@ import { AdminService } from '../../data-access/admin.service';
 import { UsuarioAdmin } from '../../models/admin.model';
 import { EditarRolesModalComponent } from '../editar-roles-modal/editar-roles-modal.component';
 import { ImprimirModalComponent } from '../imprimir-modal/imprimir-modal.component';
+import { valorDe } from '../../../../core/utils/valor-de';
+import { ErrorCargaComponent } from '../../../../shared/components/error-carga/error-carga.component';
 
 const LONGITUD_MINIMA_BUSQUEDA = 2;
 
 @Component({
   selector: 'app-usuarios',
-  imports: [EditarRolesModalComponent, ImprimirModalComponent],
+  imports: [ErrorCargaComponent, EditarRolesModalComponent, ImprimirModalComponent],
   templateUrl: './usuarios.component.html',
   styleUrl: './usuarios.component.scss',
 })
@@ -23,13 +25,13 @@ export class UsuariosComponent {
     { initialValue: '' },
   );
 
-  private readonly usuariosResource = rxResource({
+  protected readonly usuariosResource = rxResource({
     params: () => ({ email: this.queryDebounced().trim() }),
     stream: ({ params }) =>
       params.email.length >= LONGITUD_MINIMA_BUSQUEDA ? this.adminService.buscarUsuarios(params.email) : of([]),
     defaultValue: [] as UsuarioAdmin[],
   });
-  protected readonly usuarios = this.usuariosResource.value;
+  protected readonly usuarios = valorDe(this.usuariosResource, []);
   protected readonly loading = this.usuariosResource.isLoading;
   protected readonly busquedaDemasiadoCorta = () =>
     this.query().trim().length > 0 && this.query().trim().length < LONGITUD_MINIMA_BUSQUEDA;

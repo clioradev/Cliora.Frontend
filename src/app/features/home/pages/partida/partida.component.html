@@ -1,10 +1,12 @@
 @if (loading()) {
   <p class="status">Cargando…</p>
 } @else if (error()) {
-  <p class="status status--error">No se ha podido cargar el nodo.</p>
-  @if (sinCuenta) {
-    <a routerLink="/bienvenida">Volver a la página de inicio</a>
-  }
+  <app-error-carga
+    [recurso]="nodoResource"
+    noDisponible="Esta partida no está disponible."
+    [volverA]="sinCuenta ? '/bienvenida' : '/'"
+    [textoVolver]="sinCuenta ? 'Volver a la página de inicio' : 'Volver al catálogo'"
+  />
 } @else if (nodo(); as n) {
   <div class="nodo__cabecera">
     <div class="nodo__cabecera-izquierda">

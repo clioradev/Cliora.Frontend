@@ -16,12 +16,14 @@ import {
   PropuestaDuracion,
 } from '../../models/economia.model';
 import { duracion, euros, leerMes, leerNumero, nombreMes, numero, porcentaje, valorMes } from '../../utils/formato';
+import { valorDe } from '../../../../core/utils/valor-de';
+import { ErrorCargaComponent } from '../../../../shared/components/error-carga/error-carga.component';
 
 type Pestana = 'resumen' | 'autores' | 'lecturas' | 'duraciones';
 
 @Component({
   selector: 'app-admin-economia',
-  imports: [DatePipe],
+  imports: [ErrorCargaComponent, DatePipe],
   templateUrl: './admin-economia.component.html',
   styleUrl: './admin-economia.component.scss',
 })
@@ -59,8 +61,8 @@ export class AdminEconomiaComponent {
   protected readonly cargandoResumen = this.resumenResource.isLoading;
   protected readonly errorResumen = this.resumenResource.error;
 
-  private readonly periodosResource = rxResource({ stream: () => this.economiaService.obtenerPeriodos() });
-  protected readonly periodos = this.periodosResource.value;
+  protected readonly periodosResource = rxResource({ stream: () => this.economiaService.obtenerPeriodos() });
+  protected readonly periodos = valorDe(this.periodosResource);
 
   protected readonly confirmandoCierre = signal(false);
   protected readonly cerrarAction = asyncAction(() => this.economiaService.cerrarMes(this.anio(), this.mes()), {
@@ -89,16 +91,16 @@ export class AdminEconomiaComponent {
   );
 
   // --- Autores y pagos
-  private readonly autoresResource = rxResource({
+  protected readonly autoresResource = rxResource({
     params: () => (this.pestana() === 'autores' ? {} : undefined),
     stream: () => this.economiaService.obtenerAutores(),
   });
-  protected readonly autores = this.autoresResource.value;
-  private readonly pagosResource = rxResource({
+  protected readonly autores = valorDe(this.autoresResource);
+  protected readonly pagosResource = rxResource({
     params: () => (this.pestana() === 'autores' ? {} : undefined),
     stream: () => this.economiaService.obtenerPagos(),
   });
-  protected readonly pagos = this.pagosResource.value;
+  protected readonly pagos = valorDe(this.pagosResource);
 
   protected readonly editandoContrato = signal<ContratoAutor | null>(null);
   protected readonly pagando = signal<ContratoAutor | null>(null);
@@ -131,12 +133,12 @@ export class AdminEconomiaComponent {
 
   // --- Lecturas
   protected readonly soloSospechosas = signal(false);
-  private readonly lecturasResource = rxResource({
+  protected readonly lecturasResource = rxResource({
     params: () =>
       this.pestana() === 'lecturas' ? { anio: this.anio(), mes: this.mes(), solo: this.soloSospechosas() } : undefined,
     stream: ({ params }) => this.economiaService.obtenerLecturas(params.anio, params.mes, params.solo),
   });
-  protected readonly lecturas = this.lecturasResource.value;
+  protected readonly lecturas = valorDe(this.lecturasResource);
   protected readonly cargandoLecturas = this.lecturasResource.isLoading;
   protected readonly invalidando = signal<number | null>(null);
 
@@ -156,11 +158,11 @@ export class AdminEconomiaComponent {
   );
 
   // --- Duraciones
-  private readonly duracionesResource = rxResource({
+  protected readonly duracionesResource = rxResource({
     params: () => (this.pestana() === 'duraciones' ? {} : undefined),
     stream: () => this.economiaService.obtenerDuraciones(),
   });
-  protected readonly duraciones = this.duracionesResource.value;
+  protected readonly duraciones = valorDe(this.duracionesResource);
   protected readonly cargandoDuraciones = this.duracionesResource.isLoading;
   protected readonly propuestas = signal<Record<number, PropuestaDuracion>>({});
   protected readonly guardadaDuracion = signal<number | null>(null);

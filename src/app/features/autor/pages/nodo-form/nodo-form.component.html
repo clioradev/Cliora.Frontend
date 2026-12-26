@@ -1,6 +1,8 @@
 <div class="nodo-form">
   @if (cargando()) {
     <p>Cargando…</p>
+  } @else if (nodoResource.error()) {
+    <app-error-carga [recurso]="nodoResource" noDisponible="Este nodo no está disponible." volverA="/autor" textoVolver="Volver al panel de autor" />
   } @else if (nodo(); as nodoActual) {
     <div class="nodo-form__cabecera">
       <button

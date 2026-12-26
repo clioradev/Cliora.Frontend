@@ -4,6 +4,8 @@ import { asyncAction } from '../../../../core/utils/async-action';
 import { AdminService } from '../../data-access/admin.service';
 import { ParametroAdmin } from '../../models/admin.model';
 import { escribirImporte, leerImporte } from '../../utils/importe';
+import { valorDe } from '../../../../core/utils/valor-de';
+import { ErrorCargaComponent } from '../../../../shared/components/error-carga/error-carga.component';
 
 const NOMBRES: Record<string, string> = {
   // Economía (Admin › Economía)
@@ -26,17 +28,18 @@ const NOMBRES: Record<string, string> = {
 
 @Component({
   selector: 'app-parametros',
+  imports: [ErrorCargaComponent],
   templateUrl: './parametros.component.html',
   styleUrl: './parametros.component.scss',
 })
 export class ParametrosComponent {
   private readonly adminService = inject(AdminService);
 
-  private readonly parametrosResource = rxResource({
+  protected readonly parametrosResource = rxResource({
     stream: () => this.adminService.obtenerParametros(),
     defaultValue: [] as ParametroAdmin[],
   });
-  protected readonly parametros = this.parametrosResource.value;
+  protected readonly parametros = valorDe(this.parametrosResource, []);
   protected readonly cargando = this.parametrosResource.isLoading;
 
   protected readonly guardado = signal<string | null>(null);

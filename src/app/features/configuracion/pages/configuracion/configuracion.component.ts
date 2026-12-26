@@ -15,10 +15,12 @@ import {
   TIPOGRAFIA_OPCIONES,
   VELOCIDAD_LECTURA_OPCIONES,
 } from '../../models/preferencias.model';
+import { valorDe } from '../../../../core/utils/valor-de';
+import { ErrorCargaComponent } from '../../../../shared/components/error-carga/error-carga.component';
 
 @Component({
   selector: 'app-configuracion',
-  imports: [],
+  imports: [ErrorCargaComponent, ],
   templateUrl: './configuracion.component.html',
   styleUrl: './configuracion.component.scss',
 })
@@ -32,9 +34,10 @@ export class ConfiguracionComponent {
   protected readonly espaciadoLineasOpciones = ESPACIADO_LINEAS_OPCIONES;
   protected readonly anchoLecturaOpciones = ANCHO_LECTURA_OPCIONES;
 
-  private readonly preferenciasResource = rxResource({
+  protected readonly preferenciasResource = rxResource({
     stream: () => this.preferenciasService.obtenerPreferencias(),
   });
+  private readonly preferencias = valorDe(this.preferenciasResource);
   protected readonly loading = this.preferenciasResource.isLoading;
   protected readonly error = computed(() => this.preferenciasResource.error() !== undefined);
 
@@ -58,7 +61,7 @@ export class ConfiguracionComponent {
 
   constructor() {
     effect(() => {
-      const preferencias = this.preferenciasResource.value();
+      const preferencias = this.preferencias();
       if (preferencias) {
         untracked(() => {
           this.actualizarFormulario(preferencias);

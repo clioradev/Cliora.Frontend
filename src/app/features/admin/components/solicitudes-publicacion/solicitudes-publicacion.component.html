@@ -6,6 +6,8 @@
 
 @if (cargando()) {
   <p>Cargando…</p>
+} @else if (solicitudesResource.error()) {
+  <app-error-carga [recurso]="solicitudesResource" />
 } @else if (solicitudes().length === 0) {
   <p>No hay ninguna solicitud de publicación pendiente.</p>
 } @else {

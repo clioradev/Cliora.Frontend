@@ -1,10 +1,13 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
+import { normalizar } from '../../../../core/utils/normalizar';
 import { RouterLink } from '@angular/router';
 import { Observable } from 'rxjs';
 import { ConfirmarEliminarModalComponent } from '../../../../shared/components/confirmar-eliminar-modal/confirmar-eliminar-modal.component';
 import { AdminService } from '../../data-access/admin.service';
 import { AventuraAdmin } from '../../models/admin.model';
+import { valorDe } from '../../../../core/utils/valor-de';
+import { ErrorCargaComponent } from '../../../../shared/components/error-carga/error-carga.component';
 
 const NOMBRE_ESTADO: Record<string, string> = {
   Borrador: 'Borrador',
@@ -15,29 +18,30 @@ const NOMBRE_ESTADO: Record<string, string> = {
 
 @Component({
   selector: 'app-editar-aventuras',
-  imports: [ConfirmarEliminarModalComponent, RouterLink],
+  imports: [ErrorCargaComponent, ConfirmarEliminarModalComponent, RouterLink],
   templateUrl: './editar-aventuras.component.html',
   styleUrl: './editar-aventuras.component.scss',
 })
 export class EditarAventurasComponent {
   private readonly adminService = inject(AdminService);
 
-  private readonly aventurasResource = rxResource({
+  protected readonly aventurasResource = rxResource({
     stream: () => this.adminService.obtenerAventuras(),
     defaultValue: [] as AventuraAdmin[],
   });
   protected readonly cargando = this.aventurasResource.isLoading;
 
   protected readonly filtro = signal('');
+  private readonly todas = valorDe(this.aventurasResource, []);
   protected readonly aventuras = computed(() => {
-    const texto = this.filtro().trim().toLowerCase();
-    const todas = this.aventurasResource.value();
+    const texto = normalizar(this.filtro());
+    const todas = this.todas();
     if (!texto) {
       return todas;
     }
     return todas.filter((a) =>
       [a.tituloAventura, a.tituloCampana, a.tituloUniverso, a.emailAutor ?? ''].some((campo) =>
-        campo.toLowerCase().includes(texto),
+        normalizar(campo).includes(texto),
       ),
     );
   });

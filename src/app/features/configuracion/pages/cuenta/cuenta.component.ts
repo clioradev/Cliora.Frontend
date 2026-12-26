@@ -9,6 +9,7 @@ import { BajaCuentaComponent } from '../../components/baja-cuenta/baja-cuenta.co
 import { HijosCuentaComponent } from '../../components/hijos-cuenta/hijos-cuenta.component';
 import { SuscripcionesCuentaComponent } from '../../components/suscripciones-cuenta/suscripciones-cuenta.component';
 import { CuentaService } from '../../data-access/cuenta.service';
+import { valorDe } from '../../../../core/utils/valor-de';
 
 @Component({
   selector: 'app-cuenta',
@@ -28,7 +29,7 @@ export class CuentaComponent {
   private readonly perfilResource = rxResource({
     stream: () => this.cuentaService.obtenerPerfil(),
   });
-  protected readonly perfil = this.perfilResource.value;
+  protected readonly perfil = valorDe(this.perfilResource);
   protected readonly cargando = this.perfilResource.isLoading;
   protected readonly errorCarga = computed(() => this.perfilResource.error() !== undefined);
 

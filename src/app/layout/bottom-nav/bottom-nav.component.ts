@@ -5,6 +5,7 @@ import { AuthService } from '../../core/auth/auth.service';
 import { PerfilesVinculadosService } from '../../core/auth/perfiles-vinculados.service';
 import { AlertaService } from '../../features/alertas/data-access/alerta.service';
 import { ContinuarService } from '../../features/home/data-access/continuar.service';
+import { valorDe } from '../../core/utils/valor-de';
 
 
 interface OpcionMas {
@@ -95,8 +96,9 @@ export class BottomNavComponent {
     params: () => (this.authService.tieneRol('Autor') ? { tick: this.navegacion() } : undefined),
     stream: () => this.alertaService.getAventurasConAlertas(),
   });
+  private readonly incidencias = valorDe(this.incidenciasResource, []);
   protected readonly totalIncidencias = computed(() =>
-    (this.incidenciasResource.value() ?? []).reduce((total, a) => total + a.numeroAlertas, 0),
+    this.incidencias().reduce((total, a) => total + a.numeroAlertas, 0),
   );
   protected readonly opcionesAdmin = computed(() => (this.authService.tieneRol('Administrador') ? OPCIONES_ADMIN : []));
 

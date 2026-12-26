@@ -5,6 +5,10 @@
     <p class="status status--error">{{ error() }}</p>
   }
 
+  @if (rolesResource.error()) {
+    <app-error-carga [recurso]="rolesResource" />
+  }
+
   <ul class="editar-roles-modal__lista">
     @for (rol of roles(); track rol.idRol) {
       <li class="editar-roles-modal__item">

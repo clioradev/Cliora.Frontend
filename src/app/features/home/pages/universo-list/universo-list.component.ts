@@ -5,6 +5,7 @@ import { IconoComponent } from '../../../../shared/components/icono/icono.compon
 import { TextoRecortadoComponent } from '../../../../shared/components/texto-recortado/texto-recortado.component';
 import { AnchoObservadoDirective } from '../../../../shared/directives/ancho-observado.directive';
 import { AuthService } from '../../../../core/auth/auth.service';
+import { normalizar } from '../../../../core/utils/normalizar';
 import { DesbloquearModalComponent } from '../../components/desbloquear-modal/desbloquear-modal.component';
 import { ListadoInfantilComponent } from '../../components/listado-infantil/listado-infantil.component';
 import { AlertaSpoilerComponent } from '../../components/alerta-spoiler/alerta-spoiler.component';
@@ -127,7 +128,7 @@ export class UniversoListComponent {
   }
 
   protected readonly filteredUniversos = computed(() => {
-    const termino = this.searchTerm().trim().toLocaleLowerCase();
+    const termino = normalizar(this.searchTerm());
     const grupo = this.grupo();
     if (!grupo) return [];
     const lista = grupo.clave === 'novedades'
@@ -364,14 +365,14 @@ export class UniversoListComponent {
   private filtrarUniverso(universo: Universo, termino: string): Universo | null {
     const campanas: Campana[] = [];
     for (const campana of universo.campanas) {
-      const coincide = universo.titulo.toLocaleLowerCase().includes(termino)
-        || campana.titulo.toLocaleLowerCase().includes(termino);
+      const coincide = normalizar(universo.titulo).includes(termino)
+        || normalizar(campana.titulo).includes(termino);
       if (coincide) {
         campanas.push(campana);
         continue;
       }
       if (campana.alertaSpoiler) continue;
-      const aventuras = campana.aventuras.filter(a => a.titulo.toLocaleLowerCase().includes(termino));
+      const aventuras = campana.aventuras.filter(a => normalizar(a.titulo).includes(termino));
       if (aventuras.length === 0) {
         continue;
       }

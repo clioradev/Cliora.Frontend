@@ -6,6 +6,7 @@ import { AutorService } from '../../../autor/data-access/autor.service';
 import { PartidaService } from '../../data-access/partida.service';
 import { UniversoService } from '../../data-access/universo.service';
 import { BloqueDiario } from '../../models/partida.model';
+import { ErrorCargaComponent } from '../../../../shared/components/error-carga/error-carga.component';
 
 interface AventuraDiarioCabecera {
   idAventura: number;
@@ -16,7 +17,7 @@ interface AventuraDiarioCabecera {
 
 @Component({
   selector: 'app-diario-aventura',
-  imports: [RouterLink],
+  imports: [ErrorCargaComponent, RouterLink],
   templateUrl: './diario-aventura.component.html',
   styleUrl: './diario-aventura.component.scss',
 })
@@ -32,11 +33,11 @@ export class DiarioAventuraComponent {
   // listado público): se carga la aventura vía el endpoint del autor en vez del listado público.
   protected readonly preview = this.route.snapshot.queryParamMap.get('preview') === 'true';
 
-  private readonly universosResource = rxResource({
+  protected readonly universosResource = rxResource({
     stream: () => (this.preview ? of(null) : this.universoService.getUniversos()),
   });
 
-  private readonly aventuraAutorResource = rxResource({
+  protected readonly aventuraAutorResource = rxResource({
     stream: () => (this.preview ? this.autorService.getAventura(this.idAventura) : of(null)),
   });
 
@@ -72,7 +73,7 @@ export class DiarioAventuraComponent {
 
   protected readonly notFound = computed(() => !this.loadingAventura() && !this.errorAventura() && this.aventura() === null);
 
-  private readonly diarioResource = rxResource({
+  protected readonly diarioResource = rxResource({
     stream: () => this.partidaService.obtenerDiario(this.idAventura),
   });
   protected readonly bloques = this.diarioResource.value;

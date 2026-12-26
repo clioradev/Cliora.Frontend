@@ -8,6 +8,7 @@ import { ModalComponent } from '../../../../shared/components/modal/modal.compon
 import { StarRatingInputComponent } from '../../../../shared/components/star-rating-input/star-rating-input.component';
 import { ValoracionService } from '../../data-access/valoracion.service';
 import { GuardarValoracionRequest } from '../../models/valoracion.model';
+import { valorDe } from '../../../../core/utils/valor-de';
 
 @Component({
   selector: 'app-valoracion-modal',
@@ -30,13 +31,14 @@ export class ValoracionModalComponent {
     params: () => this.idAventura(),
     stream: ({ params }) => this.valoracionService.getMiValoracion(params),
   });
+  private readonly miValoracion = valorDe(this.miValoracionResource);
   protected readonly loading = this.miValoracionResource.isLoading;
   protected readonly error = computed(() => this.miValoracionResource.error() !== undefined);
-  protected readonly puedeValorar = computed(() => this.miValoracionResource.value()?.puedeValorar ?? false);
+  protected readonly puedeValorar = computed(() => this.miValoracion()?.puedeValorar ?? false);
 
   constructor() {
     effect(() => {
-      const mia = this.miValoracionResource.value();
+      const mia = this.miValoracion();
       if (mia) {
         this.puntuacion.set(mia.puntuacion ?? 0);
         this.comentario.set(mia.comentario ?? '');

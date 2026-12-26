@@ -18,14 +18,6 @@ export function agrupar(
   const publicados = catalogo.filter((u) => u.fechaPublicacion);
   const fija = (clave: 'favoritos' | 'novedades' | 'todos') =>
     `/media/portada/${clave}-${infantil ? 'infantil' : 'adulto'}.jpg`;
-  const imagen = (lista: Universo[]) =>
-    lista.reduce<Universo | undefined>((ultimo, u) => {
-      const fecha = u.primeraPublicacion ?? '';
-      const anterior = ultimo?.primeraPublicacion ?? '';
-      return !ultimo || fecha > anterior || (fecha === anterior && u.idUniverso > ultimo.idUniverso)
-        ? u
-        : ultimo;
-    }, undefined)?.imagenUrl ?? null;
 
   if (autenticado) {
     const favoritos = catalogo.filter(favorito);
@@ -75,13 +67,15 @@ export function agrupar(
     }
   }
   // Con «numeric», las franjas de edad van por su número: «5-7» antes que «12-14».
-  for (const [id, grupo] of [...categorias].sort(([, a], [, b]) =>
+  const ordenadas = [...categorias].sort(([, a], [, b]) =>
     a.nombre.localeCompare(b.nombre, 'es', { numeric: true }),
-  )) {
+  );
+  const imagenes = repartirImagenes(ordenadas.map(([, grupo]) => grupo.universos));
+  for (const [i, [id, grupo]] of ordenadas.entries()) {
     grupos.push({
       clave: 'categoria-' + id,
       nombre: grupo.nombre,
-      imagen: imagen(grupo.universos),
+      imagen: imagenes[i],
       universos: grupo.universos,
     });
   }
@@ -92,4 +86,33 @@ export function agrupar(
     universos: catalogo,
   });
   return grupos;
+}
+
+/** La imagen del universo más reciente de cada lista, sin repetir ninguna mientras haya otra que poner. */
+function repartirImagenes(listas: Universo[][]): (string | null)[] {
+  const candidatas = listas.map((lista) =>
+    [...lista]
+      .sort(
+        (a, b) =>
+          (b.primeraPublicacion ?? '').localeCompare(a.primeraPublicacion ?? '') || b.idUniverso - a.idUniverso,
+      )
+      .flatMap((u) => u.imagenUrl ?? []),
+  );
+  const usadaPor = new Map<string, number>();
+  const asignar = (lista: number, probadas: Set<string>): boolean => {
+    const libre = candidatas[lista].find((imagen) => !usadaPor.has(imagen));
+    // Sin ninguna libre, pide a otra lista que ceda la suya: así una con un solo universo conserva su imagen.
+    const elegida =
+      libre ??
+      candidatas[lista].find(
+        (imagen) => !probadas.has(imagen) && asignar(usadaPor.get(imagen)!, probadas.add(imagen)),
+      );
+    if (elegida === undefined) return false;
+    usadaPor.set(elegida, lista);
+    return true;
+  };
+  listas.forEach((_, i) => asignar(i, new Set()));
+
+  const repartidas = new Map([...usadaPor].map(([imagen, lista]) => [lista, imagen]));
+  return candidatas.map((imagenes, i) => repartidas.get(i) ?? imagenes[0] ?? null);
 }

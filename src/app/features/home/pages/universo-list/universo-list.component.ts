@@ -94,7 +94,12 @@ export class UniversoListComponent {
     computation: () => '',
   });
 
-  private readonly indicesAventura = signal(new Map<number, number>());
+  /** Aventura abierta de cada campaña, por id: su índice cambia al filtrar. */
+  private readonly aventurasAbiertas = signal(new Map<number, number>());
+  /** Aventuras de cada campaña sin filtrar: de aquí sale su numeración. */
+  private readonly aventurasPorCampana = computed(
+    () => new Map(this.universos().flatMap((u) => u.campanas.map((c) => [c.idCampana, c.aventuras] as const))),
+  );
   private readonly anchosEstanteria = signal(new Map<number, number>());
 
   /** Pulgares tocados en esta visita; mandan sobre lo que vino del servidor. */
@@ -136,15 +141,8 @@ export class UniversoListComponent {
     return campana.aventuras[this.indiceActual(campana)];
   }
 
-  protected irAIndice(campana: Campana, indice: number): void {
-    this.establecerIndice(campana, indice);
-  }
-
   protected irAAventura(campana: Campana, aventura: Aventura): void {
-    const indice = campana.aventuras.findIndex((a) => a.idAventura === aventura.idAventura);
-    if (indice !== -1) {
-      this.irAIndice(campana, indice);
-    }
+    this.aventurasAbiertas.update((mapa) => new Map(mapa).set(campana.idCampana, aventura.idAventura));
   }
 
   protected aventurasAnteriores(campana: Campana): Aventura[] {
@@ -167,22 +165,23 @@ export class UniversoListComponent {
   }
 
   protected indiceActual(campana: Campana): number {
-    const guardado = this.indicesAventura().get(campana.idCampana);
-    if (guardado !== undefined && guardado >= 0 && guardado < campana.aventuras.length) {
-      return guardado;
-    }
-    return this.indiceInicial(campana);
+    const abierta = this.aventurasAbiertas().get(campana.idCampana);
+    const indice = campana.aventuras.findIndex((a) => a.idAventura === abierta);
+    return indice !== -1 ? indice : this.indiceInicial(campana);
   }
 
+  private aventurasSinFiltrar(campana: Campana): Aventura[] {
+    return this.aventurasPorCampana().get(campana.idCampana) ?? campana.aventuras;
+  }
 
-  /** Posición en la campaña, para numerar los lomos: «2». */
+  /** Posición en la campaña completa, para numerar los lomos: «2». */
   protected numeroEnCampana(campana: Campana, aventura: Aventura): number {
-    return campana.aventuras.findIndex((a) => a.idAventura === aventura.idAventura) + 1;
+    return this.aventurasSinFiltrar(campana).findIndex((a) => a.idAventura === aventura.idAventura) + 1;
   }
 
   /** «1 de 5 · Gratis · 1 h 58 min»: qué lugar ocupa, si hay que pagarla y cuánto dura. */
   protected resumenAventura(campana: Campana, aventura: Aventura): string {
-    const partes = [`${this.numeroEnCampana(campana, aventura)} de ${campana.aventuras.length}`];
+    const partes = [`${this.numeroEnCampana(campana, aventura)} de ${this.aventurasSinFiltrar(campana).length}`];
     if (aventura.esLibro) {
       // Independiente de las aventuras de la campaña: no hace falta para seguirlas.
       partes.push('Libro independiente');
@@ -303,16 +302,6 @@ export class UniversoListComponent {
     const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
     const libre = ancho - ANCHO_LIBRO_ABIERTO_REM * rem;
     return Math.max(0, Math.floor(libre / ((ANCHO_LOMO_REM + SEPARACION_REM) * rem)));
-  }
-
-  private establecerIndice(campana: Campana, indice: number): void {
-    if (indice < 0 || indice >= campana.aventuras.length) {
-      return;
-    }
-
-    const mapa = new Map(this.indicesAventura());
-    mapa.set(campana.idCampana, indice);
-    this.indicesAventura.set(mapa);
   }
 
   // Favoritos, pendientes y terminados. Novedades conserva el orden por publicación.

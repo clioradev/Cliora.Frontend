@@ -141,6 +141,61 @@ describe('Explorar universos', () => {
     ]);
   });
 
+  it('al buscar, cada aventura conserva su número y el total de la campaña', async () => {
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        observe() {}
+        disconnect() {}
+      },
+    );
+    const u = universo(1);
+    const base = u.campanas[0].aventuras[0];
+    u.campanas[0].aventuras = ['Uno', 'Dos par', 'Tres', 'Cuatro par', 'Cinco'].map((titulo, i) => ({
+      ...base,
+      idAventura: 10 + i,
+      titulo,
+    }));
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([{ path: '', component: UniversoListComponent }]),
+        { provide: AuthService, useValue: { isAuthenticated: signal(true), currentUser: signal({}) } },
+        { provide: ContinuarService, useValue: { destino: signal(null) } },
+        { provide: UniversoService, useValue: { getUniversos: () => of([u]) } },
+      ],
+    });
+    const harness = await RouterTestingHarness.create('/?grupo=todos');
+    const root = () => harness.routeNativeElement!;
+    const abierta = () => root().querySelector('.libro-abierto__resumen')!.textContent.trim().split(' · ')[0];
+    const lomos = () => Array.from(root().querySelectorAll('.libro-lomo__numero'), (e) => e.textContent.trim());
+    function buscar(texto: string): void {
+      const input = root().querySelector('input')!;
+      input.value = texto;
+      input.dispatchEvent(new Event('input'));
+      harness.detectChanges();
+    }
+    await harness.fixture.whenStable();
+    harness.detectChanges();
+    expect(abierta()).toBe('1 de 5');
+    buscar('uno');
+    expect(abierta()).toBe('1 de 5');
+    buscar('tres');
+    expect([abierta(), lomos()]).toEqual(['3 de 5', []]);
+    buscar('par');
+    expect([abierta(), lomos()]).toEqual(['2 de 5', ['4']]);
+    root().querySelector<HTMLElement>('.libro-lomo')!.click();
+    harness.detectChanges();
+    expect([abierta(), lomos()]).toEqual(['4 de 5', ['2']]);
+    // Al quitar el filtro sigue abierta la misma aventura.
+    buscar('');
+    expect([abierta(), lomos()]).toEqual(['4 de 5', ['1', '2', '3', '5']]);
+    await harness.navigateByUrl('/?grupo=novedades');
+    harness.detectChanges();
+    expect(abierta()).toBe('4 de 5');
+    buscar('cinco');
+    expect(abierta()).toBe('5 de 5');
+  });
+
   it('navega desde las tarjetas, busca y retira el último favorito', async () => {
     vi.stubGlobal(
       'ResizeObserver',

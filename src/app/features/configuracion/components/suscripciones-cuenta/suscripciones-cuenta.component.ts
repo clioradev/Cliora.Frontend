@@ -1,4 +1,4 @@
-import { DatePipe } from '@angular/common';
+import { DatePipe, NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -7,14 +7,17 @@ import { asyncAction } from '../../../../core/utils/async-action';
 import { ModalComponent } from '../../../../shared/components/modal/modal.component';
 import { PrecioPipe } from '../../../../shared/pipes/precio.pipe';
 import { SuscripcionService } from '../../../tienda/data-access/suscripcion.service';
-import { NOMBRE_PLAN, PlanDisponible, PlanSuscripcion, Suscripcion } from '../../../tienda/models/suscripcion.model';
+import { AccesoCatalogo, NOMBRE_PLAN, PlanDisponible, PlanSuscripcion, Suscripcion } from '../../../tienda/models/suscripcion.model';
 
 const MS_POR_DIA = 86_400_000;
 
-/** Planes, suscripción y pruebas de la cuenta principal. Los perfiles vinculados solo consultan. */
+/**
+ * La cuenta principal gestiona aquí su suscripción. Un perfil adulto vinculado solo consulta, y uno infantil
+ * ve únicamente si puede leer las aventuras premium.
+ */
 @Component({
   selector: 'app-suscripciones-cuenta',
-  imports: [DatePipe, ModalComponent, PrecioPipe],
+  imports: [DatePipe, NgTemplateOutlet, ModalComponent, PrecioPipe],
   templateUrl: './suscripciones-cuenta.component.html',
   styleUrl: './suscripciones-cuenta.component.scss',
 })
@@ -29,7 +32,9 @@ export class SuscripcionesCuentaComponent {
   protected readonly cargando = this.estadoResource.isLoading;
   protected readonly errorCarga = computed(() => this.estadoResource.error() !== undefined);
 
-  protected readonly vinculado = inject(AuthService).currentUser()?.esHijo ?? false;
+  private readonly usuario = inject(AuthService).currentUser();
+  protected readonly vinculado = this.usuario?.esHijo ?? false;
+  protected readonly infantil = this.vinculado && (this.usuario?.esInfantil ?? false);
   protected readonly nombrePlan = NOMBRE_PLAN;
   protected readonly catalogoPlan: Record<PlanSuscripcion, string> = {
     Infantil: 'Todo el catálogo infantil',
@@ -40,18 +45,14 @@ export class SuscripcionesCuentaComponent {
   protected readonly anual = signal(false);
   protected readonly actual = computed(() => this.estado()?.activas.find((s) => !s.esPrueba));
 
-  protected readonly pruebas = computed(() => {
+  protected readonly catalogos = computed(() => {
     const estado = this.estado();
-    return (['Infantil', 'Juvenil'] as const).map((plan) => {
-      const activa = estado?.activas.find((s) => s.esPrueba && s.plan === plan);
-      return {
-        plan,
-        activa,
-        dias: activa ? Math.max(0, Math.ceil((Date.parse(activa.fechaFin) - Date.now()) / MS_POR_DIA)) : 0,
-        usada: estado?.pruebasUsadas.includes(plan) ?? false,
-        perfiles: estado?.perfiles.filter((p) => p.esInfantil === (plan === 'Infantil')).map((p) => p.nombre) ?? [],
-      };
-    });
+    return (estado?.catalogos ?? []).map((c) => ({
+      ...c,
+      dias: diasRestantes(c),
+      pruebaUsada: estado?.pruebasUsadas.includes(c.catalogo) ?? false,
+      perfiles: estado?.perfiles.filter((p) => p.esInfantil === (c.catalogo === 'Infantil')).map((p) => p.nombre) ?? [],
+    }));
   });
 
   /** Plan que se va a contratar, a la espera de confirmar. */
@@ -145,4 +146,8 @@ export class SuscripcionesCuentaComponent {
     this.mensaje.set(mensaje);
     this.estadoResource.reload();
   }
+}
+
+function diasRestantes(catalogo: AccesoCatalogo): number {
+  return catalogo.finPrueba ? Math.max(0, Math.ceil((Date.parse(catalogo.finPrueba) - Date.now()) / MS_POR_DIA)) : 0;
 }

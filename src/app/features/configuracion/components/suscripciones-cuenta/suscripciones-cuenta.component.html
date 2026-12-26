@@ -1,22 +1,85 @@
 <section class="suscripciones">
-  <h2>Suscripciones</h2>
-  <p class="nota">
-    Hay aventuras gratuitas para todos los lectores. Con una suscripción se abren también las premium, y la cuenta
-    principal la comparte sin coste con hasta cuatro perfiles vinculados.
-  </p>
+  @if (infantil) {
+    <h2>Tus aventuras en Cliora Kids</h2>
+  } @else {
+    <h2>Suscripciones</h2>
+    <p class="nota">
+      Hay aventuras gratuitas para todos los lectores. Con una suscripción se abren también las premium, y la cuenta
+      principal la comparte sin coste con hasta cuatro perfiles vinculados.
+    </p>
+  }
 
   @if (cargando() && !estado()) {
     <p class="nota">Cargando…</p>
   } @else if (errorCarga()) {
-    <p class="mensaje mensaje--error">No se han podido cargar las suscripciones.</p>
+    <p class="mensaje mensaje--error">{{ infantil ? 'No se ha podido comprobar tu acceso.' : 'No se han podido cargar las suscripciones.' }}</p>
     <div class="acciones"><button type="button" (click)="recargar()">Reintentar</button></div>
   }
 
   @if (estado(); as e) {
-    @if (e.esColaborador) {
-      <p>Tu cuenta y tus perfiles ya tienen todas las aventuras desbloqueadas.</p>
+    @if (infantil) {
+      @for (c of catalogos(); track c.catalogo) {
+        <article class="tarjeta" [class.tarjeta--actual]="c.acceso === 'Premium' || c.acceso === 'Prueba'">
+          @switch (c.acceso) {
+            @case ('Premium') {
+              <p><strong>Tienes acceso a todo el catálogo de Cliora Kids.</strong></p>
+            }
+            @case ('Prueba') {
+              <p>
+                <strong>{{ c.dias === 1 ? 'Te queda 1 día' : 'Te quedan ' + c.dias + ' días' }}</strong> para disfrutar de
+                las aventuras premium.
+              </p>
+              <progress [value]="c.dias" [max]="e.diasPrueba" aria-label="Días que te quedan"></progress>
+            }
+            @case ('Caducado') {
+              <p>
+                <strong>Tu acceso a las aventuras premium ha terminado.</strong> La cuenta principal puede gestionarlo.
+                Mientras tanto, puedes leer las aventuras gratuitas.
+              </p>
+            }
+            @default {
+              <p><strong>Puedes leer las aventuras gratuitas.</strong></p>
+            }
+          }
+        </article>
+      }
+      <p class="nota">Las suscripciones las gestiona la cuenta principal de tu familia.</p>
+    } @else if (e.esColaborador) {
+      <p>
+        {{
+          vinculado
+            ? 'Ya tienes todas las aventuras desbloqueadas.'
+            : 'Tu cuenta y tus perfiles ya tienen todas las aventuras desbloqueadas.'
+        }}
+      </p>
     } @else {
-      @if (actual(); as a) {
+      @if (vinculado) {
+        @for (c of catalogos(); track c.catalogo) {
+          <article class="tarjeta" [class.tarjeta--actual]="c.acceso === 'Premium' || c.acceso === 'Prueba'">
+            <h3>Tu acceso a {{ nombrePlan[c.catalogo] }}</h3>
+            @switch (c.acceso) {
+              @case ('Premium') {
+                <p>Tienes acceso a todo el catálogo{{ actual() ? ' con ' + nombrePlan[actual()!.plan] : '' }}.</p>
+                @if (actual(); as a) {
+                  @if (!a.renovacionAutomatica) {
+                    <p class="nota">La renovación está cancelada: termina el {{ a.fechaFin | date: 'dd/MM/yyyy HH:mm' }}.</p>
+                  }
+                }
+              }
+              @case ('Prueba') {
+                <ng-container [ngTemplateOutlet]="cuentaAtras" [ngTemplateOutletContext]="{ $implicit: c }" />
+              }
+              @case ('Caducado') {
+                <p>Tu acceso premium ha terminado. Puedes leer las aventuras gratuitas.</p>
+              }
+              @default {
+                <p>Puedes leer las aventuras gratuitas.</p>
+              }
+            }
+          </article>
+        }
+        <p>La suscripción la gestiona la cuenta principal. Estas son las modalidades que puede contratar:</p>
+      } @else if (actual(); as a) {
         <article class="tarjeta tarjeta--actual">
           <div>
             <h3>{{ nombrePlan[a.plan] }} · {{ a.anual ? 'Anual' : 'Mensual' }}</h3>
@@ -31,22 +94,20 @@
               }
             </p>
           </div>
-          @if (a.renovacionAutomatica && !vinculado) {
+          @if (a.renovacionAutomatica) {
             <button type="button" [disabled]="ocupado()" (click)="cancelarRenovacion(a)">Cancelar renovación</button>
           }
         </article>
       }
 
-      @if (vinculado) {
-        <p>La suscripción la gestiona la cuenta principal.</p>
-      }
-
-      @if (!e.pasarelaActiva) {
-        <p class="nota">Ahora mismo no se puede contratar. Vuelve a intentarlo más tarde.</p>
-      } @else if (e.pasarelaEnPruebas) {
-        <p class="nota">
-          Pago en modo de pruebas: usa la tarjeta 4242 4242 4242 4242 (cualquier fecha futura y CVC); no se cobra nada.
-        </p>
+      @if (!vinculado) {
+        @if (!e.pasarelaActiva) {
+          <p class="nota">Ahora mismo no se puede contratar. Vuelve a intentarlo más tarde.</p>
+        } @else if (e.pasarelaEnPruebas) {
+          <p class="nota">
+            Pago en modo de pruebas: usa la tarjeta 4242 4242 4242 4242 (cualquier fecha futura y CVC); no se cobra nada.
+          </p>
+        }
       }
 
       <div class="periodicidad" role="group" aria-label="Periodicidad del pago">
@@ -65,7 +126,7 @@
             </p>
             <p class="nota planes__catalogo">{{ catalogoPlan[p.plan] }}</p>
             @if (esActual(p.plan) && actual()?.renovacionAutomatica) {
-              <span class="planes__estado">Tu plan</span>
+              <span class="planes__estado">{{ vinculado ? 'Plan contratado' : 'Tu plan' }}</span>
             } @else if (!vinculado && e.pasarelaActiva) {
               <button type="button" class="btn--primary" [disabled]="ocupado()" (click)="elegir(p)">
                 {{ esActual(p.plan) ? 'Reactivar' : actual() ? 'Cambiar' : 'Contratar' }}
@@ -103,30 +164,47 @@
         </app-modal>
       }
 
-      <h3>Pruebas gratuitas</h3>
-      <ul class="pruebas">
-        @for (prueba of pruebas(); track prueba.plan) {
-          <li class="tarjeta">
-            <h4>{{ nombrePlan[prueba.plan] }}</h4>
-            @if (prueba.activa; as activa) {
-              <p>
-                <strong>{{ prueba.dias === 1 ? 'Queda 1 día' : 'Quedan ' + prueba.dias + ' días' }}</strong>
-              </p>
-              <progress [value]="prueba.dias" [max]="e.diasPrueba" aria-label="Días que quedan de prueba"></progress>
-              <p class="nota">Termina el {{ activa.fechaFin | date: 'dd/MM/yyyy HH:mm' }}. No se renueva.</p>
-            } @else if (prueba.usada) {
-              <p class="nota">Ya utilizada.</p>
-            } @else {
-              <p class="nota">
-                {{ e.diasPrueba }} días sin tarjeta ni renovación. Se activa al tocar una aventura premium de ese catálogo.
-              </p>
-            }
-            @if (prueba.perfiles.length > 0) {
-              <p class="nota">La comparten: {{ prueba.perfiles.join(', ') }}.</p>
-            }
-          </li>
-        }
-      </ul>
+      @if (!vinculado) {
+        <h3>Acceso por catálogo</h3>
+        <ul class="pruebas">
+          @for (c of catalogos(); track c.catalogo) {
+            <li class="tarjeta" [class.tarjeta--actual]="c.acceso === 'Premium'">
+              <h4>{{ nombrePlan[c.catalogo] }}</h4>
+              @if (c.acceso === 'Premium') {
+                <p>
+                  <strong>Acceso premium</strong>{{ actual() ? ': incluido en ' + nombrePlan[actual()!.plan] : '' }}.
+                </p>
+              } @else if (c.acceso === 'Prueba') {
+                <ng-container [ngTemplateOutlet]="cuentaAtras" [ngTemplateOutletContext]="{ $implicit: c }" />
+              } @else {
+                @if (c.acceso === 'Caducado') {
+                  <p>El acceso premium ha terminado.</p>
+                }
+                <p class="nota">
+                  {{
+                    c.pruebaUsada
+                      ? 'Prueba gratuita ya utilizada.'
+                      : 'Prueba gratuita disponible: ' +
+                        e.diasPrueba +
+                        ' días sin tarjeta ni renovación. Se activa al tocar una aventura premium de ese catálogo.'
+                  }}
+                </p>
+              }
+              @if (c.perfiles.length > 0) {
+                <p class="nota">Lo comparten: {{ c.perfiles.join(', ') }}.</p>
+              }
+            </li>
+          }
+        </ul>
+      }
+
+      <ng-template #cuentaAtras let-c>
+        <p>
+          Prueba gratuita: <strong>{{ c.dias === 1 ? 'queda 1 día' : 'quedan ' + c.dias + ' días' }}</strong>
+        </p>
+        <progress [value]="c.dias" [max]="e.diasPrueba" aria-label="Días que quedan de prueba"></progress>
+        <p class="nota">Termina el {{ c.finPrueba | date: 'dd/MM/yyyy HH:mm' }}. No se renueva.</p>
+      </ng-template>
     }
   }
 

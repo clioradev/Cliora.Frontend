@@ -4,10 +4,14 @@ import { of, throwError } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
 import { AuthService } from '../../../../core/auth/auth.service';
 import { SuscripcionService } from '../../../tienda/data-access/suscripcion.service';
-import { EstadoSuscripciones } from '../../../tienda/models/suscripcion.model';
+import { EstadoSuscripciones, Suscripcion } from '../../../tienda/models/suscripcion.model';
 import { SuscripcionesCuentaComponent } from './suscripciones-cuenta.component';
 
 const ESTADO: EstadoSuscripciones = {
+  catalogos: [
+    { catalogo: 'Infantil', acceso: 'Caducado', finPrueba: null },
+    { catalogo: 'Juvenil', acceso: 'Gratuito', finPrueba: null },
+  ],
   diasPrueba: 9,
   planes: [
     { plan: 'Infantil', precioMensual: 5, precioAnual: 45 },
@@ -22,12 +26,12 @@ const ESTADO: EstadoSuscripciones = {
   pasarelaEnPruebas: false,
 };
 
-async function crear(obtenerEstado: SuscripcionService['obtenerEstado'], esHijo = false) {
+async function crear(obtenerEstado: SuscripcionService['obtenerEstado'], esHijo = false, esInfantil = false) {
   const suscribir = vi.fn(() => of({ urlPago: null }));
   TestBed.configureTestingModule({
     providers: [
       provideRouter([]),
-      { provide: AuthService, useValue: { currentUser: () => ({ esHijo }) } },
+      { provide: AuthService, useValue: { currentUser: () => ({ esHijo, esInfantil }) } },
       { provide: SuscripcionService, useValue: { obtenerEstado, suscribir } },
     ],
   });
@@ -58,6 +62,39 @@ describe('Suscripciones de la cuenta', () => {
     expect(elemento.textContent).toContain('Cliora Family');
     expect(elemento.textContent).toContain('la gestiona la cuenta principal');
     expect(elemento.textContent).not.toContain('Contratar');
+  });
+
+  it('la suscripción oculta la cuenta atrás del catálogo que cubre y mantiene la del otro', async () => {
+    const finPrueba = new Date(Date.now() + 4.5 * 86_400_000).toISOString();
+    const { elemento } = await crear(() =>
+      of({
+        ...ESTADO,
+        catalogos: [
+          { catalogo: 'Infantil', acceso: 'Premium', finPrueba: null },
+          { catalogo: 'Juvenil', acceso: 'Prueba', finPrueba },
+        ],
+        activas: [{ plan: 'Infantil', esPrueba: false, renovacionAutomatica: true, importeMensual: 5, fechaFin: finPrueba } as Suscripcion],
+      }),
+    );
+    const [kids, general] = Array.from(elemento.querySelectorAll('.pruebas > li'), (li) => li.textContent);
+    expect(kids).toContain('incluido en Cliora Kids');
+    expect(kids).not.toContain('quedan');
+    expect(general).toContain('quedan 5 días');
+  });
+
+  it.each([
+    ['Gratuito', 'Puedes leer las aventuras gratuitas'],
+    ['Prueba', 'Te quedan 3 días'],
+    ['Premium', 'todo el catálogo de Cliora Kids'],
+    ['Caducado', 'La cuenta principal puede gestionarlo'],
+  ] as const)('un perfil infantil con acceso %s solo ve su acceso', async (acceso, texto) => {
+    const finPrueba = acceso === 'Prueba' ? new Date(Date.now() + 2.5 * 86_400_000).toISOString() : null;
+    // Con los planes incluidos: la pantalla no los enseña aunque llegaran.
+    const { elemento } = await crear(() => of({ ...ESTADO, catalogos: [{ catalogo: 'Infantil', acceso, finPrueba }] }), true, true);
+    expect(elemento.textContent).toContain(texto);
+    expect(elemento.textContent).toContain('las gestiona la cuenta principal de tu familia');
+    expect(elemento.textContent).not.toMatch(/€|Family|Mensual|Anual|renueva/);
+    expect(elemento.querySelector('button')).toBeNull();
   });
 
   it('si no se puede cargar, ofrece reintentar', async () => {

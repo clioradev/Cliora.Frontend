@@ -25,7 +25,18 @@ export interface PlanDisponible {
   precioAnual: number;
 }
 
+/** Acceso premium a un catálogo. «Premium» (suscripción o colaborador) manda sobre una prueba en curso. */
+export interface AccesoCatalogo {
+  catalogo: 'Infantil' | 'Juvenil';
+  acceso: 'Gratuito' | 'Prueba' | 'Premium' | 'Caducado';
+  /** Solo durante la prueba (UTC). */
+  finPrueba: string | null;
+}
+
+/** A un perfil infantil vinculado solo le llega `catalogos`; lo demás, vacío. */
 export interface EstadoSuscripciones {
+  /** Los dos para la cuenta principal; solo el suyo para un perfil vinculado. */
+  catalogos: AccesoCatalogo[];
   diasPrueba: number;
   planes: PlanDisponible[];
   /** Las que dan acceso ahora (de pago o prueba) y la que tenga el cobro pendiente. */

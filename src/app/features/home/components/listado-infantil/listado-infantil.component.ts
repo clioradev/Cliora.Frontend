@@ -109,7 +109,7 @@ export class ListadoInfantilComponent {
   }
 
   // Sin pasar por la portada: la que está a medias sigue donde se quedó y la nueva empieza ya. La
-  // terminada (o abandonada) pregunta antes, porque volver a leerla borra su partida.
+  // terminada (o abandonada) solo pide confirmación si la campaña tiene orden de lectura.
   protected tocar(aventura: Aventura): void {
     switch (this.estado(aventura)) {
       case 'candado':
@@ -122,7 +122,7 @@ export class ListadoInfantilComponent {
         if (aventura.estadoPartida === 'En curso' && aventura.idNodoActual) {
           this.irAPartida(aventura.idNodoActual, aventura);
         } else if (aventura.estadoPartida !== null) {
-          this.volverALeer.set({ aventura, pierdePosteriores: this.tienePosterioresConAvance(aventura) });
+          this.releer(aventura);
         } else if (aventura.idVersionAventura) {
           this.empezarAction.run(aventura, false);
         }
@@ -160,11 +160,17 @@ export class ListadoInfantilComponent {
     void this.router.navigate(['/partida', idNodo], { queryParams: { idAventura: aventura.idAventura } });
   }
 
-  private tienePosterioresConAvance(aventura: Aventura): boolean {
+  private releer(aventura: Aventura): void {
     const campana = this.universoAbierto()?.campanas.find((c) => c.aventuras.some((a) => a.idAventura === aventura.idAventura));
+    if (campana?.aventurasIndependientes) {
+      if (aventura.idVersionAventura) {
+        this.empezarAction.run(aventura, true);
+      }
+      return;
+    }
     const indice = campana?.aventuras.findIndex((a) => a.idAventura === aventura.idAventura) ?? -1;
     const posteriores = campana?.aventuras.slice(indice + 1) ?? [];
-    return posteriores.some((a) => a.estadoPartida !== null);
+    this.volverALeer.set({ aventura, pierdePosteriores: posteriores.some((a) => a.estadoPartida !== null) });
   }
 
   protected onDesbloqueado(aventura: Aventura | undefined): void {

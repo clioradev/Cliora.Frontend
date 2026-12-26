@@ -9,7 +9,7 @@ export interface Usuario {
   esInfantil: boolean;
   /** Cuenta vinculada: la suscripción se gestiona desde la cuenta principal. */
   esHijo: boolean;
-  /** Hijo con contraseña propia: puede cerrar sesión. El resto se queda fijo en su perfil. */
+  /** Indica si el perfil de hijo tiene contraseña propia. */
   accesoPropio: boolean;
   roles: string[];
   activo: boolean;

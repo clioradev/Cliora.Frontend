@@ -81,11 +81,6 @@ export class BottomNavComponent {
     const opciones = this.esHijo() ? OPCIONES_HIJO : OPCIONES_USUARIO;
     return this.perfilesVinculados.puedeCambiar() ? [...opciones, OPCION_PERFILES] : opciones;
   });
-  // Un perfil de hijo sin contraseña propia se queda fijo en el dispositivo: no puede cerrar sesión.
-  protected readonly puedeCerrarSesion = computed(() => {
-    const usuario = this.authService.currentUser();
-    return !usuario?.esHijo || usuario.accesoPropio;
-  });
   protected readonly opcionesAutor = computed(() => (this.authService.tieneRol('Autor') ? OPCIONES_AUTOR : []));
   protected readonly RUTA_INCIDENCIAS = RUTA_INCIDENCIAS;
 

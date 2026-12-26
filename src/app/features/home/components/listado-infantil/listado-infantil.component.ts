@@ -1,4 +1,4 @@
-import { Component, computed, inject, input, output, signal } from '@angular/core';
+import { afterRenderEffect, Component, computed, ElementRef, inject, input, output, signal, viewChildren } from '@angular/core';
 import { Router } from '@angular/router';
 import { concatMap } from 'rxjs';
 import { asyncAction } from '../../../../core/utils/async-action';
@@ -40,10 +40,44 @@ export class ListadoInfantilComponent {
   /** Se ha desbloqueado algo: hay que recargar el listado. */
   readonly cambiado = output<void>();
 
-  private readonly idUniversoAbierto = signal<number | null>(null);
-  protected readonly universoAbierto = computed(
-    () => this.universos().find((u) => u.idUniverso === this.idUniversoAbierto()) ?? null,
-  );
+  /** Aventura que se acaba de terminar: se abre su universo por su campaña. */
+  readonly aventuraTerminada = input<number | null>(null);
+
+  /** `undefined` mientras el lector no elija: hasta entonces manda la aventura terminada, si la hay. */
+  private readonly idUniversoAbierto = signal<number | null | undefined>(undefined);
+  protected readonly universoAbierto = computed(() => {
+    const id = this.idUniversoAbierto();
+    return (
+      this.universos().find((u) =>
+        id === undefined ? this.indiceCampana(u, this.aventuraTerminada()) !== -1 : u.idUniverso === id,
+      ) ?? null
+    );
+  });
+
+  private readonly campanas = viewChildren<ElementRef<HTMLElement>>('campana');
+  private colocado = false;
+
+  constructor() {
+    // Se llega desde el final de la lectura, con la página bajada. Solo una vez: recargar no debe moverla.
+    afterRenderEffect(() => {
+      const universo = this.universoAbierto();
+      const campanas = this.campanas();
+      if (this.colocado || this.aventuraTerminada() === null || !universo || !campanas.length) {
+        return;
+      }
+      this.colocado = true;
+      const indice = this.indiceCampana(universo, this.aventuraTerminada());
+      if (indice > 0) {
+        campanas[indice].nativeElement.scrollIntoView();
+      } else {
+        window.scrollTo({ top: 0 });
+      }
+    });
+  }
+
+  private indiceCampana(universo: Universo, idAventura: number | null): number {
+    return universo.campanas.findIndex((c) => c.aventuras.some((a) => a.idAventura === idAventura));
+  }
 
   /** Aventura premium que se ha tocado sin tener acceso. */
   protected readonly desbloqueando = signal<Aventura | null>(null);

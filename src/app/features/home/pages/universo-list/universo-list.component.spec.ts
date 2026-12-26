@@ -117,6 +117,42 @@ describe('Explorar universos', () => {
     expect(marcarFavorito).toHaveBeenCalledWith(1, true);
   });
 
+  it('al terminar un cuento abre su universo por su campaña y deja volver al catálogo', async () => {
+    const scroll = vi.fn();
+    vi.stubGlobal('scrollTo', vi.fn());
+    Element.prototype.scrollIntoView = scroll;
+    const lista = [universo(1), universo(2)];
+    for (const u of lista) u.esInfantil = true;
+    const [primera] = lista[1].campanas;
+    const cuento = { ...primera.aventuras[0], idAventura: 21, titulo: 'Cuento', estadoPartida: 'Finalizada' as const };
+    lista[1].campanas.push({ ...primera, idCampana: 20, titulo: 'Cuentos sueltos', aventuras: [cuento] });
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([{ path: '', component: UniversoListComponent }]),
+        {
+          provide: AuthService,
+          useValue: { isAuthenticated: signal(true), currentUser: signal({ esHijo: true, esInfantil: true }) },
+        },
+        { provide: ContinuarService, useValue: { destino: signal(null) } },
+        { provide: UniversoService, useValue: { getUniversos: () => of(lista) } },
+      ],
+    });
+    const harness = await RouterTestingHarness.create('/?grupo=todos&terminada=21');
+    const root = () => harness.routeNativeElement!;
+    await harness.fixture.whenStable();
+    harness.detectChanges();
+    expect(scroll.mock.contexts.map((e) => (e as Element).querySelector('h2')?.textContent)).toEqual(['Cuentos sueltos']);
+    expect(root().querySelector('.aventura--terminada')?.getAttribute('aria-label')).toBe('Cuento');
+    root().querySelector<HTMLElement>('button.volver')!.click();
+    harness.detectChanges();
+    expect(root().querySelectorAll('.portada')).toHaveLength(2);
+    // La campaña ya no está disponible.
+    await harness.navigateByUrl('/');
+    await harness.navigateByUrl('/?grupo=todos&terminada=99');
+    harness.detectChanges();
+    expect(root().querySelectorAll('.portada')).toHaveLength(2);
+  });
+
   it('distingue primera publicación de novedad y respeta visibilidad, orden y sesión', () => {
     const lista = [5, 3, 1, 2, 4, 6].map(universo);
     lista[0].campanas[0].aventuras = [10, 11].map((idAventura) => ({ idAventura }) as any);
@@ -141,7 +177,7 @@ describe('Explorar universos', () => {
       '/5',
       '/media/portada/novedades-adulto.jpg',
       '/5',
-      '/5',
+      '/4',
       '/media/portada/todos-adulto.jpg',
     ]);
     expect(grupos[2].universos.map((u) => u.idUniverso)).toEqual([2, 3, 4, 5]);

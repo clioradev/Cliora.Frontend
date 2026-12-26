@@ -4,7 +4,7 @@
   </button>
 
   @for (campana of universo.campanas; track campana.idCampana) {
-    <section class="campana">
+    <section #campana class="campana">
       <header class="campana__cabecera">
         @if (campana.imagenUrl) {
           <img class="campana__imagen" [src]="campana.imagenUrl" alt="" />

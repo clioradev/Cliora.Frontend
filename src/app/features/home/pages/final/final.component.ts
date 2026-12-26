@@ -243,9 +243,10 @@ export class FinalComponent {
       if (this.preview) {
         this.previsualizacionTerminada.set(true);
       } else if (respuesta.esInfantil) {
-        // En los universos infantiles no se pide valoración: se vuelve directamente al inicio.
+        // En los universos infantiles no se pide valoración: se vuelve a los cuentos de su campaña, sin
+        // proponer el siguiente porque muchas campañas se leen en cualquier orden.
         this.pararLectura();
-        void this.router.navigate(['/']);
+        void this.router.navigate(['/'], { queryParams: { grupo: 'todos', terminada: respuesta.idAventura } });
         return;
       } else {
         this.idAventuraFinalizada.set(respuesta.idAventura);

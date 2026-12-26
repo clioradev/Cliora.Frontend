@@ -17,6 +17,14 @@ export interface Usuario {
   fechaUltimoAcceso: string | null;
 }
 
+export function nombreCatalogo(esInfantil: boolean): string {
+  return esInfantil ? 'Cliora Kids' : 'Cliora';
+}
+
+export function inicialPerfil(nombre: string): string {
+  return nombre.trim().charAt(0).toUpperCase() || '?';
+}
+
 /** Un perfil del selector: el padre o uno de sus hijos. */
 export interface PerfilFamilia {
   idUsuario: number;

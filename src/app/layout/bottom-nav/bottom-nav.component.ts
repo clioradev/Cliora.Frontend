@@ -2,6 +2,7 @@ import { Component, computed, DestroyRef, effect, ElementRef, inject, signal } f
 import { rxResource } from '@angular/core/rxjs-interop';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
+import { PerfilesVinculadosService } from '../../core/auth/perfiles-vinculados.service';
 import { AlertaService } from '../../features/alertas/data-access/alerta.service';
 import { ContinuarService } from '../../features/home/data-access/continuar.service';
 
@@ -73,23 +74,11 @@ export class BottomNavComponent {
   protected readonly mostrarAutor = computed(() => this.authService.tieneRol('Autor'));
   protected readonly esHijo = computed(() => this.authService.currentUser()?.esHijo ?? false);
 
-
-  // Si el adulto tiene hijos, el menú ofrece volver al selector de perfiles.
-  private readonly perfilesResource = rxResource({
-    params: () => {
-      const usuario = this.authService.currentUser();
-      return usuario && !usuario.esHijo ? { id: usuario.idUsuario } : undefined;
-    },
-    stream: () => this.authService.perfiles(),
-  });
+  private readonly perfilesVinculados = inject(PerfilesVinculadosService);
 
   protected readonly opcionesUsuario = computed(() => {
-    const usuario = this.authService.currentUser();
-    if (usuario?.esHijo) {
-      return [...OPCIONES_HIJO, OPCION_PERFILES];
-    }
-    const tieneHijos = (this.perfilesResource.value()?.length ?? 0) > 1;
-    return tieneHijos ? [...OPCIONES_USUARIO, OPCION_PERFILES] : OPCIONES_USUARIO;
+    const opciones = this.esHijo() ? OPCIONES_HIJO : OPCIONES_USUARIO;
+    return this.perfilesVinculados.puedeCambiar() ? [...opciones, OPCION_PERFILES] : opciones;
   });
   // Un perfil de hijo sin contraseña propia se queda fijo en el dispositivo: no puede cerrar sesión.
   protected readonly puedeCerrarSesion = computed(() => {

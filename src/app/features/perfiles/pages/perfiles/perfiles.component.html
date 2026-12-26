@@ -20,9 +20,9 @@
             [disabled]="cambiando() || (perfil.esHijo && !compatible(modo, perfil.esInfantil))"
             (click)="elegir(perfil)"
           >
-            <span class="perfil__avatar" aria-hidden="true">{{ inicial(perfil) }}</span>
+            <span class="perfil__avatar" aria-hidden="true">{{ inicial(perfil.nombre) }}</span>
             <span class="perfil__nombre">{{ perfil.nombre }}</span>
-            <small>{{ perfil.esInfantil ? 'Cliora Kids' : 'Cliora' }}</small>
+            <small>{{ catalogo(perfil.esInfantil) }}</small>
           </button>
         </li>
       }

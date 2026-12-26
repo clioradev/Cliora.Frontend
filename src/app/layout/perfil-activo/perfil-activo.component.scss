@@ -1,0 +1,106 @@
+@use 'breakpoints' as *;
+
+:host {
+  // Deja que el nombre se recorte en vez de ensanchar la cabecera.
+  min-width: 0;
+  margin-left: auto;
+}
+
+.perfil-activo {
+  --color-perfil: var(--color-primary);
+
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  // La misma altura que el logo: la cabecera no crece.
+  height: 2rem;
+  color: var(--color-text);
+
+  &--infantil {
+    --color-perfil: var(--color-secondary);
+  }
+
+  &--enlace {
+    text-decoration: none;
+
+    // Zona de toque cómoda sin ocupar más sitio.
+    &::after {
+      content: '';
+      position: absolute;
+      inset: -0.5rem;
+    }
+
+    &:hover .perfil-activo__nombre {
+      text-decoration: underline;
+    }
+  }
+
+  &__avatar {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    background: var(--color-perfil);
+    color: var(--color-bg);
+    font-weight: bold;
+    line-height: 1;
+  }
+
+  &__datos {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-width: 0;
+  }
+
+  &__nombre {
+    max-width: 14rem;
+    overflow: hidden;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__catalogo {
+    flex: none;
+    padding: 0 var(--space-2);
+    border: 1px solid var(--color-perfil);
+    border-radius: 999px;
+    color: var(--color-perfil);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  &__flecha {
+    flex: none;
+    width: 1rem;
+    height: 1rem;
+  }
+}
+
+@media (max-width: $bp-tablet) {
+  .perfil-activo {
+    &__datos {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0;
+      line-height: 1.15;
+    }
+
+    &__nombre {
+      max-width: 100%;
+      font-size: var(--text-xs);
+    }
+
+    // Debajo del nombre y sin borde, para que quepan los dos en la altura del logo.
+    &__catalogo {
+      padding: 0;
+      border: 0;
+      font-size: 0.75rem;
+    }
+  }
+}

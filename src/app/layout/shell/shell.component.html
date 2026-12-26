@@ -10,6 +10,9 @@
       src="/media/logos/Cliora-fondo-oscuro-reducido.png"
       alt="Cliora"
     />
+    @if (authService.isAuthenticated()) {
+      <app-perfil-activo />
+    }
   </header>
 
   <div class="shell-body">

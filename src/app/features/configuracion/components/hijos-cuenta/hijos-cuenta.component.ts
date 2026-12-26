@@ -1,5 +1,6 @@
 import { Component, computed, inject, input, output, signal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
+import { PerfilesVinculadosService } from '../../../../core/auth/perfiles-vinculados.service';
 import { asyncAction } from '../../../../core/utils/async-action';
 import { HijoCamposComponent } from '../../../../shared/components/hijo-campos/hijo-campos.component';
 import {
@@ -27,6 +28,7 @@ type Edicion =
 })
 export class HijosCuentaComponent {
   private readonly cuentaService = inject(CuentaService);
+  private readonly perfilesVinculados = inject(PerfilesVinculadosService);
 
   /** Sin fecha de nacimiento del padre no se pueden añadir hijos. */
   readonly puedeAnadir = input(true);
@@ -155,6 +157,7 @@ export class HijosCuentaComponent {
     this.edicion.set(null);
     this.mensaje.set(mensaje);
     this.hijosResource.reload();
+    this.perfilesVinculados.recargar();
     this.cambiado.emit();
   }
 }

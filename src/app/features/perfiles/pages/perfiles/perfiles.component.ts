@@ -5,7 +5,7 @@ import { rxResource } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { catchError, map, Observable, of, switchMap, tap } from 'rxjs';
 import { AuthService } from '../../../../core/auth/auth.service';
-import { PerfilFamilia } from '../../../../core/auth/usuario.model';
+import { inicialPerfil, nombreCatalogo, PerfilFamilia } from '../../../../core/auth/usuario.model';
 import { asyncAction } from '../../../../core/utils/async-action';
 import { ModalComponent } from '../../../../shared/components/modal/modal.component';
 import { PreferenciasAplicadasService } from '../../../configuracion/data-access/preferencias-aplicadas.service';
@@ -24,6 +24,8 @@ import { PreferenciasService } from '../../../configuracion/data-access/preferen
 export class PerfilesComponent {
   protected readonly modo = modoCatalogo();
   protected readonly compatible = admitePerfil;
+  protected readonly inicial = inicialPerfil;
+  protected readonly catalogo = nombreCatalogo;
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
   private readonly preferenciasService = inject(PreferenciasService);
@@ -82,10 +84,6 @@ export class PerfilesComponent {
 
   protected cerrarModal(): void {
     this.destino.set(null);
-  }
-
-  protected inicial(perfil: PerfilFamilia): string {
-    return perfil.nombre.trim().charAt(0).toUpperCase() || '?';
   }
 
   private cambiarA(perfil: PerfilFamilia, password: string | null): Observable<void> {

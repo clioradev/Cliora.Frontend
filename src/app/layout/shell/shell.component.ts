@@ -3,11 +3,12 @@ import { RouterOutlet } from '@angular/router';
 import { AuthService } from '../../core/auth/auth.service';
 import { PreferenciasAplicadasService } from '../../features/configuracion/data-access/preferencias-aplicadas.service';
 import { BottomNavComponent } from '../bottom-nav/bottom-nav.component';
+import { PerfilActivoComponent } from '../perfil-activo/perfil-activo.component';
 import { TutorialComponent } from '../tutorial/tutorial.component';
 
 @Component({
   selector: 'app-shell',
-  imports: [RouterOutlet, BottomNavComponent, TutorialComponent],
+  imports: [RouterOutlet, BottomNavComponent, PerfilActivoComponent, TutorialComponent],
   templateUrl: './shell.component.html',
   styleUrl: './shell.component.scss',
 })

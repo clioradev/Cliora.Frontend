@@ -133,8 +133,11 @@ export class UniversoListComponent {
     const lista = grupo.clave === 'novedades'
       ? grupo.universos
       : this.ordenarUniversos(grupo.universos, this.favoritosParaOrden());
+    if (this.esInfantil()) {
+      const porEdad = this.ordenarPorPrimerTipo(lista);
+      return termino ? porEdad.filter(u => this.filtrarUniverso(u, termino) !== null) : porEdad;
+    }
     if (!termino) return lista;
-    if (this.esInfantil()) return lista.filter(u => this.filtrarUniverso(u, termino) !== null);
     return lista
       .map((universo) => this.filtrarUniverso(universo, termino))
       .filter((universo): universo is Universo => universo !== null);
@@ -323,6 +326,16 @@ export class UniversoListComponent {
       const criterio = this.marcaTiempo(b.fechaPublicacion) - this.marcaTiempo(a.fechaPublicacion);
       return criterio !== 0 ? criterio : b.idUniverso - a.idUniverso;
     });
+  }
+
+  // En Kids el primer tipo es la franja de edad: «5-7» va antes que «12-14». Dentro de cada una se
+  // conserva el orden que traían, y los que no tienen tipo van al final.
+  private ordenarPorPrimerTipo(universos: Universo[]): Universo[] {
+    return [...universos].sort(
+      (a, b) =>
+        Number(!a.tipos.length) - Number(!b.tipos.length) ||
+        (a.tipos[0] ?? '').localeCompare(b.tipos[0] ?? '', 'es', { numeric: true }),
+    );
   }
 
   private bloqueOrden(universo: Universo, favoritos: Set<number>): number {

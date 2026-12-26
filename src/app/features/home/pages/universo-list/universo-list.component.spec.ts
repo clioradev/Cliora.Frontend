@@ -117,6 +117,28 @@ describe('Explorar universos', () => {
     expect(marcarFavorito).toHaveBeenCalledWith(1, true);
   });
 
+  it('en Kids ordena por franja de edad y, dentro de ella, como siempre', async () => {
+    const tipos = [['12-14 Años'], ['5-7 Años', 'ABC'], [], ['1-4 Años'], ['8-11 Años'], ['5-7 Años']];
+    const lista = tipos.map((t, i) => ({ ...universo(i + 1), tipos: t, esInfantil: true, esFavorito: i === 1 }));
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([{ path: '', component: UniversoListComponent }]),
+        {
+          provide: AuthService,
+          useValue: { isAuthenticated: signal(true), currentUser: signal({ esHijo: true, esInfantil: true }) },
+        },
+        { provide: ContinuarService, useValue: { destino: signal(null) } },
+        { provide: UniversoService, useValue: { getUniversos: () => of(lista) } },
+      ],
+    });
+    const harness = await RouterTestingHarness.create('/?grupo=todos');
+    await harness.fixture.whenStable();
+    harness.detectChanges();
+    const titulos = Array.from(harness.routeNativeElement!.querySelectorAll('.portada'), (p) => p.getAttribute('aria-label'));
+    // El 2 es favorito: va antes que el 6, de su misma edad y más reciente.
+    expect(titulos).toEqual([4, 2, 6, 5, 1, 3].map((id) => 'Universo ' + id));
+  });
+
   it('al terminar un cuento abre su universo por su campaña y deja volver al catálogo', async () => {
     const scroll = vi.fn();
     vi.stubGlobal('scrollTo', vi.fn());

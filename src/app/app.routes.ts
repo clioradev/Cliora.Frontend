@@ -102,6 +102,12 @@ export const routes: Routes = [
           import('./features/informacion/pages/escribir/escribir.component').then((m) => m.EscribirComponent),
       },
       {
+        path: 'sugerencias',
+        canActivate: [authGuard],
+        loadComponent: () =>
+          import('./features/informacion/pages/sugerencias/sugerencias.component').then((m) => m.SugerenciasComponent),
+      },
+      {
         path: 'configuracion',
         canActivate: [authGuard],
         children: [

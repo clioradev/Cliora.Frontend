@@ -1,11 +1,12 @@
-.escribir__formulario {
+:host {
+  display: block;
   padding: var(--space-6);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   background: var(--color-surface);
 }
 
-.escribir__pie {
+.formulario__pie {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -13,7 +14,7 @@
   margin-top: var(--space-3);
 }
 
-.escribir__contador {
+.formulario__contador {
   font-size: var(--text-sm);
   color: var(--color-text-secondary);
 

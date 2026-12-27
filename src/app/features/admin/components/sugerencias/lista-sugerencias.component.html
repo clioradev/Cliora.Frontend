@@ -1,0 +1,57 @@
+<h1>Admin: Lista de sugerencias</h1>
+
+<div class="filtros">
+  <label class="filtros__campo filtros__campo--texto">
+    Buscar por texto, nombre o correo
+    <input #texto type="search" (change)="buscar(texto.value)" />
+  </label>
+  <label class="filtros__campo">
+    Estado
+    <select #estado (change)="filtrar(estado.value)">
+      @for (opcion of estados; track opcion.valor) {
+        <option [value]="opcion.valor">{{ opcion.etiqueta }}</option>
+      }
+    </select>
+  </label>
+</div>
+
+@if (errorGuardar()) {
+  <p class="status status--error" role="alert">{{ errorGuardar() }}</p>
+}
+
+@if (sugerenciasResource.error()) {
+  <app-error-carga [recurso]="sugerenciasResource" />
+} @else if (sugerenciasResource.hasValue()) {
+  <ul class="lista">
+    @for (sugerencia of sugerencias(); track sugerencia.idSugerencia) {
+      <li class="lista__item">
+        <div class="lista__cabecera">
+          <span>
+            <strong>{{ sugerencia.nombre }}</strong>
+            <span class="status"> {{ sugerencia.email }} · {{ sugerencia.fecha | date: 'dd/MM/yyyy' }}</span>
+          </span>
+          <label class="lista__revisada">
+            <input
+              #casilla
+              type="checkbox"
+              [checked]="sugerencia.revisada"
+              [disabled]="guardando()"
+              (change)="marcar(sugerencia, casilla)"
+            />
+            Revisada
+          </label>
+        </div>
+        <p class="lista__texto">{{ sugerencia.texto }}</p>
+      </li>
+    } @empty {
+      <li class="status">No hay ninguna sugerencia.</li>
+    }
+  </ul>
+
+  <div class="paginas">
+    <button type="button" [disabled]="pagina() === 0" (click)="pagina.set(pagina() - 1)">Anterior</button>
+    <button type="button" [disabled]="!hayMas()" (click)="pagina.set(pagina() + 1)">Siguiente</button>
+  </div>
+} @else {
+  <p class="status">Cargando…</p>
+}

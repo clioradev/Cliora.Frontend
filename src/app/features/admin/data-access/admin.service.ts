@@ -16,6 +16,7 @@ import {
   PerfilImpresion,
   Rol,
   SolicitudPublicacionAdmin,
+  SugerenciaAdmin,
   TextosAventura,
   UsuarioAdmin,
 } from '../models/admin.model';
@@ -109,6 +110,15 @@ export class AdminService {
   /** Cuentas principales con sus suscripciones y pruebas, en páginas de 50. */
   obtenerSuscripciones(email: string, pagina: number): Observable<CuentaSuscripcionesAdmin[]> {
     return this.http.get<CuentaSuscripcionesAdmin[]>(`${this.baseUrl}/Admin/Suscripciones`, { params: { email, pagina } });
+  }
+
+  /** De la más reciente a la más antigua, en páginas de 50. Con `revisada` vacío, todas. */
+  obtenerSugerencias(busqueda: string, revisada: string, pagina: number): Observable<SugerenciaAdmin[]> {
+    return this.http.get<SugerenciaAdmin[]>(`${this.baseUrl}/Admin/Sugerencia`, { params: { busqueda, revisada, pagina } });
+  }
+
+  marcarSugerencia(idSugerencia: number, revisada: boolean): Observable<void> {
+    return this.http.put<void>(`${this.baseUrl}/Admin/Sugerencia/${idSugerencia}/Revisada`, revisada);
   }
 
   obtenerEstadisticas(): Observable<EstadisticasAdmin> {

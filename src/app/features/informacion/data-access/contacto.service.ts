@@ -11,4 +11,8 @@ export class ContactoService {
   solicitarInformacionAutor(mensaje: string): Observable<void> {
     return this.http.post<void>(`${this.baseUrl}/Contacto/SolicitudAutor`, { mensaje });
   }
+
+  enviarSugerencia(texto: string): Observable<void> {
+    return this.http.post<void>(`${this.baseUrl}/Contacto/Sugerencia`, { texto });
+  }
 }

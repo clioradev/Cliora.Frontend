@@ -47,7 +47,12 @@
   </p>
 </section>
 
-<section class="info__seccion escribir__formulario">
+<app-formulario-mensaje
+  class="info__seccion"
+  [accion]="enviar"
+  placeholder="Cuéntanos qué te gustaría escribir…"
+  textoEnviado="¡Gracias! Hemos recibido tu mensaje y te responderemos pronto."
+>
   <h2>Cuéntanos</h2>
 
   @if (esAutor()) {
@@ -61,28 +66,4 @@
       alguna historia empezada. Te responderemos al correo de tu cuenta.
     </p>
   }
-
-  @if (enviado()) {
-    <p class="status status--ok">¡Gracias! Hemos recibido tu mensaje y te responderemos pronto.</p>
-    <button type="button" (click)="escribirOtro()">Escribir otro mensaje</button>
-  } @else {
-    <app-area-texto
-      [formControl]="mensaje"
-      [rows]="6"
-      placeholder="Cuéntanos qué te gustaría escribir…"
-      tituloEditor="Tu mensaje"
-    />
-    <div class="escribir__pie">
-      <span class="escribir__contador" [class.escribir__contador--excedido]="caracteres() > maxLength">
-        {{ caracteres() }} / {{ maxLength }}
-      </span>
-      <button type="button" class="btn--primary" [disabled]="!puedeEnviar() || enviando()" (click)="enviar()">
-        {{ enviando() ? 'Enviando…' : 'Enviar' }}
-      </button>
-    </div>
-
-    @if (error()) {
-      <p class="status status--error">{{ error() }}</p>
-    }
-  }
-</section>
+</app-formulario-mensaje>

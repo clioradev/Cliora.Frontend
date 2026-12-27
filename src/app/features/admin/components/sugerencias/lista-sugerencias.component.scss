@@ -1,0 +1,61 @@
+.filtros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+
+  &__campo {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+
+    &--texto {
+      flex: 1 1 16rem;
+    }
+  }
+}
+
+.status {
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+
+  &--error {
+    color: var(--color-danger);
+  }
+}
+
+.lista {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-wrap: anywhere;
+
+  li {
+    padding: var(--space-3) 0;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  &__cabecera {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-4);
+  }
+
+  &__revisada {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  &__texto {
+    margin: var(--space-2) 0 0;
+    white-space: pre-line;
+  }
+}
+
+.paginas {
+  display: flex;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}

@@ -1,0 +1,20 @@
+<ng-content />
+
+@if (enviado()) {
+  <p class="status status--ok" role="status">{{ textoEnviado() }}</p>
+  <button type="button" (click)="escribirOtro()">Escribir otro mensaje</button>
+} @else {
+  <app-area-texto [formControl]="mensaje" [rows]="6" [placeholder]="placeholder()" [tituloEditor]="tituloEditor()" />
+  <div class="formulario__pie">
+    <span class="formulario__contador" [class.formulario__contador--excedido]="caracteres() > maxLength">
+      {{ caracteres() }} / {{ maxLength }}
+    </span>
+    <button type="button" class="btn--primary" [disabled]="!puedeEnviar() || enviando()" (click)="enviar()">
+      {{ enviando() ? 'Enviando…' : 'Enviar' }}
+    </button>
+  </div>
+
+  @if (error()) {
+    <p class="status status--error" role="alert">{{ error() }}</p>
+  }
+}

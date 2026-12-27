@@ -20,10 +20,12 @@ const OPCIONES_USUARIO: OpcionMas[] = [
   { texto: 'Suscripciones', ruta: '/suscripciones' },
   { texto: 'Preferencias', ruta: '/configuracion/preferencias' },
   { texto: 'Contraseña', ruta: '/configuracion/contrasena' },
+  { texto: 'Sugerencias', ruta: '/sugerencias' },
   { texto: 'Aviso legal', ruta: '/legal' },
 ];
 
-// Un hijo no escribe aventuras ni cambia su contraseña (lo hace el padre).
+// Un hijo no escribe aventuras, no manda sugerencias (sus perfiles no nos escriben texto) ni cambia su
+// contraseña (lo hace el padre).
 const OPCIONES_HIJO: OpcionMas[] = [
   { texto: 'Suscripciones', ruta: '/suscripciones' },
   { texto: 'Cliora', ruta: '/cliora' },
@@ -52,6 +54,7 @@ const OPCIONES_ADMIN: OpcionMas[] = [
   { texto: 'Parámetros', ruta: '/admin/parametros' },
   { texto: 'Estadísticas', ruta: '/admin/estadisticas' },
   { texto: 'Economía', ruta: '/admin/economia' },
+  { texto: 'Lista de sugerencias', ruta: '/admin/sugerencias' },
 ];
 
 @Component({
@@ -101,7 +104,7 @@ export class BottomNavComponent {
   protected readonly masActivo = computed(() => {
     this.navegacion();
     const url = this.router.url;
-    return ['/cliora', '/escribir', '/configuracion', '/admin', '/perfiles', '/legal', ...RUTAS_AUTOR_EN_MAS].some((ruta) =>
+    return ['/cliora', '/escribir', '/configuracion', '/admin', '/perfiles', '/sugerencias', '/legal', ...RUTAS_AUTOR_EN_MAS].some((ruta) =>
       url.startsWith(ruta),
     );
   });

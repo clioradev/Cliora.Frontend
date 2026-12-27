@@ -187,6 +187,15 @@ export interface CuentaSuscripcionesAdmin {
 }
 
 /** El usuario o uno de sus hijos, con las aventuras que ha terminado (para imprimirlas en PDF). */
+export interface SugerenciaAdmin {
+  idSugerencia: number;
+  nombre: string;
+  email: string | null;
+  texto: string;
+  fecha: string;
+  revisada: boolean;
+}
+
 export interface PerfilImpresion {
   idUsuario: number;
   nombre: string;

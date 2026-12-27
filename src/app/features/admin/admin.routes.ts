@@ -42,6 +42,11 @@ export const ADMIN_ROUTES: Routes = [
       import('./components/estadisticas/estadisticas.component').then((m) => m.EstadisticasComponent),
   },
   {
+    path: 'sugerencias',
+    loadComponent: () =>
+      import('./components/sugerencias/lista-sugerencias.component').then((m) => m.ListaSugerenciasComponent),
+  },
+  {
     path: 'parametros',
     loadComponent: () => import('./components/parametros/parametros.component').then((m) => m.ParametrosComponent),
   },
